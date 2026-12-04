@@ -228,7 +228,7 @@ The PRD Writer picks one from the brief, or Brief's `style` forces it:
 
 Each template has its own effects and section layouts for plans that leave them out.
 
-![soft-organic, bold-studio, warm-craft and minimal-luxe](docs/templates.webp)
+![soft-organic, bold-studio, warm-craft and minimal-luxe](docs/new-templates.webp)
 
 Fonts are open-licence WOFF2 files (latin and latin-ext) and the scripts are MIT-licensed Lenis and Swiper; each ships
 inside the site with its licence, and only the files a page uses are copied.
