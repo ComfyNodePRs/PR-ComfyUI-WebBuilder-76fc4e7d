@@ -31,6 +31,9 @@ const CSS = `
 .siteforge-preview__start button:first-child { border-radius: 6px 0 0 6px; }
 .siteforge-preview__start button:last-child { border-radius: 0 6px 6px 0; }
 .siteforge-preview__start button[aria-pressed="true"] { background: #4a9eff; border-color: #4a9eff; color: #fff; }
+.siteforge-preview__row label { display: grid; gap: 3px; flex: 0 0 auto; font-size: 11px; color: var(--descrip-text, #999); }
+.siteforge-preview__row select { padding: 3px 4px; border-radius: 6px; font: inherit; border: 1px solid var(--border-color, #444);
+  background: var(--comfy-input-bg, #222); color: var(--input-text, #ddd); }
 `;
 
 function addStyle() {
@@ -57,25 +60,27 @@ function buildPreview(node) {
         </div>
         <div class="siteforge-preview__row" data-row="logos" role="group" aria-label="Logo" hidden></div>
         <div class="siteforge-preview__row" data-row="palettes" role="group" aria-label="Palette" hidden></div>
+        <div class="siteforge-preview__row" data-row="effects" role="group" aria-label="Effects" hidden></div>
         <div class="siteforge-preview__frame"><p>Queue the workflow to see the site here.</p></div>`;
     const frame = root.querySelector(".siteforge-preview__frame");
     const buttons = root.querySelectorAll(".siteforge-preview__bar button");
     const logos = root.querySelector('[data-row="logos"]');
     const palettes = root.querySelector('[data-row="palettes"]');
+    const effects = root.querySelector('[data-row="effects"]');
 
     const reload = (runId) => {
         const iframe = frame.querySelector("iframe");
         if (iframe) iframe.src = `${previewUrl(runId)}?t=${Date.now()}`;
     };
 
-    // Logo candidates, palettes and the start mode above the preview; a click rebuilds the site, no queue needed.
+    // Logo candidates, palettes, the start mode and the effects above the preview; a click rebuilds the site, no queue needed.
     const choose = async (runId, change) => {
-        root.querySelectorAll(".siteforge-preview__row button").forEach((x) => (x.disabled = true));
+        root.querySelectorAll(".siteforge-preview__row :is(button, select)").forEach((x) => (x.disabled = true));
         const res = await api.fetchApi(`/siteforge/style/${encodeURIComponent(runId)}`, {
             method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(change),
         });
         if (!res.ok) {
-            root.querySelectorAll(".siteforge-preview__row button").forEach((x) => (x.disabled = false));
+            root.querySelectorAll(".siteforge-preview__row :is(button, select)").forEach((x) => (x.disabled = false));
             return;
         }
         if ("start" in change) {
@@ -136,6 +141,18 @@ function buildPreview(node) {
             return b;
         }));
         palettes.replaceChildren(...swatches, start);
+
+        effects.hidden = !state.effects;
+        if (!state.effects) return;
+        const names = { background: "Background", cursor: "Mouse", images: "Images", text: "Headlines" };
+        effects.replaceChildren(...Object.entries(names).map(([key, label]) => {
+            const field = document.createElement("label");
+            const select = document.createElement("select");
+            select.append(...state.effect_options[key].map((option) => new Option(option, option, false, option === state.effects[key])));
+            select.addEventListener("change", () => choose(runId, { effects: { [key]: select.value } }));
+            field.append(label, select);
+            return field;
+        }));
     };
 
     const loadStyle = async (runId) => {

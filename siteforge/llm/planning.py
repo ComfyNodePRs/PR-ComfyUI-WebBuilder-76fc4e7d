@@ -29,6 +29,8 @@ def write_prd(cfg: LLMConfig, brief: dict) -> Prd:
     prd = chat_json(cfg, system, _brief_text(brief), PrdReply, prd_problems).to_prd()
     if brief["company_name"]:
         prd.site_name = brief["company_name"]  # as the user wrote it, even when the model "improves" it
+    chosen = {k: v for k, v in brief["effects"].items() if v != "auto"}
+    prd.theme.effects = prd.theme.effects.model_copy(update=chosen)
     return prd
 
 

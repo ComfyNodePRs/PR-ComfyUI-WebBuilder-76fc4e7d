@@ -41,13 +41,7 @@ h1, h2, h3 { font-weight: 500; letter-spacing: -.01em; }
 .stats__grid { background: none; border: 0; border-block: 1px solid var(--line); border-radius: 0; }
 .stat__value { font-weight: 400; font-size: clamp(2.4rem, 1.4rem + 3vw, 4rem); }
 
-/* images wipe open instead of rising; the clip sits on the child so the observer still sees the frame */
 .frame { aspect-ratio: 3 / 4; border-radius: var(--cut); }
-@media (prefers-reduced-motion: no-preference) {
-  .js .frame[data-reveal] { opacity: 1; transform: none; }
-  .js .frame[data-reveal] > .drift { clip-path: inset(100% 0 0 0); transition: clip-path 1.6s var(--ease); }
-  .js .frame[data-reveal].is-visible > .drift { clip-path: inset(0); }
-}
 
 /* cards: tall stills with the caption over the image */
 .card { position: relative; justify-content: flex-end; min-height: clamp(26rem, 60vh, 34rem); border: 0; border-radius: var(--cut); background: var(--surface); }

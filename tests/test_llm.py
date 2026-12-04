@@ -8,10 +8,11 @@ from siteforge.llm.ollama_client import LLMConfig, OllamaError, chat_json
 from siteforge.llm.planning import plan_layout, write_prd
 from siteforge.schemas.draft import PlanDraft, TranslatedPlanDraft
 from siteforge.builder.render import bundled_privacy
-from siteforge.schemas.plan import Labels, PlanBody
-from siteforge.schemas.prd import Prd, PrdReply, PrdVideo, ThemeReply, prd_problems
+from siteforge.schemas.plan import Labels, PlanBody, contrast
+from siteforge.schemas.prd import Prd, PrdReply, PrdVideo, ThemeReply, _close, prd_problems
 
 CFG = LLMConfig(url="http://ollama.test", model="m")
+AUTO = {"background": "auto", "cursor": "auto", "images": "auto", "text": "auto"}
 
 
 def fake_server(monkeypatch, replies):
@@ -83,7 +84,7 @@ def test_unreachable_server_has_a_clear_error():
 
 
 def test_planner_converts_the_draft_and_takes_the_site_from_the_prd(monkeypatch, draft_data, prd):
-    brief = {"prompt": "moon parks", "site_type": "auto", "style": "auto", "language": "en", "image_count": 10, "company_name": "", "colors": "", "logo_colors": []}
+    brief = {"prompt": "moon parks", "site_type": "auto", "style": "auto", "language": "en", "image_count": 10, "company_name": "", "colors": "", "logo_colors": [], "effects": AUTO}
     draft_data["nav_cta"]["target"] = "#nowhere"
     bodies = fake_server(monkeypatch, [json.dumps(draft_data)])
     result = plan_layout(CFG, brief, prd)
@@ -94,7 +95,7 @@ def test_planner_converts_the_draft_and_takes_the_site_from_the_prd(monkeypatch,
 
 @pytest.mark.parametrize("place, host", [("hero", "hero_parallax"), ("about", "about_split"), ("quote", "parallax_quote")])
 def test_planner_gives_a_requested_video_its_image(monkeypatch, draft_data, prd, place, host):
-    brief = {"prompt": "moon parks with a video", "site_type": "auto", "style": "auto", "language": "en", "image_count": 10, "company_name": "", "colors": "", "logo_colors": []}
+    brief = {"prompt": "moon parks with a video", "site_type": "auto", "style": "auto", "language": "en", "image_count": 10, "company_name": "", "colors": "", "logo_colors": [], "effects": AUTO}
     fake_server(monkeypatch, [json.dumps(draft_data)])
     assert plan_layout(CFG, brief, prd).video is None
     prd.video = PrdVideo(place=place, motion="dust drifts")
@@ -106,7 +107,7 @@ def test_planner_gives_a_requested_video_its_image(monkeypatch, draft_data, prd,
 
 
 def test_planner_asks_for_translated_labels(monkeypatch, draft_data, prd):
-    brief = {"prompt": "moon parks", "site_type": "auto", "style": "auto", "language": "de", "image_count": 16, "company_name": "", "colors": "", "logo_colors": []}
+    brief = {"prompt": "moon parks", "site_type": "auto", "style": "auto", "language": "de", "image_count": 16, "company_name": "", "colors": "", "logo_colors": [], "effects": AUTO}
     translated = {**draft_data, "labels": Labels(skip="Zum Inhalt").model_dump()}
     english = {**draft_data, "labels": Labels().model_dump()}
     bodies = fake_server(monkeypatch, [json.dumps(english), json.dumps(translated)])
@@ -118,7 +119,7 @@ def test_planner_asks_for_translated_labels(monkeypatch, draft_data, prd):
 
 
 def test_draft_requires_headings_where_the_template_shows_one(monkeypatch, draft_data, prd):
-    brief = {"prompt": "moon parks", "site_type": "auto", "style": "auto", "language": "en", "image_count": 10, "company_name": "", "colors": "", "logo_colors": []}
+    brief = {"prompt": "moon parks", "site_type": "auto", "style": "auto", "language": "en", "image_count": 10, "company_name": "", "colors": "", "logo_colors": [], "effects": AUTO}
     headless = json.loads(json.dumps(draft_data))
     next(s for s in headless["sections"] if s["type"] == "faq")["heading"] = ""
     bodies = fake_server(monkeypatch, [json.dumps(headless), json.dumps(draft_data)])
@@ -136,39 +137,61 @@ PALETTES = [
 ]
 
 
+EFFECTS = {"background": "stars", "cursor": "glow", "images": "tilt", "text": "scramble"}
+
+
 def prd_reply(prd: Prd, palettes=PALETTES, symbols=("a crescent moon", "a ringed planet", "a lunar rover")) -> str:
-    """`prd` as the PRD Writer's LLM writes it: four palettes and no theme.colors."""
+    """`prd` as the PRD Writer's LLM writes it: four palettes, effects and no theme.colors."""
     data = prd.model_dump(mode="json")
-    data["theme"] = {k: v for k, v in data["theme"].items() if k in ThemeReply.model_fields} | {"palettes": palettes}
+    data["theme"] = {k: v for k, v in data["theme"].items() if k in ThemeReply.model_fields} | {"palettes": palettes, "effects": EFFECTS}
     return json.dumps(data | {"logo_symbols": list(symbols)})
 
 
-def test_palettes_must_offer_light_and_dark_and_differ(prd):
+def test_palettes_always_offer_light_and_dark(prd):
     reply = PrdReply.model_validate_json(prd_reply(prd))
-    assert prd_problems(reply) == []
+    assert prd_problems(reply) == [] and reply.to_prd().theme.palettes == reply.theme.palettes
     all_dark = [PALETTES[0], PALETTES[2], {**PALETTES[0], "name": "Lunar Dusk"}, {**PALETTES[2], "name": "Basalt"}]
-    assert prd_problems(PrdReply.model_validate_json(prd_reply(prd, all_dark))) == [
-        "the four palettes must include at least one light (near-white bg) and one dark (deep bg) palette",
-        "every palette needs its own name and its own bg colour"]
+    reply = PrdReply.model_validate_json(prd_reply(prd, all_dark))
+    assert prd_problems(reply) == []  # repaired, never a reason to fail the run
+    palettes = reply.to_prd().theme.palettes
+    assert [p.colors.dark for p in palettes] == [True, True, True, False] and palettes[3].name == "Basalt"
+
+
+def test_repeated_primaries_and_accents_are_turned_apart(prd):
+    def recolor(palette, **change):
+        return {**palette, "colors": palette["colors"] | change}
+    # the cherry blossom run: one palette's accent a shade of its primary, two dark palettes with the same pink
+    copied = [recolor(PALETTES[0], accent="#86c8ff"), PALETTES[1], recolor(PALETTES[2], primary="#7cc4ff"), PALETTES[3]]
+    reply = PrdReply.model_validate_json(prd_reply(prd, copied))
+    assert prd_problems(reply) == []  # a repair, not a reason to fail the run
+    pairs = [c for p in reply.to_prd().theme.palettes for c in (p.colors.primary, p.colors.accent)]
+    assert not any(_close(a, b) for i, a in enumerate(pairs) for b in pairs[i + 1:])
+    theme = reply.to_prd().theme
+    assert theme.palettes[0].colors.primary == "#7cc4ff" and theme.palettes[1] == reply.theme.palettes[1]
+    assert theme.palettes[2].colors.primary != "#7cc4ff" and contrast(theme.palettes[2].colors.primary, theme.palettes[2].colors.bg) >= 3
 
 
 def test_company_name_and_logo_colours_reach_the_prd(monkeypatch, prd):
     brief = {"prompt": "moon parks", "site_type": "auto", "style": "auto", "language": "en", "image_count": 10,
-             "company_name": "Selene Trails", "colors": "silver and midnight blue", "logo_colors": ["#7cc4ff", "#05070d"]}
+             "company_name": "Selene Trails", "colors": "silver and midnight blue", "logo_colors": ["#7cc4ff", "#05070d"],
+             "effects": AUTO | {"background": "snow"}}
     bodies = fake_server(monkeypatch, [prd_reply(prd, symbols=["a crescent moon"]), prd_reply(prd)])
     result = write_prd(CFG, brief)
     assert "logo_symbols" in bodies[0]["format"]["required"] and "logo_symbols" in bodies[1]["messages"][-1]["content"]
-    assert "palettes" in bodies[0]["format"]["$defs"]["ThemeReply"]["required"]
+    assert {"palettes", "effects"} <= set(bodies[0]["format"]["$defs"]["ThemeReply"]["required"])
     assert type(result) is Prd
     assert ("Company name: Selene Trails\nColour wishes: silver and midnight blue\nLogo colours, most used first: #7cc4ff, #05070d"
             in bodies[0]["messages"][1]["content"])
     assert result.site_name == "Selene Trails" and "- **Logo symbols:** a crescent moon" in result.markdown()
     assert [p.name for p in result.theme.palettes] == [p["name"] for p in PALETTES]
     assert result.theme.colors == result.theme.palettes[0].colors and "- **Palette option:** Earthlight" in result.markdown()
+    # an effect picked in the Brief wins over the model's; "auto" keeps the model's
+    assert result.theme.effects.model_dump() == EFFECTS | {"background": "snow"}
+    assert "- **Effects:** background snow, mouse glow, images tilt, text scramble" in result.markdown()
 
 
 def test_planner_translates_the_privacy_page_only_without_a_bundled_one(monkeypatch, draft_data, prd):
-    brief = {"prompt": "moon parks", "site_type": "auto", "style": "auto", "language": "sw", "image_count": 10, "company_name": "", "colors": "", "logo_colors": []}
+    brief = {"prompt": "moon parks", "site_type": "auto", "style": "auto", "language": "sw", "image_count": 10, "company_name": "", "colors": "", "logo_colors": [], "effects": AUTO}
     translated = {**draft_data, "labels": Labels(skip="Ruka hadi maudhui").model_dump()}
     english = bundled_privacy("en")
     swahili = english.model_copy(update={"contact": "Wasiliana nasi", "updated": "Imesasishwa: {day} {month} {year}"})

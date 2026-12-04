@@ -2,9 +2,25 @@
 
 ## 0.1.0 (unreleased)
 
+### Effects
+- The PRD Writer picks a background (petals, leaves, snow, embers, bubbles, fireflies, stars, aurora, waves), a mouse
+  effect (glow, trail, ring, magnetic), an image effect (rise, wipe, zoom, tilt, Ken Burns) and a headline effect
+  (rise, split, blur, scramble, shimmer) from the subject, saved as `theme.effects`.
+- Brief: optional `background_effect`, `mouse_effect`, `image_effect` and `text_effect`; anything but `auto` replaces
+  the LLM's pick. The Preview & Export node has a menu for each, which rebuilds the site at once.
+- One effects engine in `main.js` with the palette's colours in both modes; nothing moves under reduced motion. The
+  sci-fi starfield is now its default `stars` background and the dark-cinematic image wipe its default `wipe`, so
+  older plans look as before.
+- Palettes: the PRD Writer asks for a primary and accent of each palette's own, and an accent that is not a shade
+  of its primary. When a local model repeats one anyway, that colour is turned round the colour wheel until it
+  differs, instead of failing the run.
+- Light mode lays a wash of the page colour over hero and quote photos, so dark text stays readable on pictures
+  drawn for a dark site.
+
 ### Palettes and light/dark mode
 - The PRD Writer names four palettes drawn from the subject, at least one light and one dark, saved in `plan.json`
-  as `theme.palettes`. Replies with no light or no dark palette, or with two alike, go back to the model.
+  as `theme.palettes`. When the model offers only light or only dark ones, the last palette is flipped to the
+  other mode rather than failing the run.
 - Every site ships a light and a dark mode: the other mode keeps the palette's hues and passes the contrast checks.
   A sun/moon button in the header switches mode and remembers it; until then the site starts in `theme.start`
   (`system` by default, or `light`, `dark`). A logo too faint for a mode's background is shown inverted there.

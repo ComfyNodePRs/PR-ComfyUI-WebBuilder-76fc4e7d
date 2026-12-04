@@ -1,10 +1,11 @@
 # SiteForge (ComfyUI-WebBuilder) by Geekatplay Studio - Vladimir Chopine, https://geekatplay.com
 """prd.json: what the PRD Writer decides before any layout work: brand, palette, fonts, tone and the site map."""
+import colorsys
 from typing import Literal
 
 from pydantic import Field
 
-from .plan import SECTION_TYPES, TEMPLATES, Fonts, Model, Palette, Slug, Theme, section_problems
+from .plan import SECTION_TYPES, TEMPLATES, Colors, Effects, Fonts, Model, Palette, Slug, Theme, section_problems
 
 SITE_TYPES = ("tourism", "product", "portfolio", "restaurant", "agency", "event", "nonprofit")
 STYLES = ("dark cinematic", "light editorial", "sci-fi glass")
@@ -41,6 +42,7 @@ class Prd(Model):
                  f"- **Site type:** {self.site_type}", f"- **Audience:** {self.audience}", f"- **Tone:** {self.tone}",
                  f"- **Template:** {self.template}, motion {self.theme.motion}, radius {self.theme.radius}px",
                  f"- **Fonts:** {f.heading} (headings), {f.body} (body)",
+                 *([f"- **Effects:** background {e.background}, mouse {e.cursor}, images {e.images}, text {e.text}"] if (e := self.theme.effects) else []),
                  f"- **Palette:** bg `{c.bg}`, surface `{c.surface}`, primary `{c.primary}`, accent `{c.accent}`, text `{c.text}`, muted `{c.muted}`",
                  *(f"- **Palette option:** {p.name} (bg `{p.colors.bg}`, primary `{p.colors.primary}`, accent `{p.colors.accent}`)" for p in self.theme.palettes),
                  f"- **Image style:** {self.image_style}"]
@@ -60,6 +62,7 @@ class ThemeReply(Model):
     fonts: Fonts
     radius: int = Field(16, ge=0, le=48)
     motion: Literal["low", "medium", "high"] = "high"
+    effects: Effects
 
 
 class PrdReply(Prd):
@@ -70,16 +73,45 @@ class PrdReply(Prd):
 
     def to_prd(self) -> Prd:
         data = self.model_dump()
+        palettes = list(self.theme.palettes)
+        if len({p.colors.dark for p in palettes}) < 2:  # all light or all dark: the last one offers the other mode
+            palettes[-1] = Palette(name=palettes[-1].name, colors=palettes[-1].colors.flipped())
+        data["theme"]["palettes"] = [p.model_dump() for p in distinct_pairs(palettes)]
         data["theme"]["colors"] = data["theme"]["palettes"][0]["colors"]
         return Prd.model_validate(data)
 
 
+def _close(a: str, b: str) -> bool:
+    return sum((int(a[i:i + 2], 16) - int(b[i:i + 2], 16)) ** 2 for i in (1, 3, 5)) < 40 ** 2
+
+
+def _turn(color: str, degrees: int) -> str:
+    h, light, s = colorsys.rgb_to_hls(*(int(color[i:i + 2], 16) / 255 for i in (1, 3, 5)))
+    return "#" + "".join(f"{round(v * 255):02x}" for v in colorsys.hls_to_rgb((h + degrees / 360) % 1, light, max(s, .35)))
+
+
+def _free(color: str, used: list[str], turns: tuple[int, ...]) -> str:
+    """`color`, or the first turn of it that differs from every colour in `used` (the last turn when none does)."""
+    tries = [_turn(color, d) if d else color for d in turns]
+    return next((x for x in tries if not any(_close(x, u) for u in used)), tries[-1])
+
+
+def distinct_pairs(palettes: list[Palette]) -> list[Palette]:
+    """Local models repeat a pink across two palettes, or give an accent that is a shade of its primary. Such a primary
+    or accent is turned round the colour wheel until it differs from every colour already used, so each palette
+    offers its own pair instead of the run failing."""
+    used, result = [], []
+    for p in palettes:
+        c = p.colors
+        primary = _free(c.primary, used, (0, 40, -40, 80, -80, 120))
+        used.append(primary)
+        accent = _free(c.accent, used, (0, 150, -150, 110, -110, 180))
+        used.append(accent)
+        result.append(Palette(name=p.name, colors=Colors(**c.model_dump() | {"primary": primary, "accent": accent})))
+    return result
+
+
 def prd_problems(prd: PrdReply) -> list[str]:
-    """Site map gaps, and palettes that do not offer a real choice (feedback for the model, not validation)."""
-    found = section_problems([s.type for s in prd.sections])
-    palettes = prd.theme.palettes
-    if len({p.colors.dark for p in palettes}) < 2:
-        found.append("the four palettes must include at least one light (near-white bg) and one dark (deep bg) palette")
-    if len({p.colors.bg.lower() for p in palettes}) < len(palettes) or len({p.name.lower() for p in palettes}) < len(palettes):
-        found.append("every palette needs its own name and its own bg colour")
-    return found
+    """Site map gaps (feedback for the model). Palettes are repaired in to_prd instead: a local model that repeats a
+    colour keeps repeating it, and a weak palette must not fail the run."""
+    return section_problems([s.type for s in prd.sections])

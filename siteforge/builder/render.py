@@ -12,7 +12,7 @@ from ..schemas.manifest import ManifestImage, ManifestLogo, ManifestVideo
 from .creative import check_creative
 from .logo import logo_colors
 from .export import read_manifest, write_manifest, zip_path, zip_site
-from ..schemas.plan import Colors, Plan, Privacy, contrast, readable
+from ..schemas.plan import Colors, Effects, Plan, Privacy, contrast, readable
 
 TEMPLATES_DIR = Path(__file__).resolve().parents[2] / "templates"
 # Shared markup, runtime and layout; a template folder overrides any of it and adds theme.css.j2.
@@ -107,7 +107,7 @@ def render_site(plan: Plan, images: list[ManifestImage], site_dir: Path, video: 
     # a logo drawn for one mode that vanishes on the other mode's background is shown inverted there
     logo_ink = logo and logo_colors(Image.open(site_dir / logo.file), 1)
     logo_flip = [mode for mode, m in modes.items() if logo_ink and contrast(logo_ink[0], m["c"].bg) < 2]
-    ctx = {"plan": plan, "site": plan.site, "theme": theme, "img": img, "video": video, "logo": logo, "fonts": fonts,
+    ctx = {"plan": plan, "site": plan.site, "theme": theme, "fx": plan.site.effects, "img": img, "video": video, "logo": logo, "fonts": fonts,
            "modes": modes, "logo_flip": logo_flip,
            "year": today.year, "privacy": privacy, "updated": updated.replace("{year}", str(today.year)),
            "creative": {k: Markup(v) for k, v in sections.items()},
@@ -130,9 +130,10 @@ def render_site(plan: Plan, images: list[ManifestImage], site_dir: Path, video: 
     return html
 
 
-def restyle(run_dir: Path, logo: int | None = None, palette: int | None = None, start: str | None = None):
-    """Switch a built run to candidate logo `logo`, palette `palette` of its theme and/or the start mode `start`:
-    re-render the pages from the saved plan.json, manifest.json and creative.json, and rewrite them and the ZIP.
+def restyle(run_dir: Path, logo: int | None = None, palette: int | None = None, start: str | None = None,
+            effects: Effects | None = None):
+    """Switch a built run to candidate logo `logo`, palette `palette` of its theme, the start mode `start` and/or
+    `effects`: re-render the pages from the saved plan.json, manifest.json and creative.json, and rewrite them and the ZIP.
     No LLM or image model runs."""
     manifest = read_manifest(run_dir)
     plan = Plan.model_validate_json((run_dir / "plan.json").read_text(encoding="utf-8"))
@@ -141,6 +142,8 @@ def restyle(run_dir: Path, logo: int | None = None, palette: int | None = None, 
         theme.colors = theme.palettes[palette].colors
     if start is not None:
         theme.start = start
+    if effects is not None:
+        theme.effects = effects
     chosen = manifest.logo if logo is None else manifest.logos[logo]
     creative_file = run_dir / "creative.json"
     creative = Creative.model_validate_json(creative_file.read_text(encoding="utf-8")) if creative_file.is_file() else None

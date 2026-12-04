@@ -65,7 +65,7 @@ class SiteForgeSiteBuilder(io.ComfyNode):
             logo = picked  # clicked in the Preview node, so a rebuild keeps it
         saved = run_dir / "plan.json"
         if saved.is_file() and (old := Plan.model_validate_json(saved.read_text(encoding="utf-8")).site.theme).palettes == plan.site.theme.palettes:
-            plan.site.theme.colors, plan.site.theme.start = old.colors, old.start  # likewise a picked palette and start mode
+            plan.site.theme.colors, plan.site.theme.start, plan.site.theme.effects = old.colors, old.start, old.effects  # likewise a picked palette and start mode
         (run_dir / "plan.json").write_text(plan.model_dump_json(indent=2), encoding="utf-8")
         write_manifest(run_dir, images, video, logo, logos)
         creative = cls._creative(plan, images, run_dir, llm, creative_json) if mode == "creative" else None

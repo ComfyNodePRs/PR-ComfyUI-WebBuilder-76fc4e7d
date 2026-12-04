@@ -7,7 +7,7 @@ from PIL import Image
 
 from ..builder.export import brief_slug, new_run_dir
 from ..builder.logo import cut_out, logo_colors, save_logo
-from ..schemas.plan import LANGUAGE
+from ..schemas.plan import BACKGROUNDS, CURSORS, IMAGE_EFFECTS, LANGUAGE, TEXT_EFFECTS
 from ..schemas.prd import SITE_TYPES, STYLES
 from . import Project, out_root
 from .images import to_pil
@@ -36,6 +36,14 @@ class SiteForgeBrief(io.ComfyNode):
                 io.String.Input("colors", optional=True, default="",
                                 tooltip="Colour wishes, such as 'soft pink and cream' or 'black and gold'. Empty: four palettes "
                                         "are drawn from the subject. Switch palettes later in Preview & Export."),
+                io.Combo.Input("background_effect", options=["auto", *BACKGROUNDS], default="auto", optional=True,
+                               tooltip="Animated page background; auto lets the planner match it to the subject."),
+                io.Combo.Input("mouse_effect", options=["auto", *CURSORS], default="auto", optional=True,
+                               tooltip="What follows the mouse pointer; auto lets the planner decide."),
+                io.Combo.Input("image_effect", options=["auto", *IMAGE_EFFECTS], default="auto", optional=True,
+                               tooltip="How pictures appear and move; auto lets the planner decide."),
+                io.Combo.Input("text_effect", options=["auto", *TEXT_EFFECTS], default="auto", optional=True,
+                               tooltip="How headlines appear; auto lets the planner decide. All effects can be switched later in Preview & Export."),
                 io.Image.Input("logo", optional=True,
                                tooltip="Your own logo, ideally a PNG with transparency. The palette is built around its colours "
                                        "and no logos are generated. A wide logo is taken to spell out the name."),
@@ -47,11 +55,13 @@ class SiteForgeBrief(io.ComfyNode):
         )
 
     @classmethod
-    def execute(cls, prompt, site_type, style, language, image_count, company_name="", colors="", logo=None, logo_mask=None) -> io.NodeOutput:
+    def execute(cls, prompt, site_type, style, language, image_count, company_name="", colors="", background_effect="auto",
+                mouse_effect="auto", image_effect="auto", text_effect="auto", logo=None, logo_mask=None) -> io.NodeOutput:
         if not LANGUAGE.fullmatch(language):
             raise ValueError(f"language must be a code such as en, de, ja or pt-BR, not {language!r}.")
         brief = {"prompt": prompt, "site_type": site_type, "style": style, "language": language, "image_count": image_count,
-                 "company_name": company_name.strip(), "colors": colors.strip(), "logo_colors": []}
+                 "company_name": company_name.strip(), "colors": colors.strip(), "logo_colors": [],
+                 "effects": {"background": background_effect, "cursor": mouse_effect, "images": image_effect, "text": text_effect}}
         run_dir = new_run_dir(out_root(), brief_slug(company_name or prompt))
         entry = None
         if logo is not None:

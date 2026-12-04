@@ -213,58 +213,333 @@
     });
   });
 
-  // Starfield canvas: three depth layers that drift with scroll and twinkle.
-  var canvas = document.querySelector(".starfield");
-  if (canvas && canvas.getContext) {
-    var ctx = canvas.getContext("2d");
-    var stars = [];
-    var w = 0;
-    var h = 0;
-    var starColor = "#ffffff";
-    var readStarColor = function () { starColor = getComputedStyle(root).getPropertyValue("--text").trim() || starColor; };
-    readStarColor();
-    document.addEventListener("siteforge:mode", function () {
-      readStarColor();
-      if (reduceMotion) draw(0);
-    });
+  // Page effects, picked per site on <body>: data-bg, data-cursor, data-images and data-text. Under reduced motion
+  // only a still frame of the stars or waves background is drawn.
+  var body = document.body;
+  var fx = { bg: body.dataset.bg || "none", cursor: body.dataset.cursor || "none", images: body.dataset.images, text: body.dataset.text };
+  var fine = !reduceMotion && window.matchMedia("(pointer: fine)").matches;
+  var colors = {};
+  function readColors() {
+    var style = getComputedStyle(root);
+    ["text", "primary", "accent"].forEach(function (k) { colors[k] = style.getPropertyValue("--" + k).trim(); });
+    colors.snow = root.dataset.theme === "dark" ? colors.text : colors.primary;
+  }
+  readColors();
 
-    function seed() {
-      var dpr = Math.min(window.devicePixelRatio || 1, 2);
-      w = window.innerWidth;
-      h = window.innerHeight;
-      canvas.width = Math.round(w * dpr);
-      canvas.height = Math.round(h * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      var count = Math.min(420, Math.round((w * h) / 4500));
+  // Particles: size and speed ranges in px and px per frame (negative speed rises), colours from the palette.
+  var KINDS = {
+    petals: { n: 28, size: [5, 9], vy: [0.5, 1.1], color: ["primary", "accent"], shape: "petal", alpha: 0.75 },
+    leaves: { n: 18, size: [8, 13], vy: [0.6, 1.2], color: ["accent", "primary"], shape: "leaf", alpha: 0.7 },
+    snow: { n: 90, size: [1.2, 3.4], vy: [0.35, 1.1], color: ["snow"], shape: "dot", alpha: 0.7 },
+    embers: { n: 45, size: [1, 2.6], vy: [-1.4, -0.5], color: ["accent", "primary"], shape: "glow", alpha: 0.9, pulse: 180 },
+    bubbles: { n: 24, size: [4, 15], vy: [-1, -0.35], color: ["primary", "accent"], shape: "bubble", alpha: 0.5 },
+    fireflies: { n: 30, size: [1.4, 2.8], vy: [0, 0], color: ["accent"], shape: "glow", alpha: 0.9, pulse: 500, wander: true }
+  };
+  var SPARK = { size: [1.5, 3], vy: [-0.3, 0.6], color: ["primary", "accent"], shape: "glow", alpha: 0.9 };
+  var kind = reduceMotion ? null : KINDS[fx.bg];
+  var trailKind = fine && fx.cursor === "trail" ? kind || SPARK : null;
+
+  function rand(range) { return range[0] + Math.random() * (range[1] - range[0]); }
+  function particle(k, x, y) {
+    return { k: k, x: x, y: y, size: rand(k.size), vy: rand(k.vy), vx: (Math.random() - 0.5) * 0.6, rot: Math.random() * 6.28,
+             spin: (Math.random() - 0.5) * 0.04, phase: Math.random() * 6.28, depth: 0.4 + Math.random() * 0.6, life: 1,
+             color: k.color[Math.floor(Math.random() * k.color.length)] };
+  }
+
+  function layer(cls) {
+    var c = document.createElement("canvas");
+    c.className = "fx " + cls;
+    c.setAttribute("aria-hidden", "true");
+    body.appendChild(c);
+    return c.getContext("2d");
+  }
+  var back = fx.bg === "stars" || fx.bg === "waves" ? layer("fx--back") : null;
+  var front = kind || trailKind ? layer("fx--front") : null;
+
+  var pointer = null;
+  var followers = [];
+  if (fine && (fx.cursor === "glow" || fx.cursor === "ring")) {
+    (fx.cursor === "glow" ? ["fx-glow"] : ["fx-ring", "fx-dot"]).forEach(function (cls) {
+      var el = document.createElement("div");
+      el.className = cls;
+      el.setAttribute("aria-hidden", "true");
+      body.appendChild(el);
+      followers.push({ el: el, x: 0, y: 0, ease: { "fx-glow": 0.1, "fx-ring": 0.22, "fx-dot": 1 }[cls] });
+    });
+    document.addEventListener("pointerover", function (e) {
+      body.classList.toggle("fx-over-link", !!e.target.closest("a, button, summary, input, textarea, select, label"));
+    });
+  }
+
+  var w = 0;
+  var h = 0;
+  var stars = [];
+  var particles = [];
+  var trail = [];
+  function fit(ctx) {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    ctx.canvas.width = Math.round(w * dpr);
+    ctx.canvas.height = Math.round(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  function resize() {
+    w = window.innerWidth;
+    h = window.innerHeight;
+    if (back) fit(back);
+    if (front) fit(front);
+    if (fx.bg === "stars") {
       stars = [];
-      for (var i = 0; i < count; i++) {
+      for (var i = 0, n = Math.min(420, Math.round((w * h) / 4500)); i < n; i++) {
         var depth = [0.02, 0.06, 0.12][i % 3];
         stars.push({ x: Math.random() * w, y: Math.random() * h, r: depth * 9 + Math.random() * 0.5, depth: depth, phase: Math.random() * 6.28 });
       }
     }
+    if (kind && !particles.length) {
+      for (var j = 0, count = Math.round(kind.n * motionScale * Math.min(1.3, Math.max(0.5, w / 1400))); j < count; j++) {
+        particles.push(particle(kind, Math.random() * w, Math.random() * h));
+      }
+    }
+    if (reduceMotion && back) drawBack(0);
+  }
 
-    function draw(t) {
-      ctx.clearRect(0, 0, w, h);
-      ctx.fillStyle = starColor;
-      var scroll = window.scrollY * motionScale;
-      for (var i = 0; i < stars.length; i++) {
-        var s = stars[i];
+  function drawBack(t) {
+    back.clearRect(0, 0, w, h);
+    var scroll = window.scrollY * motionScale;
+    if (fx.bg === "stars") {
+      // three depth layers that drift with scroll and twinkle
+      back.fillStyle = colors.text;
+      stars.forEach(function (s) {
         var y = (s.y - scroll * s.depth) % h;
         if (y < 0) y += h;
-        ctx.globalAlpha = reduceMotion ? 0.6 : 0.35 + 0.45 * (0.5 + 0.5 * Math.sin(t / 900 + s.phase));
-        ctx.beginPath();
-        ctx.arc(s.x, y, s.r, 0, 6.2832);
-        ctx.fill();
-      }
-      if (!reduceMotion) window.requestAnimationFrame(draw);
+        back.globalAlpha = reduceMotion ? 0.6 : 0.35 + 0.45 * (0.5 + 0.5 * Math.sin(t / 900 + s.phase));
+        back.beginPath();
+        back.arc(s.x, y, s.r, 0, 6.2832);
+        back.fill();
+      });
+      return;
     }
+    // waves: three swells along the bottom of the window, moving with time and scroll
+    for (var i = 0; i < 3; i++) {
+      var base = h * (0.74 + i * 0.08);
+      back.beginPath();
+      back.moveTo(0, h);
+      for (var x = 0; x <= w + 24; x += 24) {
+        back.lineTo(x, base + Math.sin(x * (0.004 - i * 0.0008) + t / (5200 + i * 1800) + i * 1.7 + scroll * 0.002) * (18 + i * 8));
+      }
+      back.lineTo(w, h);
+      back.closePath();
+      back.globalAlpha = 0.07 + i * 0.03;
+      back.fillStyle = i % 2 ? colors.accent : colors.primary;
+      back.fill();
+    }
+  }
 
-    seed();
-    window.addEventListener("resize", function () {
-      seed();
-      if (reduceMotion) draw(0);
+  function move(p, dt, t, scrolled, loose) {
+    if (p.k.wander) {
+      p.rot += (Math.random() - 0.5) * 0.3;
+      p.x += Math.cos(p.rot) * 0.5 * dt;
+      p.y += Math.sin(p.rot) * 0.5 * dt;
+    } else {
+      p.y += p.vy * dt;
+      p.x += (p.vx + Math.sin(t / 1400 + p.phase) * 0.5) * dt;
+      p.rot += p.spin * dt;
+    }
+    if (loose) return;
+    p.y -= scrolled * 0.25 * p.depth;
+    if (pointer) {
+      // particles drift out of the pointer's way
+      var dx = p.x - pointer.x;
+      var dy = p.y - pointer.y;
+      var d = Math.sqrt(dx * dx + dy * dy);
+      if (d > 1 && d < 100) {
+        p.x += (dx / d) * (1 - d / 100) * 2 * dt;
+        p.y += (dy / d) * (1 - d / 100) * 2 * dt;
+      }
+    }
+    if (p.y > h + 30) { p.y = -30; p.x = Math.random() * w; }
+    else if (p.y < -30) { p.y = h + 30; p.x = Math.random() * w; }
+    if (p.x > w + 30) p.x = -30;
+    else if (p.x < -30) p.x = w + 30;
+  }
+
+  function drawParticle(ctx, p, t) {
+    var s = p.size;
+    var c = colors[p.color];
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.globalAlpha = p.k.alpha * p.life * (p.k.pulse ? 0.55 + 0.45 * Math.sin(t / p.k.pulse + p.phase) : 1);
+    ctx.fillStyle = c;
+    ctx.strokeStyle = c;
+    ctx.beginPath();
+    if (p.k.shape === "petal" || p.k.shape === "leaf") {
+      ctx.rotate(p.rot);
+      ctx.scale(1, 0.25 + 0.75 * Math.abs(Math.cos(p.phase + t / 900)));  // a slow flutter as it turns
+      if (p.k.shape === "petal") {
+        // a cherry blossom petal: rounded, with a notch at the tip
+        ctx.moveTo(0, -s * 0.6);
+        ctx.quadraticCurveTo(s * 0.35, -s * 1.05, s * 0.75, -s * 0.45);
+        ctx.quadraticCurveTo(s * 0.7, s * 0.6, 0, s);
+        ctx.quadraticCurveTo(-s * 0.7, s * 0.6, -s * 0.75, -s * 0.45);
+        ctx.quadraticCurveTo(-s * 0.35, -s * 1.05, 0, -s * 0.6);
+      } else {
+        ctx.moveTo(0, -s);
+        ctx.quadraticCurveTo(s * 0.75, 0, 0, s);
+        ctx.quadraticCurveTo(-s * 0.75, 0, 0, -s);
+      }
+      ctx.fill();
+    } else if (p.k.shape === "bubble") {
+      ctx.lineWidth = 1.2;
+      ctx.arc(0, 0, s, 0, 6.2832);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(-s * 0.35, -s * 0.35, s * 0.2, 0, 6.2832);
+      ctx.fill();
+    } else {
+      if (p.k.shape === "glow") {
+        ctx.shadowBlur = s * 6;
+        ctx.shadowColor = c;
+      }
+      ctx.arc(0, 0, s, 0, 6.2832);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  if (fine) {
+    window.addEventListener("pointermove", function (e) {
+      if (!pointer) followers.forEach(function (f) { f.x = e.clientX; f.y = e.clientY; });
+      pointer = { x: e.clientX, y: e.clientY };
+      body.classList.add("fx-pointer");
+      if (trailKind && trail.length < 80 && Math.random() < 0.5) {
+        trail.push(particle(trailKind, pointer.x + (Math.random() - 0.5) * 10, pointer.y + (Math.random() - 0.5) * 10));
+      }
+    }, { passive: true });
+    root.addEventListener("mouseleave", function () {
+      pointer = null;
+      body.classList.remove("fx-pointer");
     });
-    if (reduceMotion) draw(0);
-    else window.requestAnimationFrame(draw);
+  }
+
+  var lastT = 0;
+  var lastY = window.scrollY;
+  function tick(t) {
+    var dt = lastT ? Math.min(3, (t - lastT) / 16.7) : 1;
+    var scrolled = window.scrollY - lastY;
+    lastT = t;
+    lastY = window.scrollY;
+    if (back) drawBack(t);
+    if (front) {
+      front.clearRect(0, 0, w, h);
+      particles.forEach(function (p) { move(p, dt, t, scrolled); drawParticle(front, p, t); });
+      trail = trail.filter(function (p) { p.life -= 0.022 * dt; return p.life > 0; });
+      trail.forEach(function (p) { move(p, dt * 0.6, t, 0, true); drawParticle(front, p, t); });
+    }
+    if (pointer) {
+      followers.forEach(function (f) {
+        f.x += (pointer.x - f.x) * f.ease;
+        f.y += (pointer.y - f.y) * f.ease;
+        f.el.style.transform = "translate3d(" + f.x.toFixed(1) + "px," + f.y.toFixed(1) + "px,0)";
+      });
+    }
+    window.requestAnimationFrame(tick);
+  }
+
+  if (back || front) {
+    resize();
+    window.addEventListener("resize", resize);
+  }
+  if (!reduceMotion && (back || front || followers.length)) window.requestAnimationFrame(tick);
+  document.addEventListener("siteforge:mode", function () {
+    readColors();
+    if (reduceMotion && back) drawBack(0);
+  });
+
+  // Buttons lean towards the pointer; the offset is taken back out so the button does not chase itself.
+  if (fine && fx.cursor === "magnetic") {
+    document.querySelectorAll(".btn, .mode-toggle, .site-nav__link").forEach(function (el) {
+      var off = [0, 0];
+      el.addEventListener("pointermove", function (e) {
+        var r = el.getBoundingClientRect();
+        off = [(e.clientX - (r.left - off[0] + r.width / 2)) * 0.3, (e.clientY - (r.top - off[1] + r.height / 2)) * 0.4];
+        el.style.transform = "translate(" + off[0].toFixed(1) + "px," + off[1].toFixed(1) + "px)";
+      });
+      el.addEventListener("pointerleave", function () {
+        off = [0, 0];
+        el.style.transform = "";
+      });
+    });
+  }
+
+  // Pictures lean in 3D towards the pointer.
+  if (fine && fx.images === "tilt") {
+    document.querySelectorAll(".card, .frame, .gallery__btn").forEach(function (el) {
+      el.addEventListener("pointermove", function (e) {
+        var r = el.getBoundingClientRect();
+        var x = (e.clientX - r.left) / r.width - 0.5;
+        var y = (e.clientY - r.top) / r.height - 0.5;
+        el.classList.add("is-tilting");
+        el.style.transform = "perspective(900px) rotateX(" + (-y * 8).toFixed(2) + "deg) rotateY(" + (x * 10).toFixed(2) + "deg) scale(1.02)";
+      });
+      el.addEventListener("pointerleave", function () { el.style.transform = ""; });
+    });
+  }
+
+  // Headline effects start when the headline comes into view.
+  function scramble(el) {
+    var text = el.textContent;
+    var glyphs = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&*+=<>/";
+    var duration = 500 + text.length * 30;
+    var start = null;
+    el.setAttribute("aria-label", text);
+    function step(t) {
+      if (start === null) start = t;
+      var done = Math.min(1, (t - start) / duration) * text.length;
+      var out = "";
+      for (var i = 0; i < text.length; i++) {
+        out += i < done || /\s/.test(text[i]) ? text[i] : glyphs[Math.floor(Math.random() * glyphs.length)];
+      }
+      el.textContent = out;
+      if (done < text.length) window.requestAnimationFrame(step);
+      else el.removeAttribute("aria-label");
+    }
+    window.requestAnimationFrame(step);
+  }
+
+  if (!reduceMotion && fx.text && fx.text !== "rise") {
+    // word by word: Intl.Segmenter also finds the words of Chinese and Japanese; punctuation stays with its word
+    var segmenter = window.Intl && Intl.Segmenter ? new Intl.Segmenter(lang, { granularity: "word" }) : null;
+    var heads = document.querySelectorAll(".hero__title, .section-title, .cta__title");
+    var seen = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        seen.unobserve(entry.target);
+        entry.target.classList.add("is-on");
+        if (fx.text === "scramble") scramble(entry.target);
+      });
+    }, { threshold: 0.4 });
+    heads.forEach(function (el) {
+      el.classList.add("fx-text");
+      if (fx.text === "split") {
+        var parts = segmenter ? Array.from(segmenter.segment(el.textContent)) : el.textContent.split(/(\s+)/).map(function (s) { return { segment: s, isWordLike: true }; });
+        var word = null;
+        var i = 0;
+        el.textContent = "";
+        parts.forEach(function (part) {
+          if (!part.segment.trim()) {
+            el.appendChild(document.createTextNode(part.segment));
+            word = null;
+          } else if (word && !part.isWordLike) {
+            word.textContent += part.segment;
+          } else {
+            word = document.createElement("span");
+            word.className = "fx-w";
+            word.style.setProperty("--i", i++);
+            word.textContent = part.segment;
+            el.appendChild(word);
+          }
+        });
+      }
+      seen.observe(el);
+    });
   }
 })();

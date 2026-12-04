@@ -26,6 +26,11 @@ ICONS = ("rocket", "shield", "map", "clock", "compass", "star", "camera", "globe
 # Open-licence (OFL) families that templates bundle as WOFF2, so a plan can never ask for a font the site lacks.
 FONTS = ("Inter", "Space Grotesk", "Sora", "Manrope", "Outfit", "Plus Jakarta Sans", "Syne", "Playfair Display",
          "DM Serif Display", "Fraunces", "Cormorant Garamond", "JetBrains Mono")
+# Page effects; every one of them stops under prefers-reduced-motion.
+BACKGROUNDS = ("none", "stars", "petals", "leaves", "snow", "embers", "bubbles", "fireflies", "aurora", "waves")
+CURSORS = ("none", "glow", "trail", "ring", "magnetic")
+IMAGE_EFFECTS = ("rise", "wipe", "zoom", "tilt", "kenburns")
+TEXT_EFFECTS = ("rise", "split", "blur", "scramble", "shimmer")
 # Image size per aspect; every side is a multiple of 16, which FLUX-class models need.
 SIZES = {"21:9": (2048, 880), "16:9": (1536, 864), "4:3": (1024, 768), "3:2": (1216, 832), "2:3": (832, 1216), "1:1": (768, 768)}
 ROLE_ASPECT = {"parallax_background": "21:9", "parallax_foreground": "21:9", "banner": "16:9", "card": "4:3", "gallery": "3:2", "portrait": "1:1"}
@@ -117,6 +122,25 @@ class Palette(Model):
     colors: Colors
 
 
+class Effects(Model):
+    background: Literal[BACKGROUNDS] = Field(description="Animated page background: falling petals, leaves or snow, rising embers or bubbles, "
+                                                         "fireflies, twinkling stars, aurora light or waves; none for a still page.")
+    cursor: Literal[CURSORS] = Field(description="Mouse effect: glow (soft light under the pointer), trail (a trail of the background's "
+                                                 "particles or sparks), ring (a ring that follows), magnetic (buttons lean towards the pointer).")
+    images: Literal[IMAGE_EFFECTS] = Field(description="How pictures appear: rise (fade up), wipe (open like a curtain), zoom (settle from a "
+                                                       "close crop), tilt (lean in 3D towards the pointer), kenburns (slow continuous pan and zoom).")
+    text: Literal[TEXT_EFFECTS] = Field(description="How headlines appear: rise, split (word by word), blur (out of focus into focus), "
+                                                    "scramble (letters decode), shimmer (a light sweeps through the letters).")
+
+
+# What each template looked like before effects were chosen per site; plans without `effects` keep that.
+TEMPLATE_EFFECTS = {
+    "sci-fi-glass": Effects(background="stars", cursor="none", images="rise", text="rise"),
+    "dark-cinematic": Effects(background="none", cursor="none", images="wipe", text="rise"),
+    "light-editorial": Effects(background="none", cursor="none", images="rise", text="rise"),
+}
+
+
 class Theme(Model):
     colors: Colors  # the palette the site uses; every site also gets it in the other mode
     fonts: Fonts
@@ -124,6 +148,7 @@ class Theme(Model):
     motion: Literal["low", "medium", "high"] = "high"
     palettes: list[Palette] = []  # the palettes offered for this site, one of them `colors`
     start: Literal["system", "light", "dark"] = "system"  # the mode a first-time visitor sees
+    effects: Effects | None = None  # None: the template's own, see Site.effects
 
     def modes(self) -> dict[str, Colors]:
         return {"dark" if self.colors.dark else "light": self.colors, "light" if self.colors.dark else "dark": self.colors.flipped()}
@@ -135,6 +160,10 @@ class Site(Model):
     language: str = Field("en", pattern=f"^{LANGUAGE.pattern}$")
     template: Literal[TEMPLATES]
     theme: Theme
+
+    @property
+    def effects(self) -> Effects:
+        return self.theme.effects or TEMPLATE_EFFECTS[self.template]
 
 
 class SectionBase(Model):

@@ -19,6 +19,9 @@ for it, a looping video. The site downloads as a ZIP that opens straight from di
 - **Palettes from the subject, light and dark mode**: four named palettes per site (a cherry blossom tea house gets
   Hanami Dawn, Night Sakura, Matcha and Blossom, Ink and Petal), each with a light and a dark version. Visitors switch
   with the sun/moon button in the header. Pick a palette above the preview, or describe colours in the Brief.
+- **Effects that fit the subject**: falling petals, leaves or snow, rising embers or bubbles, fireflies, stars,
+  aurora or waves behind the page; a glow, trail, ring or magnetic buttons on the mouse; pictures that wipe, zoom,
+  tilt or drift; headlines that split, blur into focus, scramble or shimmer. Picked by the LLM, or by you.
 - **Your company name**, used exactly as written on the site and in the logos.
 - **Standard pages and parts on every site**: about, contact, a privacy policy page and a copyright line. They come
   from fixed templates, so the LLM cannot get the legal text, the year or the name wrong.
@@ -87,8 +90,8 @@ collector nodes take the images back.
 | Node | Does |
 |---|---|
 | SiteForge Ollama Config | Server url, model (installed models in a list), temperature, context size, seed, think. Checks the server and model when it runs. |
-| SiteForge Brief | Prompt, site type, style, language, image count, company name, colour wishes, and your own logo (optional). Creates the run folder. |
-| SiteForge PRD Writer | LLM call 1: brand, audience, tone, template, four palettes, fonts, image style, logo symbol ideas, site map and the video decision. Saves `prd.json` and `prd.md`. |
+| SiteForge Brief | Prompt, site type, style, language, image count, company name, colour wishes, effects, and your own logo (optional). Creates the run folder. |
+| SiteForge PRD Writer | LLM call 1: brand, audience, tone, template, four palettes, effects, fonts, image style, logo symbol ideas, site map and the video decision. Saves `prd.json` and `prd.md`. |
 | SiteForge Layout Planner | LLM call 2: every section's copy, navigation, SEO, translated UI labels and one prompt per image. Saves `plan.json`. |
 | SiteForge Image Prompt List | One list item per image slot: prompt, negative, width, height, slot id. |
 | SiteForge Image Collector | Saves each image as WebP at its slot's size. With a background-removal model it cuts out the hero foreground for parallax. |
@@ -97,7 +100,7 @@ collector nodes take the images back.
 | SiteForge Video Source | The image the plan's video animates, a motion prompt and a size, for LTX, MiniMax or any image-to-video chain. Stops the chain when the plan has no video. |
 | SiteForge Video Collector | Saves the clip as `media/<slot>.mp4` (muted, looping) or an animated WebP. Only asks for the video when the plan has one. |
 | SiteForge Site Builder | Renders `site/`: `index.html`, `privacy.html`, CSS, JS, fonts. `mode` creative adds LLM call 3. |
-| SiteForge Preview & Export | Writes the ZIP, shows the site in the node with the logo, palette and start mode pickers, Open in browser and Download ZIP. |
+| SiteForge Preview & Export | Writes the ZIP, shows the site in the node with the logo, palette, start mode and effect pickers, Open in browser and Download ZIP. |
 
 PRD Writer, Layout Planner and Site Builder each take a pasted JSON (`prd_json`, `plan_json`, `creative_json`) that
 replaces their LLM call, so a step can be re-run or hand-edited. Every LLM reply is validated against a schema; a bad
@@ -132,6 +135,24 @@ remembers the visitor's choice; until they press it the site follows "Visitors s
 Above the preview, a click on a palette or a start mode rebuilds the site and the ZIP at once, with no queue. The
 choice is saved in `plan.json` (`theme.colors`, `theme.start`) and kept when the workflow runs again with the same
 palettes.
+
+## Effects
+
+The PRD Writer picks four effects from the subject, and the Brief's `background_effect`, `mouse_effect`,
+`image_effect` and `text_effect` inputs override any of them (`auto` leaves it to the LLM). The menus above the
+preview switch them at once, like the palettes.
+
+| Effect | Options |
+|---|---|
+| Background | `petals`, `leaves`, `snow`, `embers`, `bubbles`, `fireflies` (particles over the page), `stars`, `aurora`, `waves` (behind it), `none` |
+| Mouse | `glow` (soft light), `trail` (the background's particles, or sparks), `ring`, `magnetic` (buttons lean towards the pointer), `none` |
+| Images | `rise`, `wipe` (open like a curtain), `zoom` (settle from a close crop), `tilt` (3D towards the pointer), `kenburns` (slow pan and zoom) |
+| Headlines | `rise`, `split` (word by word), `blur` (into focus), `scramble` (letters decode), `shimmer` (a light sweeps through) |
+
+Particles and swells take the palette's primary and accent and follow light and dark mode; particles step out of
+the pointer's way. Mouse effects run only with a mouse. With reduced motion set, nothing moves: the stars and waves
+show a still frame and everything else is off. Plans from before effects keep their template's look (`sci-fi-glass`
+its starfield, `dark-cinematic` its image wipe).
 
 ## Privacy policy and standard parts
 
@@ -200,7 +221,7 @@ scripts, no dead links) and exits with code 1 if any fail. `examples/` holds one
 targets are pattern-checked so model output cannot inject CSS or `javascript:` URLs. Section types: `hero_parallax`,
 `stats_band`, `about_split`, `card_grid`, `feature_icons`, `parallax_quote`, `gallery_masonry`, `timeline`,
 `testimonials`, `pricing`, `faq`, `cta_band`, `contact`, `footer`. `theme.palettes` lists the palette options and
-`theme.start` the start mode (`system`, `light`, `dark`); plans without them still build. The optional `privacy` field holds the privacy
+`theme.start` the start mode (`system`, `light`, `dark`), `theme.effects` the four effects; plans without them still build. The optional `privacy` field holds the privacy
 policy text when the site language has no bundled translation.
 
 ## Development
