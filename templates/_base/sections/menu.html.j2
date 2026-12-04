@@ -1,0 +1,20 @@
+<section id="{{ s.id }}" class="section"{{ m.labelled(s) }}>
+  <div class="container">
+    {{ m.head(s, center=True) }}
+    <div class="menu">
+      {% for g in s.groups %}
+      <div class="menu__group" data-reveal style="--i:{{ loop.index0 % 2 }}">
+        <h3 class="menu__title">{{ g.title }}</h3>
+        <ul class="menu__items">
+          {% for it in g.items %}
+          <li class="menu__item">
+            <p class="menu__line"><span class="menu__name">{{ it.name }}{% if it.tag %} <span class="menu__tag">{{ it.tag }}</span>{% endif %}</span><span class="menu__dots" aria-hidden="true"></span><span class="menu__price">{{ it.price }}</span></p>
+            {% if it.description %}<p class="menu__desc">{{ it.description }}</p>{% endif %}
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>

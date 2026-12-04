@@ -5,10 +5,11 @@ from typing import Literal
 
 from pydantic import Field
 
-from .plan import SECTION_TYPES, TEMPLATES, Colors, Effects, Fonts, Model, Palette, Slug, Theme, section_problems
+from .plan import LAYOUTS, SECTION_TYPES, TEMPLATES, Colors, Effects, Fonts, Model, Palette, Slug, Theme, section_problems
 
 SITE_TYPES = ("tourism", "product", "portfolio", "restaurant", "agency", "event", "nonprofit")
 STYLES = ("dark cinematic", "light editorial", "sci-fi glass")
+LAYOUT_NAMES = ("standard", *dict.fromkeys(name for names in LAYOUTS.values() for name in names))
 
 
 class PrdSection(Model):
@@ -16,6 +17,7 @@ class PrdSection(Model):
     type: Literal[SECTION_TYPES]
     purpose: str = Field(description="What this section must achieve for the visitor.")
     content: str = Field(description="The facts, offers, names and messages its copy must cover.")
+    layout: Literal[LAYOUT_NAMES] = Field("standard", description="One of the layouts the guide lists for this section type; standard for types with one layout.")
 
 
 class PrdVideo(Model):
@@ -52,7 +54,8 @@ class Prd(Model):
             lines.append(f"- **Video:** {self.video.place}, {self.video.motion}")
         lines += ["", "## Site map", ""]
         for i, s in enumerate(self.sections, 1):
-            lines += [f"{i}. **{s.id}** ({s.type}): {s.purpose}", f"   {s.content}"]
+            shape = f", {s.layout}" if s.layout in LAYOUTS.get(s.type, ()) else ""
+            lines += [f"{i}. **{s.id}** ({s.type}{shape}): {s.purpose}", f"   {s.content}"]
         return "\n".join(lines) + "\n"
 
 
@@ -65,10 +68,15 @@ class ThemeReply(Model):
     effects: Effects
 
 
+class PrdSectionReply(PrdSection):
+    layout: Literal[LAYOUT_NAMES] = Field(description=PrdSection.model_fields["layout"].description)
+
+
 class PrdReply(Prd):
     """What the PRD Writer's LLM must write: Ollama's schema-constrained output skips optional fields, so here the
-    logo symbols and the palettes are required (a pasted prd.json from before them still loads as a Prd)."""
+    logo symbols, palettes, effects and layouts are required (a pasted prd.json from before them still loads as a Prd)."""
     theme: ThemeReply
+    sections: list[PrdSectionReply] = Field(min_length=8, description=Prd.model_fields["sections"].description)
     logo_symbols: list[str] = Field(min_length=3, max_length=3, description=Prd.model_fields["logo_symbols"].description)
 
     def to_prd(self) -> Prd:

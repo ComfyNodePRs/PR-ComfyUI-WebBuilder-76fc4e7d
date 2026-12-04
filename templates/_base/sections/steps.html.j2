@@ -1,0 +1,14 @@
+<section id="{{ s.id }}" class="section"{{ m.labelled(s) }}>
+  <div class="container">
+    {{ m.head(s, center=True) }}
+    <ol class="steps">
+      {% for it in s.items %}
+      <li class="step" data-reveal style="--i:{{ loop.index0 }}">
+        <span class="step__num" aria-hidden="true">{{ "%02d" % loop.index }}</span>
+        <h3 class="step__title">{{ it.title }}</h3>
+        <p>{{ it.text }}</p>
+      </li>
+      {% endfor %}
+    </ol>
+  </div>
+</section>

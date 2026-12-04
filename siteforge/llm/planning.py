@@ -4,7 +4,7 @@ from pathlib import Path
 
 from ..builder.render import bundled_privacy
 from ..schemas.draft import PlanDraft, TranslatedPlanDraft, repair_links, to_plan_body
-from ..schemas.plan import Labels, Plan, PlanBody, Privacy, Site, VideoPlan, privacy_problems, section_problems
+from ..schemas.plan import LAYOUTS, Labels, Plan, PlanBody, Privacy, Site, VideoPlan, privacy_problems, section_problems
 from ..schemas.prd import Prd, PrdReply, prd_problems
 from .ollama_client import LLMConfig, chat_json
 
@@ -62,6 +62,11 @@ def plan_layout(cfg: LLMConfig, brief: dict, prd: Prd) -> Plan:
 
     draft = chat_json(cfg, system, user, PlanDraft if english else TranslatedPlanDraft, problems, repair_links)
     body = to_plan_body(draft, brief["image_count"])
+    # the site map's layouts; one that does not suit the section's type leaves the template's default
+    layouts = {s.id: s.layout for s in prd.sections}
+    for s in body.sections:
+        if layouts.get(s.id) in LAYOUTS.get(s.type, ()):
+            s.layout = layouts[s.id]
     site = Site(name=prd.site_name, tagline=prd.tagline, language=brief["language"], template=prd.template, theme=prd.theme)
     video = prd.video and VideoPlan(slot=video_slot(body, prd.video.place), motion=prd.video.motion)
     privacy = None if english or bundled_privacy(brief["language"]) else translate_privacy(cfg, brief["language"])

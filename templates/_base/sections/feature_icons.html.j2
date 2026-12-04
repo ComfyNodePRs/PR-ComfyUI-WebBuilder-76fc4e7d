@@ -15,7 +15,7 @@
 <section id="{{ s.id }}" class="section"{{ m.labelled(s) }}>
   <div class="container">
     {{ m.head(s, center=True) }}
-    <ul class="features">
+    <ul class="features features--{{ plan.layout(s) }}">
       {% for f in s.items %}
       <li class="feature panel" data-reveal style="--i:{{ loop.index0 }}">
         <svg class="feature__icon" viewBox="0 0 24 24" aria-hidden="true">{{ icons[f.icon] | safe }}</svg>

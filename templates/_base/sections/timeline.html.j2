@@ -1,7 +1,8 @@
+{% set lay = plan.layout(s) %}
 <section id="{{ s.id }}" class="section"{{ m.labelled(s) }}>
-  <div class="container container--narrow">
+  <div class="container{{ ' container--narrow' if lay == 'vertical' }}">
     {{ m.head(s, center=True) }}
-    <ol class="timeline">
+    <ol class="timeline timeline--{{ lay }}">
       {% for it in s.items %}
       <li class="timeline__item" data-reveal style="--i:{{ loop.index0 }}">
         <span class="timeline__date">{{ it.date }}</span>

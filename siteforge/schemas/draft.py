@@ -8,8 +8,8 @@ from pydantic import Field, create_model
 from pydantic.json_schema import SkipJsonSchema
 
 from .plan import (SIZES, TARGET, AboutSplit, Card, CardGrid, Contact, CtaBand, Faq, FeatureIcons, Footer, GalleryMasonry,
-                   HeroParallax, Labels, Link, Model, ParallaxQuote, PlanBody, Pricing, StatsBand, Testimonial, Testimonials,
-                   Timeline)
+                   HeroParallax, Labels, Link, Member, Menu, Model, ParallaxQuote, PlanBody, Pricing, StatsBand, Steps, Team,
+                   Testimonial, Testimonials, Timeline)
 
 
 class ImageSpec(Model):
@@ -77,6 +77,22 @@ class FaqDraft(Headed, Faq):
     pass
 
 
+class MenuDraft(Headed, Menu):
+    pass
+
+
+class StepsDraft(Headed, Steps):
+    pass
+
+
+class MemberDraft(Member):
+    image: ImageSpec | None = None
+
+
+class TeamDraft(Headed, Team):
+    items: list[MemberDraft] = Field(min_length=1)
+
+
 class ContactDraft(Headed, Contact):
     pass
 
@@ -87,7 +103,8 @@ class FooterDraft(Footer):
 
 DraftSection = Annotated[
     Union[HeroDraft, StatsBand, AboutDraft, CardGridDraft, FeatureIconsDraft, QuoteDraft, GalleryDraft,
-          TimelineDraft, TestimonialsDraft, PricingDraft, FaqDraft, CtaDraft, ContactDraft, FooterDraft],
+          TimelineDraft, TestimonialsDraft, PricingDraft, MenuDraft, StepsDraft, TeamDraft, FaqDraft, CtaDraft,
+          ContactDraft, FooterDraft],
     Field(discriminator="type"),
 ]
 
@@ -154,7 +171,7 @@ def repair_links(data: dict) -> dict:
 def _removals(sections: list[dict]):
     """Image removals, cheapest loss first; each call drops one image. Lazy, so counts are read after earlier removals."""
     of = lambda t: [s for s in sections if s["type"] == t]  # noqa: E731
-    for s in of("testimonials"):
+    for s in of("testimonials") + of("team"):
         for item in reversed(s["items"]):
             if item.get("image"):
                 yield lambda item=item: item.update(image=None)
@@ -204,7 +221,7 @@ def to_plan_body(draft: PlanDraft, budget: int) -> PlanBody:
             s["images"] = [add(spec, s, "parallax_background" if i == 0 else "parallax_foreground") for i, spec in enumerate(s["images"])]
         elif s["type"] == "gallery_masonry":
             s["images"] = [add(spec, s, "gallery") for spec in s["images"]]
-        elif s["type"] in ("card_grid", "testimonials"):
+        elif s["type"] in ("card_grid", "testimonials", "team"):
             for item in s["items"]:
                 if item.get("image"):
                     item["image"] = add(item["image"], s, "card" if s["type"] == "card_grid" else "portrait")

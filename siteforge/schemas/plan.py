@@ -5,6 +5,7 @@ import re
 from typing import Annotated, Literal, Union, get_args
 
 from pydantic import AfterValidator, BaseModel, BeforeValidator, ConfigDict, Field, model_validator
+from pydantic.json_schema import SkipJsonSchema
 
 Slug = Annotated[str, Field(pattern=r"^[a-z][a-z0-9_-]*$", max_length=48)]
 Hex = Annotated[str, Field(pattern=r"^#[0-9a-fA-F]{6}$")]
@@ -31,6 +32,18 @@ BACKGROUNDS = ("none", "stars", "petals", "leaves", "snow", "embers", "bubbles",
 CURSORS = ("none", "glow", "trail", "ring", "magnetic")
 IMAGE_EFFECTS = ("rise", "wipe", "zoom", "tilt", "kenburns")
 TEXT_EFFECTS = ("rise", "split", "blur", "scramble", "shimmer")
+# Section layouts; the first is the default unless the template has its own (TEMPLATE_LAYOUTS). Other types have one.
+LAYOUTS = {
+    "about_split": ("split", "overlap", "wide"),
+    "card_grid": ("grid", "rows", "carousel"),
+    "feature_icons": ("grid", "list", "bento"),
+    "gallery_masonry": ("masonry", "grid", "strip", "slideshow"),
+    "testimonials": ("grid", "spotlight", "marquee"),
+    "faq": ("accordion", "side"),
+    "stats_band": ("band", "cards"),
+    "timeline": ("vertical", "horizontal"),
+}
+TEMPLATE_LAYOUTS = {"dark-cinematic": {"gallery_masonry": "slideshow"}}
 # Image size per aspect; every side is a multiple of 16, which FLUX-class models need.
 SIZES = {"21:9": (2048, 880), "16:9": (1536, 864), "4:3": (1024, 768), "3:2": (1216, 832), "2:3": (832, 1216), "1:1": (768, 768)}
 ROLE_ASPECT = {"parallax_background": "21:9", "parallax_foreground": "21:9", "banner": "16:9", "card": "4:3", "gallery": "3:2", "portrait": "1:1"}
@@ -174,6 +187,14 @@ class SectionBase(Model):
     eyebrow: str = ""
     heading: str = ""
     intro: str = ""
+    # set from the PRD's site map, never written by the Layout Planner; None is the template's default
+    layout: SkipJsonSchema[str | None] = None
+
+    @model_validator(mode="after")
+    def _check_layout(self):
+        if self.layout is not None and self.layout not in LAYOUTS.get(self.type, ()):
+            raise ValueError(f"layout {self.layout!r} is not one of {self.type}'s layouts: {', '.join(LAYOUTS.get(self.type, ())) or 'none'}")
+        return self
 
 
 class HeroParallax(SectionBase):
@@ -278,6 +299,45 @@ class Pricing(SectionBase):
     tiers: list[Tier] = Field(min_length=1)
 
 
+class MenuItem(Model):
+    name: str
+    price: str = Field(description="As the guest reads it, with the currency, such as 1,200 yen or €14.")
+    description: str = ""
+    tag: str = Field("", description="A short label such as Seasonal or Vegan; empty for none.")
+
+
+class MenuGroup(Model):
+    title: str
+    items: list[MenuItem] = Field(min_length=1)
+
+
+class Menu(SectionBase):
+    type: Literal["menu"]
+    groups: list[MenuGroup] = Field(min_length=1)
+
+
+class Step(Model):
+    title: str
+    text: str
+
+
+class Steps(SectionBase):
+    type: Literal["steps"]
+    items: list[Step] = Field(min_length=2)
+
+
+class Member(Model):
+    name: str
+    role: str
+    text: str = ""
+    image: Slug | None = None
+
+
+class Team(SectionBase):
+    type: Literal["team"]
+    items: list[Member] = Field(min_length=1)
+
+
 class FaqItem(Model):
     question: str
     answer: str
@@ -320,18 +380,17 @@ class Footer(SectionBase):
 
 Section = Annotated[
     Union[HeroParallax, StatsBand, AboutSplit, CardGrid, FeatureIcons, ParallaxQuote, GalleryMasonry,
-          Timeline, Testimonials, Pricing, Faq, CtaBand, Contact, Footer],
+          Timeline, Testimonials, Pricing, Menu, Steps, Team, Faq, CtaBand, Contact, Footer],
     Field(discriminator="type"),
 ]
 SECTION_TYPES = tuple(get_args(c.model_fields["type"].annotation)[0] for c in get_args(get_args(Section)[0]))
-# Every generated site has these (the PRD's required list); hero first, footer last. Hand-written plans may skip some.
-REQUIRED_SECTIONS = ("hero_parallax", "stats_band", "about_split", "card_grid", "parallax_quote", "gallery_masonry",
-                     "testimonials", "faq", "cta_band", "contact", "footer")
+# Every generated site has these; the PRD Writer picks the rest for the subject. Hero first, footer last.
+REQUIRED_SECTIONS = ("hero_parallax", "about_split", "cta_band", "contact", "footer")
 
 
 def section_problems(types: list[str]) -> list[str]:
     """What a generated site map is missing from REQUIRED_SECTIONS, or gets wrong about their order."""
-    problems = [f"add a {t} section" for t in REQUIRED_SECTIONS if t not in types]
+    problems = [f"add {'an' if t[0] in 'aeiou' else 'a'} {t} section" for t in REQUIRED_SECTIONS if t not in types]
     problems += [f"use only one {t} section" for t in ("hero_parallax", "footer", "contact") if types.count(t) > 1]
     if types and types[0] != "hero_parallax":
         problems.append("the first section must be hero_parallax")
@@ -371,6 +430,8 @@ class Labels(Model):
     close: str = "Close"
     previous: str = "Previous image"
     next: str = "Next image"
+    previous_item: str = "Previous"
+    next_item: str = "Next"
     address: str = "Address"
     email: str = "Email"
     phone: str = "Phone"
@@ -490,3 +551,8 @@ class PlanBody(Model):
 class Plan(PlanBody):
     site: Site
     privacy: Privacy | None = None  # None: the bundled text for the site language, else English
+
+    def layout(self, section) -> str | None:
+        """The section's layout: its own, else the template's, else the first; None for types with one layout."""
+        options = LAYOUTS.get(section.type)
+        return options and (section.layout or TEMPLATE_LAYOUTS.get(self.site.template, {}).get(section.type) or options[0])

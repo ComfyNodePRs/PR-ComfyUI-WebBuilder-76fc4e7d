@@ -11,7 +11,11 @@ for it, a looping video. The site downloads as a ZIP that opens straight from di
 ## Features
 
 - **One prompt to a full single-page site**: hero with depth parallax, stats, about, cards, quote, gallery with
-  lightbox, testimonials, FAQ, call to action, contact form and footer, plus timeline, pricing or features when they fit.
+  lightbox, testimonials, FAQ, call to action, contact form and footer, plus timeline, pricing, features, a menu,
+  steps or a team when the subject calls for them.
+- **Sections and layouts chosen for the subject**: a tea house gets a menu with prices and a visit in steps, a
+  software tool features and pricing. Each section has two to four layouts (cards as a grid, alternating rows or a
+  carousel; quotes as cards, a spotlight or a scrolling marquee), so sites on one template still look different.
 - **Three templates** (`dark-cinematic`, `light-editorial`, `sci-fi-glass`), each with smooth scrolling, scroll
   reveals, reduced-motion support and WCAG AA colours.
 - **Logos**: 4 to 8 designs drawn by Ideogram 4 in the brand's name, colours and type, cut out to transparent PNGs.
@@ -154,6 +158,25 @@ the pointer's way. Mouse effects run only with a mouse. With reduced motion set,
 show a still frame and everything else is off. Plans from before effects keep their template's look (`sci-fi-glass`
 its starfield, `dark-cinematic` its image wipe).
 
+## Sections and layouts
+
+The PRD Writer builds the site map from the subject (8 to 12 sections; hero, about, call to action, contact and footer
+are always there) and picks a layout for each section. `menu` lists items with prices and tags, `steps` a numbered
+process, `team` people with portraits (or initials).
+
+| Section | Layouts (first is the default) |
+|---|---|
+| `about_split` | `split`, `overlap` (text card over the picture), `wide` (picture across the page, text in two columns) |
+| `card_grid` | `grid`, `rows` (picture and text alternating sides), `carousel` (swipe or previous/next) |
+| `feature_icons` | `grid`, `list`, `bento` (one large tile) |
+| `gallery_masonry` | `masonry`, `grid`, `strip` (a swipeable row), `slideshow` (full-bleed, `dark-cinematic`'s default) |
+| `testimonials` | `grid`, `spotlight` (one large quote at a time), `marquee` (a slow scrolling row, paused on hover) |
+| `faq` | `accordion`, `side` (heading beside the questions) |
+| `stats_band` | `band`, `cards` |
+| `timeline` | `vertical`, `horizontal` |
+
+With reduced motion set, the marquee becomes a plain scrollable row.
+
 ## Privacy policy and standard parts
 
 Every site gets `privacy.html`, linked from the footer, with the business name, the contact details from the contact
@@ -220,7 +243,8 @@ scripts, no dead links) and exits with code 1 if any fail. `examples/` holds one
 `siteforge/schemas/plan.py` is the contract. Templates only read a validated plan; colours, font names and link
 targets are pattern-checked so model output cannot inject CSS or `javascript:` URLs. Section types: `hero_parallax`,
 `stats_band`, `about_split`, `card_grid`, `feature_icons`, `parallax_quote`, `gallery_masonry`, `timeline`,
-`testimonials`, `pricing`, `faq`, `cta_band`, `contact`, `footer`. `theme.palettes` lists the palette options and
+`testimonials`, `pricing`, `faq`, `menu`, `steps`, `team`, `cta_band`, `contact`, `footer`. A section's optional
+`layout` must be one of its type's layouts. `theme.palettes` lists the palette options and
 `theme.start` the start mode (`system`, `light`, `dark`), `theme.effects` the four effects; plans without them still build. The optional `privacy` field holds the privacy
 policy text when the site language has no bundled translation.
 

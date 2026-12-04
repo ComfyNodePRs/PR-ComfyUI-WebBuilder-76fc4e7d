@@ -204,6 +204,22 @@
     });
   }
 
+  // Swipeable rows ([data-scroller]): the buttons move the [data-track] one item, wrapping round at the ends.
+  document.querySelectorAll("[data-scroller]").forEach(function (box) {
+    var track = box.querySelector("[data-track]");
+    box.querySelectorAll("[data-step]").forEach(function (button) {
+      button.addEventListener("click", function () {
+        var dir = Number(button.dataset.step);
+        var first = track.firstElementChild;
+        var step = first ? first.getBoundingClientRect().width + (parseFloat(getComputedStyle(first).marginRight) || 0) + (parseFloat(getComputedStyle(track).columnGap) || 0) : track.clientWidth;
+        var behavior = reduceMotion ? "auto" : "smooth";
+        if (dir > 0 && track.scrollLeft + track.clientWidth >= track.scrollWidth - 2) track.scrollTo({ left: 0, behavior: behavior });
+        else if (dir < 0 && track.scrollLeft <= 2) track.scrollTo({ left: track.scrollWidth, behavior: behavior });
+        else track.scrollBy({ left: step * dir, behavior: behavior });
+      });
+    });
+  });
+
   // Demo forms: no backend in v1, so confirm locally.
   document.querySelectorAll("[data-demo-form]").forEach(function (form) {
     form.addEventListener("submit", function (e) {

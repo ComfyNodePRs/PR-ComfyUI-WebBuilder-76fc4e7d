@@ -26,5 +26,23 @@ Decide:
   - When the brief names an effect for one of these, use it.
 - image_style: one short phrase every image prompt will share so the pictures look like one photo shoot, for example "cinematic photography, soft golden light, 35mm, shallow depth of field". Never ask for text, logos or watermarks.
 - logo_symbols: three different ideas for the logo mark, each one simple flat shape drawn from the subject that still reads at icon size, in one short phrase, for example "a coffee bean whose centre line is a rising wisp of steam" or "a mountain peak folded from a paper map". No letters, words or photos.
-- sections: the site map, top to bottom, with a short slug id per section. Every site must have, in a sensible order: hero_parallax (first), stats_band, about_split, card_grid, parallax_quote, gallery_masonry, testimonials, faq, cta_band, contact, footer (last). Add timeline, pricing or feature_icons when they fit the subject. For each section write its purpose and the concrete content it must cover: real-sounding names, numbers, places, offers. Specific beats generic.
+- sections: the site map, top to bottom, 8 to 12 sections with a short slug id each. Every site has hero_parallax (first), about_split, cta_band, contact and footer (last). Pick the others for what this subject's visitors need, from stats_band, card_grid, feature_icons, parallax_quote, gallery_masonry, timeline, testimonials, pricing, menu, steps, team and faq:
+  - restaurants, cafes, bakeries, bars and tea houses: menu (dishes or drinks with prices), gallery_masonry, testimonials, parallax_quote; card_grid for signature dishes or seasonal specials.
+  - salons, spas, studios, workshops and classes: menu as the price list of services, steps (how a visit or booking works), team.
+  - tourism, hotels and travel: card_grid (destinations, rooms or tours), gallery_masonry, stats_band, parallax_quote; timeline for an itinerary.
+  - software, apps and products: feature_icons, steps (how it works), pricing, stats_band, testimonials, faq.
+  - agencies and portfolios: card_grid (projects), team, testimonials, gallery_masonry, steps (the process).
+  - events: timeline (the programme), pricing (tickets), faq, gallery_masonry.
+  - nonprofits: stats_band (impact), timeline (history), team, testimonials (stories).
+  - Leave out what the subject does not need: a tea house needs no pricing table, a law firm no gallery.
+  - For each section write its purpose and the concrete content it must cover: real-sounding names, numbers, places, offers. Specific beats generic.
+  - layout: how the section is laid out. Vary them, so neighbouring sections do not look alike:
+    - about_split: split (text beside the picture), overlap (a text card over a large picture; visual brands), wide (a wide picture above the text; places and landscapes).
+    - card_grid: grid, rows (large picture beside the text, alternating; a few rich items such as destinations or services), carousel (a swipeable row; many items such as products, rooms or dishes).
+    - feature_icons: grid, list (a calm two-column list), bento (tiles of mixed sizes; tech and products).
+    - gallery_masonry: masonry, grid (even squares; products and food), strip (a scrolling film strip; travel and events), slideshow (one large picture at a time; cinematic and luxury).
+    - testimonials: grid, spotlight (one large quote at a time; luxury and hospitality), marquee (a slowly scrolling row; products and apps with many voices).
+    - faq: accordion, side (the heading beside the questions).
+    - stats_band: band, cards. timeline: vertical, horizontal (a row; short programmes).
+    - every other type: standard.
 - video: null, unless the brief asks for moving pictures: any mention of video, clip, film, footage (drone footage too), animation or a moving background counts as asking. A video costs minutes of GPU time, so never add one on your own. When asked: place is where it plays, hero (behind the headline; the default), about (in the about section's picture frame) or quote (behind the quote), following any hint in the brief; motion is one sentence for an image-to-video model that starts from a single still photo: what moves in that one continuous shot and how the camera moves, for example "steam curls from the cups while the camera drifts slowly closer". No cuts, scene changes, slow motion or sound.

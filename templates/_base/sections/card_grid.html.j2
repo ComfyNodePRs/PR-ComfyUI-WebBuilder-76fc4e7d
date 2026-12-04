@@ -1,7 +1,8 @@
+{% set lay = plan.layout(s) %}
 <section id="{{ s.id }}" class="section"{{ m.labelled(s) }}>
-  <div class="container">
+  <div class="container"{% if lay == "carousel" %} data-scroller{% endif %}>
     {{ m.head(s) }}
-    <ul class="cards">
+    <ul class="cards cards--{{ lay }}"{% if lay == "carousel" %} data-track{% endif %}>
       {% for c in s.items %}
       <li class="card panel" data-reveal style="--i:{{ loop.index0 }}">
         <div class="card__media" data-parallax>
@@ -15,5 +16,6 @@
       </li>
       {% endfor %}
     </ul>
+    {% if lay == "carousel" %}{{ m.scroller_buttons() }}{% endif %}
   </div>
 </section>

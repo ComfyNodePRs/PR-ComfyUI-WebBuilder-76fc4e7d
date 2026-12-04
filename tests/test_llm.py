@@ -205,3 +205,16 @@ def test_planner_translates_the_privacy_page_only_without_a_bundled_one(monkeypa
     brief["language"] = "de"
     bodies = fake_server(monkeypatch, [json.dumps(translated)])
     assert plan_layout(CFG, brief, prd).privacy is None and len(bodies) == 1
+
+
+def test_the_site_maps_layouts_reach_the_plan(monkeypatch, draft_data, prd):
+    picks = {"card_grid": "carousel", "gallery_masonry": "marquee", "faq": "side"}  # marquee does not suit a gallery
+    for s in prd.sections:
+        s.layout = picks.get(s.type, "standard")
+    assert "layout" in PrdReply.model_json_schema()["$defs"]["PrdSectionReply"]["required"]
+    assert "(card_grid, carousel): " in prd.markdown() and "(gallery_masonry): " in prd.markdown()
+    brief = {"prompt": "moon parks", "site_type": "auto", "style": "auto", "language": "en", "image_count": 10,
+             "company_name": "", "colors": "", "logo_colors": [], "effects": AUTO}
+    fake_server(monkeypatch, [json.dumps(draft_data)])
+    layouts = {s.type: s.layout for s in plan_layout(CFG, brief, prd).sections}
+    assert layouts["card_grid"] == "carousel" and layouts["faq"] == "side" and layouts["gallery_masonry"] is None

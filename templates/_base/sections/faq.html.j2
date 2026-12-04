@@ -1,6 +1,7 @@
+{% set lay = plan.layout(s) %}
 <section id="{{ s.id }}" class="section"{{ m.labelled(s) }}>
-  <div class="container container--narrow">
-    {{ m.head(s, center=True) }}
+  <div class="container{{ ' container--narrow' if lay == 'accordion' else ' faq-side' }}">
+    {{ m.head(s, center=lay == "accordion") }}
     <div class="faq">
       {% for q in s.items %}
       <details class="faq__item panel" data-reveal style="--i:{{ loop.index0 }}">

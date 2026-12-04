@@ -93,5 +93,7 @@ def test_image_size_follows_role_and_aspect():
 def test_site_map_check():
     assert section_problems(["hero_parallax", "stats_band", "about_split", "card_grid", "parallax_quote", "gallery_masonry",
                              "testimonials", "faq", "cta_band", "contact", "footer"]) == []
-    assert section_problems(["footer", "hero_parallax"]) [:1] == ["add a stats_band section"]
+    # only the core is required; a tea house needs a menu, not a stats band or a gallery
+    assert section_problems(["hero_parallax", "about_split", "menu", "steps", "cta_band", "contact", "footer"]) == []
+    assert section_problems(["footer", "hero_parallax"])[:1] == ["add an about_split section"]
     assert "the first section must be hero_parallax" in section_problems(["footer", "hero_parallax"])

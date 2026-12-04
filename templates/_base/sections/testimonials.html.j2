@@ -1,9 +1,13 @@
+{% set lay = plan.layout(s) %}
+{# marquee: the quotes run twice so the row loops seamlessly; the second run is hidden from screen readers #}
 <section id="{{ s.id }}" class="section"{{ m.labelled(s) }}>
-  <div class="container">
+  <div class="container"{% if lay == "spotlight" %} data-scroller{% endif %}>
     {{ m.head(s, center=True) }}
-    <ul class="testimonials">
+    {% if lay == "marquee" %}<div class="marquee" data-reveal>{% endif %}
+    <ul class="testimonials testimonials--{{ lay }}"{% if lay == "spotlight" %} data-track{% endif %}>
+      {% for copy in ([0, 1] if lay == "marquee" else [0]) %}
       {% for t in s.items %}
-      <li class="testimonial panel" data-reveal style="--i:{{ loop.index0 }}">
+      <li class="testimonial panel"{% if copy %} aria-hidden="true"{% elif lay != "marquee" %} data-reveal style="--i:{{ loop.index0 }}"{% endif %}>
         <figure>
           <blockquote class="testimonial__quote"><p>{{ t.quote }}</p></blockquote>
           <figcaption class="testimonial__by">
@@ -13,6 +17,9 @@
         </figure>
       </li>
       {% endfor %}
+      {% endfor %}
     </ul>
+    {% if lay == "marquee" %}</div>{% endif %}
+    {% if lay == "spotlight" %}{{ m.scroller_buttons() }}{% endif %}
   </div>
 </section>

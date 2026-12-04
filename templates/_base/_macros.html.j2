@@ -22,6 +22,14 @@
 <a{% if cls %} class="{{ cls }}"{% endif %} href="{{ l.href }}"{% if l.href.startswith("http") %} target="_blank" rel="noopener"{% endif %}>{{ l.label }}</a>
 {%- endmacro %}
 
+{# previous/next for a [data-scroller] row; main.js moves the [data-track] one item at a time #}
+{% macro scroller_buttons() %}
+<div class="scroller__bar">
+  <button class="scroller__btn" type="button" data-step="-1" aria-label="{{ plan.labels.previous_item }}">&larr;</button>
+  <button class="scroller__btn" type="button" data-step="1" aria-label="{{ plan.labels.next_item }}">&rarr;</button>
+</div>
+{%- endmacro %}
+
 {% macro labelled(s) %}{% if s.heading %} aria-labelledby="{{ s.id }}-title"{% endif %}{% endmacro %}
 
 {% macro head(s, center=False) %}

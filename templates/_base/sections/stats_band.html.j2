@@ -1,7 +1,8 @@
 <section id="{{ s.id }}" class="section section--tight stats"{% if s.heading %}{{ m.labelled(s) }}{% else %} aria-label="{{ plan.labels.highlights }}"{% endif %}>
   <div class="container">
     {{ m.head(s, center=True) }}
-    <ul class="stats__grid panel">
+    {% set lay = plan.layout(s) %}
+    <ul class="stats__grid stats__grid--{{ lay }}{{ ' panel' if lay == 'band' }}">
       {% for it in s.items %}
       <li class="stat" data-reveal style="--i:{{ loop.index0 }}">
         <span class="stat__value">{{ it.prefix }}<span data-count="{{ it.value }}" data-decimals="{{ it.decimals }}">{{ "{:,.{d}f}".format(it.value, d=it.decimals) }}</span>{{ it.suffix }}</span>

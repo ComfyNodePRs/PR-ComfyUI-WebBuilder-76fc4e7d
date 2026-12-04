@@ -1,0 +1,15 @@
+<section id="{{ s.id }}" class="section"{{ m.labelled(s) }}>
+  <div class="container">
+    {{ m.head(s, center=True) }}
+    <ul class="team">
+      {% for p in s.items %}
+      <li class="member" data-reveal style="--i:{{ loop.index0 }}">
+        {% if p.image %}{{ m.picture(p.image, "member__portrait") }}{% else %}<span class="member__portrait member__initials" aria-hidden="true">{{ (p.name.split() | map("first") | join(""))[:2] | upper }}</span>{% endif %}
+        <h3 class="member__name">{{ p.name }}</h3>
+        <p class="member__role">{{ p.role }}</p>
+        {% if p.text %}<p class="member__text">{{ p.text }}</p>{% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>

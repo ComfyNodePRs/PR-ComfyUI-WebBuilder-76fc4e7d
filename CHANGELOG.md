@@ -2,6 +2,17 @@
 
 ## 0.1.0 (unreleased)
 
+### Section layouts and subject sections
+- New sections `menu` (items with prices, descriptions and tags), `steps` (a numbered process) and `team` (people
+  with a portrait, or their initials).
+- Sections have layouts: about `split`/`overlap`/`wide`, cards `grid`/`rows`/`carousel`, features
+  `grid`/`list`/`bento`, gallery `masonry`/`grid`/`strip`/`slideshow`, testimonials `grid`/`spotlight`/`marquee`,
+  FAQ `accordion`/`side`, stats `band`/`cards`, timeline `vertical`/`horizontal`. Saved per section as `layout`;
+  plans without it keep each template's default look.
+- The PRD Writer chooses the sections from the subject (8 to 12, the core five always included) and a layout for
+  each, shown in `prd.md`. The dark-cinematic slideshow gallery is now the `slideshow` layout, available to every
+  template.
+
 ### Effects
 - The PRD Writer picks a background (petals, leaves, snow, embers, bubbles, fireflies, stars, aurora, waves), a mouse
   effect (glow, trail, ring, magnetic), an image effect (rise, wipe, zoom, tilt, Ken Burns) and a headline effect
