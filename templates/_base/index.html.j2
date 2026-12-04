@@ -19,7 +19,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{ plan.seo.title }}</title>
 <meta name="description" content="{{ plan.seo.description }}">
-<meta name="theme-color" content="{{ theme.colors.bg }}">
 <meta property="og:type" content="website">
 <meta property="og:title" content="{{ plan.seo.title }}">
 <meta property="og:description" content="{{ plan.seo.description }}">
@@ -40,14 +39,14 @@
 {% if creative %}
 <link rel="stylesheet" href="css/creative.css">
 {% endif %}
-<script>document.documentElement.classList.add("js")</script>
+{{ m.head_mode() }}
 <script src="vendor/lenis.min.js" defer></script>
 {% if slideshow %}
 <script src="vendor/swiper-bundle.min.js" defer></script>
 {% endif %}
 <script src="js/main.js" defer></script>
 </head>
-<body id="top" data-motion="{{ theme.motion }}">
+<body id="top" data-motion="{{ theme.motion }}" data-start="{{ theme.start }}">
 <a class="skip-link" href="#main">{{ plan.labels.skip }}</a>
 {% include "_decor.html.j2" ignore missing %}
 
@@ -67,6 +66,7 @@
         {% endif %}
       </ul>
     </nav>
+    {{ m.mode_toggle() }}
   </div>
 </header>
 

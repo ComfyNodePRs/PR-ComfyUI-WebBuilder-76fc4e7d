@@ -9,10 +9,11 @@ Decide:
   - dark-cinematic: full-bleed photography, big serif headlines, film grain, a slideshow gallery. Best for tourism, travel, film, events, hotels, luxury and outdoor brands.
   - light-editorial: paper-white pages, magazine layout, numbered sections, quiet motion. Best for restaurants, cafes, portfolios, studios, architects, nonprofits and craft brands.
   - sci-fi-glass: dark UI with glass panels, glow and a starfield; despite the name it is the modern tech look. Use it for every software, SaaS, app, AI, developer tool, startup, gaming, science or space brief.
-- theme.colors: a palette designed for this brand, not a generic one. Think of the subject's real colours (a bakery: crust, cream, berry; a moon park: regolith grey, deep space, earthlight blue).
-  - bg is the page background, surface is cards and panels, primary is buttons and links, accent is highlights, text is body text, muted is secondary text.
-  - Dark templates want a deep bg with a slightly lighter surface; light templates want a near-white bg.
-  - When the brief lists logo colours, build the palette around them: the logo's main colour becomes primary or accent, and bg and surface must let the logo stand out.
+- theme.palettes: four palettes designed for this subject, not generic ones, each with a short evocative name. Draw them from the subject's real colours and moods: cherry blossom could be Hanami Dawn (blossom pink on warm cream), Night Sakura (pink petals on deep plum), Matcha and Blossom (soft green with pink) and Ink and Petal (charcoal, rice paper, one pink accent); a bakery: crust, cream, berry; a moon park: regolith grey, deep space, earthlight blue.
+  - Make the four clearly different moods, not four shades of one. At least one is light (near-white bg) and at least one is dark (deep bg); the site offers every palette in both light and dark anyway.
+  - The first palette is your recommendation and suits the template: dark-cinematic and sci-fi-glass usually a dark one, light-editorial a light one.
+  - bg is the page background, surface is cards and panels, primary is buttons and links, accent is highlights, text is body text, muted is secondary text. A dark palette has a slightly lighter surface than its bg.
+  - When the brief has colour wishes, the first two palettes follow them. When the brief lists logo colours, build every palette around them: the logo's main colour becomes primary or accent, and bg and surface must let the logo stand out.
   - Contrast must pass WCAG AA: text and muted on bg at least 4.5:1, text on surface at least 4.5:1, primary and accent on bg at least 3:1.
 - theme.fonts: a heading and a body family from the allowed list that suit the tone and template: dark-cinematic likes Cormorant Garamond, Playfair Display or DM Serif Display over Manrope or Inter; light-editorial likes Fraunces, Playfair Display or DM Serif Display over Inter, Manrope or Plus Jakarta Sans; sci-fi-glass likes Space Grotesk, Sora, Syne or Outfit over Inter.
 - theme.motion: high for playful, cinematic or tech sites; medium for most; low for serious or text-heavy ones.

@@ -15,6 +15,29 @@
   var toggle = document.querySelector(".nav-toggle");
   var menu = document.getElementById("nav-menu");
 
+  // Light and dark mode: the head script already chose one; the button switches and remembers it.
+  var root = document.documentElement;
+  var modeButton = document.querySelector(".mode-toggle");
+  function setMode(mode, remember) {
+    root.classList.add("mode-switching");
+    root.dataset.theme = mode;
+    if (remember) {
+      try { localStorage.setItem("siteforge-theme", mode); } catch (e) {}
+    }
+    if (modeButton) modeButton.setAttribute("aria-pressed", String(mode === "dark"));
+    document.dispatchEvent(new CustomEvent("siteforge:mode"));
+    window.setTimeout(function () { root.classList.remove("mode-switching"); }, 500);
+  }
+  if (modeButton) {
+    modeButton.setAttribute("aria-pressed", String(root.dataset.theme === "dark"));
+    modeButton.addEventListener("click", function () { setMode(root.dataset.theme === "dark" ? "light" : "dark", true); });
+  }
+  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function (e) {
+    var saved = null;
+    try { saved = localStorage.getItem("siteforge-theme"); } catch (err) {}
+    if (!saved && document.body.dataset.start === "system") setMode(e.matches ? "dark" : "light", false);
+  });
+
   // Smooth scrolling (Lenis); anchor links stop below the fixed header. Off under reduced motion.
   if (!reduceMotion && window.Lenis) {
     new window.Lenis({ autoRaf: true, anchors: { offset: -header.offsetHeight - 16 } });
@@ -197,7 +220,13 @@
     var stars = [];
     var w = 0;
     var h = 0;
-    var starColor = getComputedStyle(document.documentElement).getPropertyValue("--text").trim() || "#ffffff";
+    var starColor = "#ffffff";
+    var readStarColor = function () { starColor = getComputedStyle(root).getPropertyValue("--text").trim() || starColor; };
+    readStarColor();
+    document.addEventListener("siteforge:mode", function () {
+      readStarColor();
+      if (reduceMotion) draw(0);
+    });
 
     function seed() {
       var dpr = Math.min(window.devicePixelRatio || 1, 2);

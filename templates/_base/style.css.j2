@@ -5,17 +5,42 @@
 {% endfor %}
 {% endfor %}
 
-:root {
-  --bg: {{ theme.colors.bg }};
-  --surface: {{ theme.colors.surface }};
-  --primary: {{ theme.colors.primary }};
-  --accent: {{ theme.colors.accent }};
-  --text: {{ theme.colors.text }};
-  --muted: {{ theme.colors.muted }};
+{% macro palette(m) %}
+  --bg: {{ m.c.bg }};
+  --surface: {{ m.c.surface }};
+  --primary: {{ m.c.primary }};
+  --accent: {{ m.c.accent }};
+  --text: {{ m.c.text }};
+  --muted: {{ m.c.muted }};
   /* primary and accent as small text: mixed towards --text until they reach 4.5:1 */
-  --primary-ink: {{ ink.primary }};
-  --accent-ink: {{ ink.accent }};
-  --on-primary: {{ ink.on_primary }};
+  --primary-ink: {{ m.ink.primary }};
+  --accent-ink: {{ m.ink.accent }};
+  --on-primary: {{ m.ink.on_primary }};
+  color-scheme: {{ "dark" if m.c.dark else "light" }};
+{%- endmacro %}
+/* light and dark versions of the palette; the head script sets data-theme before the first paint */
+:root, [data-theme="light"] {
+{{ palette(modes.light) }}
+
+}
+[data-theme="dark"] {
+{{ palette(modes.dark) }}
+
+}
+{% if theme.start == "system" %}
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) {
+{{ palette(modes.dark) }}
+
+} }
+{% elif theme.start == "dark" %}
+:root:not([data-theme]) {
+{{ palette(modes.dark) }}
+
+}
+{% endif %}
+.mode-switching, .mode-switching * { transition: background-color .45s, color .45s, border-color .45s, fill .45s !important; }
+
+:root {
   --radius: {{ theme.radius }}px;
   --font-heading: "{{ theme.fonts.heading }}", {{ stacks[theme.fonts.heading] }};
   --font-body: "{{ theme.fonts.body }}", {{ stacks[theme.fonts.body] }};
@@ -102,6 +127,18 @@ figure, blockquote { margin: 0; }
 .site-nav__link::after { content: ""; position: absolute; left: 0; right: 0; bottom: .15rem; height: 2px; background: var(--primary); border-radius: 2px; transform: scaleX(0); transition: transform .3s var(--ease); }
 .site-nav__link:hover::after, .site-nav__link[aria-current="true"]::after { transform: scaleX(1); }
 .nav-toggle { display: none; }
+.site-nav { margin-left: auto; }
+.mode-toggle {
+  display: inline-grid; place-items: center; flex: none; width: 2.75rem; height: 2.75rem; padding: 0;
+  background: transparent; border: 1px solid var(--line); border-radius: 50%; color: var(--text); cursor: pointer;
+  transition: border-color .2s, transform .5s var(--ease);
+}
+.mode-toggle:hover { border-color: var(--line-strong); transform: rotate(-20deg); }
+.mode-toggle svg { width: 1.15rem; height: 1.15rem; }
+.mode-toggle__sun, [data-theme="dark"] .mode-toggle__moon { display: none; }
+[data-theme="dark"] .mode-toggle__sun { display: block; }
+html:not(.js) .mode-toggle { display: none; }
+[data-theme="dark"] .brand__logo--flip-dark, [data-theme="light"] .brand__logo--flip-light { filter: invert(1) hue-rotate(180deg); }
 
 @media (max-width: 960px) {
   .nav-toggle {

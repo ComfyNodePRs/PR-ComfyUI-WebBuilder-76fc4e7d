@@ -4,7 +4,7 @@ from typing import Literal
 
 from pydantic import Field
 
-from .plan import SECTION_TYPES, TEMPLATES, Model, Slug, Theme, contrast, section_problems
+from .plan import SECTION_TYPES, TEMPLATES, Fonts, Model, Palette, Slug, Theme, section_problems
 
 SITE_TYPES = ("tourism", "product", "portfolio", "restaurant", "agency", "event", "nonprofit")
 STYLES = ("dark cinematic", "light editorial", "sci-fi glass")
@@ -42,6 +42,7 @@ class Prd(Model):
                  f"- **Template:** {self.template}, motion {self.theme.motion}, radius {self.theme.radius}px",
                  f"- **Fonts:** {f.heading} (headings), {f.body} (body)",
                  f"- **Palette:** bg `{c.bg}`, surface `{c.surface}`, primary `{c.primary}`, accent `{c.accent}`, text `{c.text}`, muted `{c.muted}`",
+                 *(f"- **Palette option:** {p.name} (bg `{p.colors.bg}`, primary `{p.colors.primary}`, accent `{p.colors.accent}`)" for p in self.theme.palettes),
                  f"- **Image style:** {self.image_style}"]
         if self.logo_symbols:
             lines.append(f"- **Logo symbols:** {'; '.join(self.logo_symbols)}")
@@ -53,18 +54,32 @@ class Prd(Model):
         return "\n".join(lines) + "\n"
 
 
+class ThemeReply(Model):
+    """The theme as the LLM writes it: four palettes and no `colors`; the first palette becomes `colors`."""
+    palettes: list[Palette] = Field(min_length=4, max_length=4, description="Four palettes for this subject, your recommendation first.")
+    fonts: Fonts
+    radius: int = Field(16, ge=0, le=48)
+    motion: Literal["low", "medium", "high"] = "high"
+
+
 class PrdReply(Prd):
     """What the PRD Writer's LLM must write: Ollama's schema-constrained output skips optional fields, so here the
-    logo symbols are required (a pasted prd.json from before logos still loads as a Prd)."""
+    logo symbols and the palettes are required (a pasted prd.json from before them still loads as a Prd)."""
+    theme: ThemeReply
     logo_symbols: list[str] = Field(min_length=3, max_length=3, description=Prd.model_fields["logo_symbols"].description)
 
+    def to_prd(self) -> Prd:
+        data = self.model_dump()
+        data["theme"]["colors"] = data["theme"]["palettes"][0]["colors"]
+        return Prd.model_validate(data)
 
-def prd_problems(prd: Prd) -> list[str]:
-    """Site map gaps, and a background the template's look cannot carry (feedback for the model, not validation)."""
+
+def prd_problems(prd: PrdReply) -> list[str]:
+    """Site map gaps, and palettes that do not offer a real choice (feedback for the model, not validation)."""
     found = section_problems([s.type for s in prd.sections])
-    bg = prd.theme.colors.bg
-    if prd.template == "light-editorial" and contrast(bg, "#ffffff") > 1.25:
-        found.append(f"light-editorial needs a near-white bg, {bg} is too dark; re-balance the whole palette for it")
-    if prd.template != "light-editorial" and contrast(bg, "#000000") > 1.6:
-        found.append(f"{prd.template} needs a deep, dark bg, {bg} is too light; re-balance the whole palette for it")
+    palettes = prd.theme.palettes
+    if len({p.colors.dark for p in palettes}) < 2:
+        found.append("the four palettes must include at least one light (near-white bg) and one dark (deep bg) palette")
+    if len({p.colors.bg.lower() for p in palettes}) < len(palettes) or len({p.name.lower() for p in palettes}) < len(palettes):
+        found.append("every palette needs its own name and its own bg colour")
     return found

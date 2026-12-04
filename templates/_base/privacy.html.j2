@@ -7,7 +7,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{ plan.labels.privacy }} | {{ site.name }}</title>
-<meta name="theme-color" content="{{ theme.colors.bg }}">
+{{ m.head_mode() }}
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/style.css">
 </head>
@@ -16,7 +16,7 @@
 <header class="site-header is-scrolled">
   <div class="container site-header__inner">
     {{ m.brand("index.html") }}
-    <a class="site-nav__link" href="index.html">{{ plan.labels.back_home }}</a>
+    <a class="site-nav__link site-nav" href="index.html">{{ plan.labels.back_home }}</a>
   </div>
 </header>
 

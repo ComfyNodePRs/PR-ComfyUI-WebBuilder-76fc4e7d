@@ -1,13 +1,13 @@
 # SiteForge (ComfyUI-WebBuilder) by Geekatplay Studio - Vladimir Chopine, https://geekatplay.com
-"""GET /siteforge/preview/{run_id}/{path}, GET /siteforge/zip/{run_id} and GET/POST /siteforge/logo/{run_id}, confined
+"""GET /siteforge/preview/{run_id}/{path}, GET /siteforge/zip/{run_id} and GET/POST /siteforge/style/{run_id}, confined
 to output/siteforge/."""
 from aiohttp import web
 from server import PromptServer
 
 from ..builder.export import RUN_ID, read_manifest, site_file, zip_path
-from ..builder.render import pick_logo
+from ..builder.render import restyle
 from ..nodes import out_root
-from ..schemas.plan import Plan
+from ..schemas.plan import Plan, Theme
 
 routes = PromptServer.instance.routes
 
@@ -37,23 +37,34 @@ def _run_dir(request: web.Request):
     return run_dir
 
 
-@routes.get("/siteforge/logo/{run_id}")
-async def logo_choices(request: web.Request):
-    """The run's logo candidates (site-relative files), the index of the one the site shows (-1 for the user's own
-    logo or none) and the page background, for the picker above the preview."""
+@routes.get("/siteforge/style/{run_id}")
+async def style_choices(request: web.Request):
+    """What the pickers above the preview offer: the logo candidates (site-relative files) and the index of the one in
+    use (-1 for the user's own logo or none), the palettes with both modes' colours and the index of the one in use
+    (-1 for a plan without palettes), and the start mode."""
     run_dir = _run_dir(request)
     manifest = read_manifest(run_dir)
-    bg = Plan.model_validate_json((run_dir / "plan.json").read_text(encoding="utf-8")).site.theme.colors.bg
+    theme = Plan.model_validate_json((run_dir / "plan.json").read_text(encoding="utf-8")).site.theme
     files = [m.file for m in manifest.logos]
-    chosen = files.index(manifest.logo.file) if manifest.logo and manifest.logo.file in files else -1
-    return web.json_response({"logos": files, "chosen": chosen, "bg": bg})
+    palettes = [{"name": p.name, "modes": {mode: c.model_dump() for mode, c in Theme(**{**theme.model_dump(), "colors": p.colors}).modes().items()}}
+                for p in theme.palettes]
+    return web.json_response({
+        "logos": files, "logo": files.index(manifest.logo.file) if manifest.logo and manifest.logo.file in files else -1,
+        "bg": theme.colors.bg, "palettes": palettes,
+        "palette": next((i for i, p in enumerate(theme.palettes) if p.colors == theme.colors), -1), "start": theme.start})
 
 
-@routes.post("/siteforge/logo/{run_id}")
-async def choose_logo(request: web.Request):
+@routes.post("/siteforge/style/{run_id}")
+async def choose_style(request: web.Request):
+    """Body: any of {"logo": index, "palette": index, "start": "system" | "light" | "dark"}."""
     run_dir = _run_dir(request)
-    index = (await request.json()).get("index")
-    if not isinstance(index, int) or not 0 <= index < len(read_manifest(run_dir).logos):
-        raise web.HTTPBadRequest(text="index must be one of the run's logo candidates")
-    pick_logo(run_dir, index)
-    return await logo_choices(request)
+    body = await request.json()
+    theme = Plan.model_validate_json((run_dir / "plan.json").read_text(encoding="utf-8")).site.theme
+    limits = {"logo": len(read_manifest(run_dir).logos), "palette": len(theme.palettes)}
+    for key, count in limits.items():
+        if key in body and not (isinstance(body[key], int) and 0 <= body[key] < count):
+            raise web.HTTPBadRequest(text=f"{key} must be the index of one of the run's {key}s")
+    if "start" in body and body["start"] not in ("system", "light", "dark"):
+        raise web.HTTPBadRequest(text="start must be system, light or dark")
+    restyle(run_dir, body.get("logo"), body.get("palette"), body.get("start"))
+    return await style_choices(request)

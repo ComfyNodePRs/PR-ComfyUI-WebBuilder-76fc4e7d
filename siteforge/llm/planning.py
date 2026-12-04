@@ -17,6 +17,8 @@ def _brief_text(brief: dict) -> str:
             f"Site language: {brief['language']}\nImage budget: at most {brief['image_count']} images")
     if brief["company_name"]:
         text += f"\nCompany name: {brief['company_name']}"
+    if brief["colors"]:
+        text += f"\nColour wishes: {brief['colors']}"
     if brief["logo_colors"]:
         text += f"\nLogo colours, most used first: {', '.join(brief['logo_colors'])}"
     return text
@@ -24,7 +26,7 @@ def _brief_text(brief: dict) -> str:
 
 def write_prd(cfg: LLMConfig, brief: dict) -> Prd:
     system = (PROMPTS / "prd.md").read_text(encoding="utf-8")
-    prd = Prd.model_validate(chat_json(cfg, system, _brief_text(brief), PrdReply, prd_problems).model_dump())
+    prd = chat_json(cfg, system, _brief_text(brief), PrdReply, prd_problems).to_prd()
     if brief["company_name"]:
         prd.site_name = brief["company_name"]  # as the user wrote it, even when the model "improves" it
     return prd

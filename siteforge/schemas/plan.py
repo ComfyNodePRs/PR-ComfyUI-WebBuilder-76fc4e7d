@@ -1,5 +1,6 @@
 # SiteForge (ComfyUI-WebBuilder) by Geekatplay Studio - Vladimir Chopine, https://geekatplay.com
 """plan.json: the layout plan templates render from. Templates only ever read a validated Plan."""
+import colorsys
 import re
 from typing import Annotated, Literal, Union, get_args
 
@@ -78,28 +79,54 @@ class Colors(Model):
     text: Hex
     muted: Hex
 
+    @model_validator(mode="after")
+    def _fix_contrast(self):
+        """Nudge foreground colours just far enough for WCAG AA (4.5:1 for text and muted copy, 3:1 for buttons and
+        accents), so a palette that misses by a little still builds instead of failing the run."""
+        self.text = readable(self.text, (self.bg, self.surface), max(("#000000", "#ffffff"), key=lambda x: contrast(x, self.bg)))
+        self.muted = readable(self.muted, (self.bg,), self.text)
+        self.primary = readable(self.primary, (self.bg,), self.text, 3)
+        self.accent = readable(self.accent, (self.bg,), self.text, 3)
+        return self
+
+    @property
+    def dark(self) -> bool:
+        return contrast(self.bg, "#000000") < contrast(self.bg, "#ffffff")
+
+    def flipped(self) -> "Colors":
+        """The same palette in the other mode: hues kept, background and text lightness swapped; primary and accent are
+        then mixed towards the new text colour as far as contrast needs."""
+        to_dark = not self.dark
+        # (lightness, saturation cap) for bg, surface, text, muted
+        targets = ((.085, .45), (.135, .4), (.92, .25), (.7, .2)) if to_dark else ((.955, .5), (.99, .5), (.13, .4), (.38, .25))
+        new = {}
+        for key, source, (light, cap) in zip(("bg", "surface", "text", "muted"), ("bg", "bg", "text", "muted"), targets):
+            # surface takes the background's hue: a white card would otherwise turn neutral grey
+            h, _, s = colorsys.rgb_to_hls(*(int(getattr(self, source)[i:i + 2], 16) / 255 for i in (1, 3, 5)))
+            new[key] = "#" + "".join(f"{round(v * 255):02x}" for v in colorsys.hls_to_rgb(h, light, min(s, cap)))
+        return Colors(**new, primary=self.primary, accent=self.accent)
+
 
 class Fonts(Model):
     heading: Literal[FONTS]
     body: Literal[FONTS]
 
 
-class Theme(Model):
+class Palette(Model):
+    name: str = Field(description="Two or three evocative words, such as Hanami Dawn.")
     colors: Colors
+
+
+class Theme(Model):
+    colors: Colors  # the palette the site uses; every site also gets it in the other mode
     fonts: Fonts
     radius: int = Field(16, ge=0, le=48)
     motion: Literal["low", "medium", "high"] = "high"
+    palettes: list[Palette] = []  # the palettes offered for this site, one of them `colors`
+    start: Literal["system", "light", "dark"] = "system"  # the mode a first-time visitor sees
 
-    @model_validator(mode="after")
-    def _fix_contrast(self):
-        """Nudge foreground colours just far enough for WCAG AA (4.5:1 for text and muted copy, 3:1 for buttons and
-        accents), so a palette that misses by a little still builds instead of failing the run."""
-        c = self.colors
-        c.text = readable(c.text, (c.bg, c.surface), max(("#000000", "#ffffff"), key=lambda x: contrast(x, c.bg)))
-        c.muted = readable(c.muted, (c.bg,), c.text)
-        c.primary = readable(c.primary, (c.bg,), c.text, 3)
-        c.accent = readable(c.accent, (c.bg,), c.text, 3)
-        return self
+    def modes(self) -> dict[str, Colors]:
+        return {"dark" if self.colors.dark else "light": self.colors, "light" if self.colors.dark else "dark": self.colors.flipped()}
 
 
 class Site(Model):
@@ -329,6 +356,7 @@ class Labels(Model):
     rights: str = "All rights reserved."
     privacy: str = "Privacy policy"
     back_home: str = "Back to the home page"
+    dark_mode: str = "Dark mode"
 
 
 class Seo(Model):

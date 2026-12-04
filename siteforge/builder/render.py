@@ -5,10 +5,12 @@ from pathlib import Path
 
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
 from markupsafe import Markup
+from PIL import Image
 
 from ..schemas.creative import Creative
 from ..schemas.manifest import ManifestImage, ManifestLogo, ManifestVideo
 from .creative import check_creative
+from .logo import logo_colors
 from .export import read_manifest, write_manifest, zip_path, zip_site
 from ..schemas.plan import Colors, Plan, Privacy, contrast, readable
 
@@ -101,10 +103,15 @@ def render_site(plan: Plan, images: list[ManifestImage], site_dir: Path, video: 
     today = date.today()
     privacy = plan.privacy or bundled_privacy(plan.site.language) or bundled_privacy("en")
     updated = privacy.updated.replace("{month}", privacy.months[today.month - 1]).replace("{day}", str(today.day))
+    modes = {mode: {"c": c, "ink": ink(c)} for mode, c in theme.modes().items()}
+    # a logo drawn for one mode that vanishes on the other mode's background is shown inverted there
+    logo_ink = logo and logo_colors(Image.open(site_dir / logo.file), 1)
+    logo_flip = [mode for mode, m in modes.items() if logo_ink and contrast(logo_ink[0], m["c"].bg) < 2]
     ctx = {"plan": plan, "site": plan.site, "theme": theme, "img": img, "video": video, "logo": logo, "fonts": fonts,
+           "modes": modes, "logo_flip": logo_flip,
            "year": today.year, "privacy": privacy, "updated": updated.replace("{year}", str(today.year)),
            "creative": {k: Markup(v) for k, v in sections.items()},
-           "ink": ink(theme.colors), "unicode_ranges": UNICODE_RANGES,
+           "unicode_ranges": UNICODE_RANGES,
            "stacks": {f: _stack(f) for f in (theme.fonts.heading, theme.fonts.body)}}
 
     (site_dir / "css").mkdir(parents=True, exist_ok=True)
@@ -123,14 +130,21 @@ def render_site(plan: Plan, images: list[ManifestImage], site_dir: Path, video: 
     return html
 
 
-def pick_logo(run_dir: Path, index: int):
-    """Switch a built run to its candidate logo `index`: re-render the pages from the saved plan.json, manifest.json and
-    creative.json, and rewrite the manifest and the ZIP. No LLM or image model runs."""
+def restyle(run_dir: Path, logo: int | None = None, palette: int | None = None, start: str | None = None):
+    """Switch a built run to candidate logo `logo`, palette `palette` of its theme and/or the start mode `start`:
+    re-render the pages from the saved plan.json, manifest.json and creative.json, and rewrite them and the ZIP.
+    No LLM or image model runs."""
     manifest = read_manifest(run_dir)
-    logo = manifest.logos[index]
     plan = Plan.model_validate_json((run_dir / "plan.json").read_text(encoding="utf-8"))
+    theme = plan.site.theme
+    if palette is not None:
+        theme.colors = theme.palettes[palette].colors
+    if start is not None:
+        theme.start = start
+    chosen = manifest.logo if logo is None else manifest.logos[logo]
     creative_file = run_dir / "creative.json"
     creative = Creative.model_validate_json(creative_file.read_text(encoding="utf-8")) if creative_file.is_file() else None
-    render_site(plan, manifest.images, run_dir / "site", manifest.video, creative, logo)
-    write_manifest(run_dir, manifest.images, manifest.video, logo, manifest.logos)
+    render_site(plan, manifest.images, run_dir / "site", manifest.video, creative, chosen)
+    (run_dir / "plan.json").write_text(plan.model_dump_json(indent=2), encoding="utf-8")
+    write_manifest(run_dir, manifest.images, manifest.video, chosen, manifest.logos)
     zip_site(run_dir / "site", zip_path(run_dir))

@@ -16,6 +16,9 @@ for it, a looping video. The site downloads as a ZIP that opens straight from di
   reveals, reduced-motion support and WCAG AA colours.
 - **Logos**: 4 to 8 designs drawn by Ideogram 4 in the brand's name, colours and type, cut out to transparent PNGs.
   Click one above the preview to use it. Or bring your own logo and the palette is built around it.
+- **Palettes from the subject, light and dark mode**: four named palettes per site (a cherry blossom tea house gets
+  Hanami Dawn, Night Sakura, Matcha and Blossom, Ink and Petal), each with a light and a dark version. Visitors switch
+  with the sun/moon button in the header. Pick a palette above the preview, or describe colours in the Brief.
 - **Your company name**, used exactly as written on the site and in the logos.
 - **Standard pages and parts on every site**: about, contact, a privacy policy page and a copyright line. They come
   from fixed templates, so the LLM cannot get the legal text, the year or the name wrong.
@@ -84,8 +87,8 @@ collector nodes take the images back.
 | Node | Does |
 |---|---|
 | SiteForge Ollama Config | Server url, model (installed models in a list), temperature, context size, seed, think. Checks the server and model when it runs. |
-| SiteForge Brief | Prompt, site type, style, language, image count, company name, and your own logo (optional). Creates the run folder. |
-| SiteForge PRD Writer | LLM call 1: brand, audience, tone, template, palette, fonts, image style, logo symbol ideas, site map and the video decision. Saves `prd.json` and `prd.md`. |
+| SiteForge Brief | Prompt, site type, style, language, image count, company name, colour wishes, and your own logo (optional). Creates the run folder. |
+| SiteForge PRD Writer | LLM call 1: brand, audience, tone, template, four palettes, fonts, image style, logo symbol ideas, site map and the video decision. Saves `prd.json` and `prd.md`. |
 | SiteForge Layout Planner | LLM call 2: every section's copy, navigation, SEO, translated UI labels and one prompt per image. Saves `plan.json`. |
 | SiteForge Image Prompt List | One list item per image slot: prompt, negative, width, height, slot id. |
 | SiteForge Image Collector | Saves each image as WebP at its slot's size. With a background-removal model it cuts out the hero foreground for parallax. |
@@ -94,7 +97,7 @@ collector nodes take the images back.
 | SiteForge Video Source | The image the plan's video animates, a motion prompt and a size, for LTX, MiniMax or any image-to-video chain. Stops the chain when the plan has no video. |
 | SiteForge Video Collector | Saves the clip as `media/<slot>.mp4` (muted, looping) or an animated WebP. Only asks for the video when the plan has one. |
 | SiteForge Site Builder | Renders `site/`: `index.html`, `privacy.html`, CSS, JS, fonts. `mode` creative adds LLM call 3. |
-| SiteForge Preview & Export | Writes the ZIP, shows the site in the node with the logo picker, Open in browser and Download ZIP. |
+| SiteForge Preview & Export | Writes the ZIP, shows the site in the node with the logo, palette and start mode pickers, Open in browser and Download ZIP. |
 
 PRD Writer, Layout Planner and Site Builder each take a pasted JSON (`prd_json`, `plan_json`, `creative_json`) that
 replaces their LLM call, so a step can be re-run or hand-edited. Every LLM reply is validated against a schema; a bad
@@ -112,6 +115,23 @@ included in the ZIP.
 Logos are drawn for the site's background: a logo with light lettering for a dark site will not show on white
 paper. With your own logo connected to the Brief, no logos are generated, the palette is built around the logo's
 colours, and a wide logo is taken to spell out the name (otherwise the name is shown next to it).
+
+## Palettes and light/dark mode
+
+![Palette and start mode pickers above the preview: Hanami Dawn in light mode, Night Sakura in dark mode](docs/palettes.webp)
+
+The PRD Writer names four palettes drawn from the subject, at least one light and one dark; the first suits the
+template and is used until you pick another. Brief's optional `colors` input ("soft pink and moss green", "no
+purple") steers the first two; your own logo's colours steer all four.
+
+Every site ships both modes. The other mode is derived from the picked palette with the same hues, and all text and
+button colours are checked for WCAG AA contrast in both. The sun/moon button in the header switches mode and
+remembers the visitor's choice; until they press it the site follows "Visitors start in": their system setting
+(default), light or dark. A logo that would vanish on one mode's background is shown inverted in that mode.
+
+Above the preview, a click on a palette or a start mode rebuilds the site and the ZIP at once, with no queue. The
+choice is saved in `plan.json` (`theme.colors`, `theme.start`) and kept when the workflow runs again with the same
+palettes.
 
 ## Privacy policy and standard parts
 
@@ -179,7 +199,8 @@ scripts, no dead links) and exits with code 1 if any fail. `examples/` holds one
 `siteforge/schemas/plan.py` is the contract. Templates only read a validated plan; colours, font names and link
 targets are pattern-checked so model output cannot inject CSS or `javascript:` URLs. Section types: `hero_parallax`,
 `stats_band`, `about_split`, `card_grid`, `feature_icons`, `parallax_quote`, `gallery_masonry`, `timeline`,
-`testimonials`, `pricing`, `faq`, `cta_band`, `contact`, `footer`. The optional `privacy` field holds the privacy
+`testimonials`, `pricing`, `faq`, `cta_band`, `contact`, `footer`. `theme.palettes` lists the palette options and
+`theme.start` the start mode (`system`, `light`, `dark`); plans without them still build. The optional `privacy` field holds the privacy
 policy text when the site language has no bundled translation.
 
 ## Development

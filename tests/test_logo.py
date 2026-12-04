@@ -8,7 +8,7 @@ from PIL import Image, ImageDraw
 from siteforge.builder.checks import check_site
 from siteforge.builder.export import complete_images, read_manifest, write_manifest, zip_path
 from siteforge.builder.logo import VARIANTS, cut_out, lines, logo_colors, logo_prompts, save_logo
-from siteforge.builder.render import PRIVACY_DIR, bundled_privacy, pick_logo, render_site
+from siteforge.builder.render import PRIVACY_DIR, bundled_privacy, render_site, restyle
 from siteforge.schemas.draft import PlanDraft
 from siteforge.schemas.manifest import ManifestLogo
 from siteforge.schemas.plan import Privacy, privacy_problems
@@ -53,7 +53,8 @@ def test_header_shows_the_logo_and_the_name_only_when_the_logo_lacks_it(plan, bu
     save_logo(Image.new("RGBA", (300, 100), "#7cc4ff"), site_dir, "logos/logo-1.png", wordmark=True)
     logo = ManifestLogo(file="logos/logo-1.png", width=300, height=100, wordmark=True)
     html = render_site(plan, images, site_dir, logo=logo)
-    assert html.count('<img class="brand__logo" src="logos/logo-1.png" alt="Lunar Parks Service"') == 2
+    # light blue reads on the dark palette but vanishes on its light version, so light mode shows it inverted
+    assert html.count('<img class="brand__logo brand__logo--flip-light" src="logos/logo-1.png" alt="Lunar Parks Service"') == 2
     assert "brand__name" not in html and "brand__mark" not in html
     html = render_site(plan, images, site_dir, logo=logo.model_copy(update={"wordmark": False}))
     assert '<span class="brand__name" aria-hidden="true">Lunar Parks Service</span>' in html
@@ -119,7 +120,7 @@ def test_picking_another_logo_rebuilds_the_run(plan, tmp_path):
     write_manifest(run_dir, images, None, logos[0], logos)
     render_site(plan, images, site_dir, logo=logos[0])
 
-    pick_logo(run_dir, 1)
+    restyle(run_dir, logo=1)
     assert 'src="logos/logo-2.png"' in (site_dir / "index.html").read_text(encoding="utf-8")
     assert read_manifest(run_dir).logo == logos[1] and read_manifest(run_dir).logos == logos
     with zipfile.ZipFile(zip_path(run_dir)) as zf:

@@ -33,6 +33,9 @@ class SiteForgeBrief(io.ComfyNode):
                              tooltip="How many images the planner may ask for; each one is a sampler run."),
                 io.String.Input("company_name", optional=True, default="",
                                 tooltip="The business name, used as written on the site and in the logos. Empty lets the planner invent one."),
+                io.String.Input("colors", optional=True, default="",
+                                tooltip="Colour wishes, such as 'soft pink and cream' or 'black and gold'. Empty: four palettes "
+                                        "are drawn from the subject. Switch palettes later in Preview & Export."),
                 io.Image.Input("logo", optional=True,
                                tooltip="Your own logo, ideally a PNG with transparency. The palette is built around its colours "
                                        "and no logos are generated. A wide logo is taken to spell out the name."),
@@ -44,11 +47,11 @@ class SiteForgeBrief(io.ComfyNode):
         )
 
     @classmethod
-    def execute(cls, prompt, site_type, style, language, image_count, company_name="", logo=None, logo_mask=None) -> io.NodeOutput:
+    def execute(cls, prompt, site_type, style, language, image_count, company_name="", colors="", logo=None, logo_mask=None) -> io.NodeOutput:
         if not LANGUAGE.fullmatch(language):
             raise ValueError(f"language must be a code such as en, de, ja or pt-BR, not {language!r}.")
         brief = {"prompt": prompt, "site_type": site_type, "style": style, "language": language, "image_count": image_count,
-                 "company_name": company_name.strip(), "logo_colors": []}
+                 "company_name": company_name.strip(), "colors": colors.strip(), "logo_colors": []}
         run_dir = new_run_dir(out_root(), brief_slug(company_name or prompt))
         entry = None
         if logo is not None:

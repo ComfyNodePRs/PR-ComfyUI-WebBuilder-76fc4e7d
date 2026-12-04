@@ -2,6 +2,17 @@
 
 ## 0.1.0 (unreleased)
 
+### Palettes and light/dark mode
+- The PRD Writer names four palettes drawn from the subject, at least one light and one dark, saved in `plan.json`
+  as `theme.palettes`. Replies with no light or no dark palette, or with two alike, go back to the model.
+- Every site ships a light and a dark mode: the other mode keeps the palette's hues and passes the contrast checks.
+  A sun/moon button in the header switches mode and remembers it; until then the site starts in `theme.start`
+  (`system` by default, or `light`, `dark`). A logo too faint for a mode's background is shown inverted there.
+- The Preview & Export node shows the palettes (light and dark swatches) and a "Visitors start in" switch next to
+  the logos. A click rebuilds the site and ZIP through `/siteforge/style/<run>`, which replaces the logo route; a
+  rebuild with the same palettes keeps the choice.
+- Brief: optional `colors` input for colour wishes, used by the PRD Writer.
+
 ### Privacy policy in the site language, model notes, branding
 - The privacy policy text moved from the template into `templates/_privacy/<language>.json`, with translations for
   de, es, fr, it, nl, pl, pt, ru, uk, ja, ko and zh. Other languages: the Layout Planner translates the English text
