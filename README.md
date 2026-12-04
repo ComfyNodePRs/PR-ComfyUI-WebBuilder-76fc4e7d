@@ -16,7 +16,8 @@ for it, a looping video. The site downloads as a ZIP that opens straight from di
 - **Sections and layouts chosen for the subject**: a tea house gets a menu with prices and a visit in steps, a
   software tool features and pricing. Each section has two to four layouts (cards as a grid, alternating rows or a
   carousel; quotes as cards, a spotlight or a scrolling marquee), so sites on one template still look different.
-- **Three templates** (`dark-cinematic`, `light-editorial`, `sci-fi-glass`), each with smooth scrolling, scroll
+- **Seven templates** (`dark-cinematic`, `light-editorial`, `sci-fi-glass`, `soft-organic`, `bold-studio`,
+  `warm-craft`, `minimal-luxe`), each with smooth scrolling, scroll
   reveals, reduced-motion support and WCAG AA colours.
 - **Logos**: 4 to 8 designs drawn by Ideogram 4 in the brand's name, colours and type, cut out to transparent PNGs.
   Click one above the preview to use it. Or bring your own logo and the palette is built around it.
@@ -217,9 +218,17 @@ The PRD Writer picks one from the brief, or Brief's `style` forces it:
 
 | Template | Look | Fits |
 |---|---|---|
-| `dark-cinematic` | Full-bleed photography, big serif headlines, film grain, image wipes, slideshow gallery | Tourism, film, events, hotels, luxury |
-| `light-editorial` | Paper-white pages, split hero, numbered sections, magazine card grid, sticky about image | Restaurants, portfolios, studios, nonprofits |
+| `dark-cinematic` | Full-bleed photography, big serif headlines, film grain, image wipes, slideshow gallery | Tourism, travel, film, adventure, nightlife, hotels |
+| `light-editorial` | Paper-white pages, split hero, numbered sections, magazine card grid, sticky about image | Restaurants, magazines, portfolios, consultancies, nonprofits |
 | `sci-fi-glass` | Dark glass panels, glow, starfield | Software, SaaS, AI, gaming, science |
+| `soft-organic` | Rounded panels, arched hero picture, pebble-shaped photos, soft colour blooms, a wave above the footer | Wellness, spas, beauty, florists, tea houses |
+| `bold-studio` | Huge uppercase headlines on colour bars, hard frames with offset shadows, a running ticker, colour-block stats | Agencies, fashion, music, sport, festivals |
+| `warm-craft` | Paper grain, stamped labels, stitched panels, tilted snapshot photos, hand-drawn underlines | Bakeries, roasters, breweries, farms, makers |
+| `minimal-luxe` | Centred hero in a hairline frame, light type, tracked capitals, offset picture frames, slow fades | Jewellery, perfume, boutique hotels, fine dining, real estate |
+
+Each template has its own effects and section layouts for plans that leave them out.
+
+![soft-organic, bold-studio, warm-craft and minimal-luxe](docs/templates.webp)
 
 Fonts are open-licence WOFF2 files (latin and latin-ext) and the scripts are MIT-licensed Lenis and Swiper; each ships
 inside the site with its licence, and only the files a page uses are copied.
@@ -236,7 +245,7 @@ python -m siteforge.cli build examples/trattoria/plan.json --creative examples/t
 
 This writes `output/siteforge/<slug>-<timestamp>/` with `plan.json`, `manifest.json`, `site/` and the ZIP (`--out`
 picks another folder). The build runs static checks on every page (one `h1`, alt text, no missing files, no external
-scripts, no dead links) and exits with code 1 if any fail. `examples/` holds one plan per template.
+scripts, no dead links) and exits with code 1 if any fail. `examples/` holds three sample plans; change `site.template` in one to try another look.
 
 ## Plan format
 

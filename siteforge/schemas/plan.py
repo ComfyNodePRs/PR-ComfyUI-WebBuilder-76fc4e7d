@@ -22,7 +22,7 @@ def _check_target(value: str) -> str:
 Target = Annotated[str, BeforeValidator(lambda v: v.removeprefix("#") if isinstance(v, str) else v), AfterValidator(_check_target)]
 
 LANGUAGE = re.compile(r"[a-z]{2,3}(-[A-Za-z]{2,4})?")
-TEMPLATES = ("sci-fi-glass", "dark-cinematic", "light-editorial")
+TEMPLATES = ("sci-fi-glass", "dark-cinematic", "light-editorial", "soft-organic", "bold-studio", "warm-craft", "minimal-luxe")
 ICONS = ("rocket", "shield", "map", "clock", "compass", "star", "camera", "globe", "users", "spark", "heart", "leaf")
 # Open-licence (OFL) families that templates bundle as WOFF2, so a plan can never ask for a font the site lacks.
 FONTS = ("Inter", "Space Grotesk", "Sora", "Manrope", "Outfit", "Plus Jakarta Sans", "Syne", "Playfair Display",
@@ -43,7 +43,13 @@ LAYOUTS = {
     "stats_band": ("band", "cards"),
     "timeline": ("vertical", "horizontal"),
 }
-TEMPLATE_LAYOUTS = {"dark-cinematic": {"gallery_masonry": "slideshow"}}
+TEMPLATE_LAYOUTS = {
+    "dark-cinematic": {"gallery_masonry": "slideshow"},
+    "soft-organic": {"about_split": "overlap", "testimonials": "spotlight"},
+    "bold-studio": {"feature_icons": "bento", "testimonials": "marquee"},
+    "warm-craft": {"gallery_masonry": "grid"},
+    "minimal-luxe": {"about_split": "wide", "feature_icons": "list", "testimonials": "spotlight", "faq": "side"},
+}
 # Image size per aspect; every side is a multiple of 16, which FLUX-class models need.
 SIZES = {"21:9": (2048, 880), "16:9": (1536, 864), "4:3": (1024, 768), "3:2": (1216, 832), "2:3": (832, 1216), "1:1": (768, 768)}
 ROLE_ASPECT = {"parallax_background": "21:9", "parallax_foreground": "21:9", "banner": "16:9", "card": "4:3", "gallery": "3:2", "portrait": "1:1"}
@@ -146,11 +152,15 @@ class Effects(Model):
                                                     "scramble (letters decode), shimmer (a light sweeps through the letters).")
 
 
-# What each template looked like before effects were chosen per site; plans without `effects` keep that.
+# Each template's own effects, used by plans without `effects` (older plans keep the look they were built with).
 TEMPLATE_EFFECTS = {
     "sci-fi-glass": Effects(background="stars", cursor="none", images="rise", text="rise"),
     "dark-cinematic": Effects(background="none", cursor="none", images="wipe", text="rise"),
     "light-editorial": Effects(background="none", cursor="none", images="rise", text="rise"),
+    "soft-organic": Effects(background="none", cursor="glow", images="zoom", text="blur"),
+    "bold-studio": Effects(background="none", cursor="magnetic", images="tilt", text="split"),
+    "warm-craft": Effects(background="none", cursor="none", images="zoom", text="rise"),
+    "minimal-luxe": Effects(background="none", cursor="ring", images="kenburns", text="split"),
 }
 
 

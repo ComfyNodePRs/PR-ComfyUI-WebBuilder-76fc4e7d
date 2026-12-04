@@ -2,6 +2,15 @@
 
 ## 0.1.0 (unreleased)
 
+### Four new templates
+- `soft-organic` (arched hero picture, pebble-shaped photos, soft colour blooms, a wave above the footer),
+  `bold-studio` (huge uppercase headlines on colour bars, hard frames with offset shadows, a running ticker under the
+  hero), `warm-craft` (paper grain, stamped labels, stitched panels, tilted snapshot photos, hand-drawn underlines)
+  and `minimal-luxe` (centred hero in a hairline frame, light type, tracked capitals, slow fades). Each has its own
+  default effects and section layouts, and works in light and dark mode.
+- The PRD Writer's guide routes subjects to all seven templates, with fonts and palette advice for each. The Brief's
+  `style` menu offers the new looks, and any style other than `auto` now sets the template instead of only hinting.
+
 ### Section layouts and subject sections
 - New sections `menu` (items with prices, descriptions and tags), `steps` (a numbered process) and `team` (people
   with a portrait, or their initials).

@@ -172,7 +172,7 @@ def test_repeated_primaries_and_accents_are_turned_apart(prd):
 
 
 def test_company_name_and_logo_colours_reach_the_prd(monkeypatch, prd):
-    brief = {"prompt": "moon parks", "site_type": "auto", "style": "auto", "language": "en", "image_count": 10,
+    brief = {"prompt": "moon parks", "site_type": "auto", "style": "warm craft", "language": "en", "image_count": 10,
              "company_name": "Selene Trails", "colors": "silver and midnight blue", "logo_colors": ["#7cc4ff", "#05070d"],
              "effects": AUTO | {"background": "snow"}}
     bodies = fake_server(monkeypatch, [prd_reply(prd, symbols=["a crescent moon"]), prd_reply(prd)])
@@ -183,6 +183,7 @@ def test_company_name_and_logo_colours_reach_the_prd(monkeypatch, prd):
     assert ("Company name: Selene Trails\nColour wishes: silver and midnight blue\nLogo colours, most used first: #7cc4ff, #05070d"
             in bodies[0]["messages"][1]["content"])
     assert result.site_name == "Selene Trails" and "- **Logo symbols:** a crescent moon" in result.markdown()
+    assert prd.template == "sci-fi-glass" and result.template == "warm-craft"  # the Brief's style wins
     assert [p.name for p in result.theme.palettes] == [p["name"] for p in PALETTES]
     assert result.theme.colors == result.theme.palettes[0].colors and "- **Palette option:** Earthlight" in result.markdown()
     # an effect picked in the Brief wins over the model's; "auto" keeps the model's

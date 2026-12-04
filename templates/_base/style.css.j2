@@ -543,7 +543,7 @@ html:not(.js) .mode-toggle { display: none; }
 @media (max-width: 900px) { .features.features--bento { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 560px) { .features.features--bento { grid-template-columns: minmax(0, 1fr); } .features--bento .feature:nth-child(n) { grid-column: auto; grid-row: auto; } }
 
-.gallery.gallery--grid { columns: auto; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); }
+.gallery.gallery--grid { columns: auto; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
 .gallery--grid .gallery__item { margin: 0; }
 .gallery--grid .gallery__img { aspect-ratio: 1; height: auto; object-fit: cover; }
 .gallery.gallery--strip { columns: auto; display: flex; gap: 1rem; padding-bottom: .75rem; }

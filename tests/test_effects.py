@@ -22,7 +22,7 @@ def test_plans_without_effects_keep_their_templates_look(plan_data, tmp_path, te
     assert plan.site.theme.effects is None
     html = render_site(plan, complete_images(plan, [], tmp_path), tmp_path)
     fx = TEMPLATE_EFFECTS[template]
-    assert f'data-bg="{fx.background}" data-cursor="none" data-images="{fx.images}" data-text="rise"' in body_tag(html)
+    assert f'data-bg="{fx.background}" data-cursor="{fx.cursor}" data-images="{fx.images}" data-text="{fx.text}"' in body_tag(html)
     assert "starfield" not in html  # the stars are now the sci-fi template's default background
 
 

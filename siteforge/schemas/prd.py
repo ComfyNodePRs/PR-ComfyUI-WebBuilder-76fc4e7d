@@ -8,7 +8,7 @@ from pydantic import Field
 from .plan import LAYOUTS, SECTION_TYPES, TEMPLATES, Colors, Effects, Fonts, Model, Palette, Slug, Theme, section_problems
 
 SITE_TYPES = ("tourism", "product", "portfolio", "restaurant", "agency", "event", "nonprofit")
-STYLES = ("dark cinematic", "light editorial", "sci-fi glass")
+STYLES = ("dark cinematic", "light editorial", "sci-fi glass", "soft organic", "bold studio", "warm craft", "minimal luxe")
 LAYOUT_NAMES = ("standard", *dict.fromkeys(name for names in LAYOUTS.values() for name in names))
 
 

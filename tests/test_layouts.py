@@ -51,7 +51,7 @@ def test_layouts_default_to_the_templates_own(plan_data):
     for template in TEMPLATES:
         plan = with_sections(plan_data, template)
         gallery = next(s for s in plan.sections if s.type == "gallery_masonry")
-        assert plan.layout(gallery) == ("slideshow" if template == "dark-cinematic" else "masonry")
+        assert plan.layout(gallery) == {"dark-cinematic": "slideshow", "warm-craft": "grid"}.get(template, "masonry")
         assert plan.layout(next(s for s in plan.sections if s.type == "menu")) is None
     with pytest.raises(ValidationError, match="'marquee' is not one of card_grid's layouts"):
         with_sections(plan_data, "sci-fi-glass", lambda t: "marquee" if t == "card_grid" else None)
