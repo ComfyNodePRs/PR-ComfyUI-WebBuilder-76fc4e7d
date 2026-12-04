@@ -1,0 +1,55 @@
+{
+  "updated": "Laatst bijgewerkt: {day} {month} {year}",
+  "months": ["januari", "februari", "maart", "april", "mei", "juni", "juli", "augustus", "september", "oktober", "november", "december"],
+  "intro": [
+    "Dit privacybeleid legt uit hoe {name} („wij”, „ons”) omgaat met persoonsgegevens wanneer u deze website bezoekt of contact met ons opneemt."
+  ],
+  "parts": [
+    {"heading": "Wie wij zijn", "text": [
+      "{name} is verantwoordelijk voor de persoonsgegevens die in dit beleid worden beschreven. Onze contactgegevens staan onderaan deze pagina."
+    ]},
+    {"heading": "Welke gegevens wij verzamelen", "text": [
+      "- Gegevens die u ons geeft: als u ons schrijft via het contactformulier, per e-mail of telefonisch, of zich aanmeldt voor onze nieuwsbrief, ontvangen wij de gegevens die u wilt delen, zoals uw naam, e-mailadres en bericht.",
+      "- Technische gegevens: zoals bij elke website kan de server waarop deze site draait standaard loggegevens vastleggen, zoals uw IP-adres, browsertype, de opgevraagde pagina’s en het tijdstip van uw bezoek. Wij gebruiken die alleen om de site veilig en werkend te houden.",
+      "Via deze website vragen wij niet om gevoelige gegevens, zoals gezondheidsgegevens."
+    ]},
+    {"heading": "Waarvoor wij uw gegevens gebruiken", "text": [
+      "Wij gebruiken persoonsgegevens alleen om:",
+      "- uw vragen en verzoeken te beantwoorden;",
+      "- de diensten te leveren die u bij ons aanvraagt;",
+      "- u de nieuwsbrief te sturen waarvoor u zich hebt aangemeld, tot u zich afmeldt;",
+      "- de website veilig te houden en problemen op te lossen;",
+      "- aan onze wettelijke verplichtingen te voldoen.",
+      "Waar de AVG of een vergelijkbare wet van toepassing is, baseren wij ons op uw toestemming (voor de nieuwsbrief), op stappen die u ons vraagt te zetten vóór een overeenkomst, op ons gerechtvaardigd belang bij het beheren en beschermen van deze website en op onze wettelijke verplichtingen."
+    ]},
+    {"heading": "Cookies en tracking", "text": [
+      "Deze website plaatst geen cookies en gebruikt geen analyse-, advertentie- of socialemediatrackers. Als wij die toevoegen, passen wij dit beleid aan en vragen wij uw toestemming waar de wet dat vereist."
+    ]},
+    {"heading": "Delen van uw gegevens", "text": [
+      "Wij verkopen of verhuren uw persoonsgegevens niet. Wij delen ze alleen met dienstverleners die ons helpen deze website te beheren en met u te communiceren, zoals onze hosting- en e-mailproviders, die ze alleen volgens onze instructies mogen gebruiken, en met overheidsinstanties als de wet dat vereist. Als een dienstverlener gegevens buiten uw land verwerkt, treffen wij de waarborgen die de wet voorschrijft."
+    ]},
+    {"heading": "Hoe lang wij gegevens bewaren", "text": [
+      "Berichten en contactgegevens bewaren wij alleen zolang wij ze nodig hebben om u te antwoorden en uw verzoek af te handelen, en nieuwsbriefgegevens tot u zich afmeldt. Serverlogs worden kort bewaard, tenzij wij ze nodig hebben om een beveiligingsincident te onderzoeken."
+    ]},
+    {"heading": "Uw rechten", "text": [
+      "Afhankelijk van waar u woont, hebt u mogelijk het recht om:",
+      "- een kopie te vragen van de persoonsgegevens die wij over u hebben;",
+      "- deze te laten corrigeren of verwijderen;",
+      "- bezwaar te maken tegen het gebruik ervan of het te laten beperken;",
+      "- uw toestemming op elk moment in te trekken, bijvoorbeeld door u af te melden voor de nieuwsbrief;",
+      "- uw gegevens in een overdraagbaar formaat te ontvangen;",
+      "- een klacht in te dienen bij uw toezichthouder voor gegevensbescherming.",
+      "Wilt u een van deze rechten uitoefenen, neem dan contact met ons op via de gegevens hieronder. Het uitoefenen van uw rechten heeft voor u geen nadelige gevolgen."
+    ]},
+    {"heading": "Kinderen", "text": [
+      "Deze website is niet bedoeld voor kinderen jonger dan 16 jaar, en wij verzamelen niet bewust hun persoonsgegevens."
+    ]},
+    {"heading": "Beveiliging", "text": [
+      "Wij nemen redelijke technische en organisatorische maatregelen om persoonsgegevens te beschermen. Geen enkele verzending via internet is volledig veilig, dus wij kunnen geen absolute veiligheid garanderen."
+    ]},
+    {"heading": "Wijzigingen in dit beleid", "text": [
+      "Wij kunnen dit beleid van tijd tot tijd bijwerken. De datum bovenaan deze pagina laat zien wanneer het voor het laatst is gewijzigd."
+    ]}
+  ],
+  "contact": "Contact"
+}

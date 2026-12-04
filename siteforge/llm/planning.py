@@ -1,0 +1,64 @@
+# SiteForge (ComfyUI-WebBuilder) by Geekatplay Studio - Vladimir Chopine, https://geekatplay.com
+"""LLM calls 1 and 2: brief -> PRD -> layout plan."""
+from pathlib import Path
+
+from ..builder.render import bundled_privacy
+from ..schemas.draft import PlanDraft, TranslatedPlanDraft, repair_links, to_plan_body
+from ..schemas.plan import Labels, Plan, PlanBody, Privacy, Site, VideoPlan, privacy_problems, section_problems
+from ..schemas.prd import Prd, PrdReply, prd_problems
+from .ollama_client import LLMConfig, chat_json
+
+PROMPTS = Path(__file__).resolve().parent / "prompts"
+VIDEO_HOSTS = {"hero": "hero_parallax", "about": "about_split", "quote": "parallax_quote"}
+
+
+def _brief_text(brief: dict) -> str:
+    text = (f"Brief: {brief['prompt']}\nSite type: {brief['site_type']}\nStyle: {brief['style']}\n"
+            f"Site language: {brief['language']}\nImage budget: at most {brief['image_count']} images")
+    if brief["company_name"]:
+        text += f"\nCompany name: {brief['company_name']}"
+    if brief["logo_colors"]:
+        text += f"\nLogo colours, most used first: {', '.join(brief['logo_colors'])}"
+    return text
+
+
+def write_prd(cfg: LLMConfig, brief: dict) -> Prd:
+    system = (PROMPTS / "prd.md").read_text(encoding="utf-8")
+    prd = Prd.model_validate(chat_json(cfg, system, _brief_text(brief), PrdReply, prd_problems).model_dump())
+    if brief["company_name"]:
+        prd.site_name = brief["company_name"]  # as the user wrote it, even when the model "improves" it
+    return prd
+
+
+def video_slot(body: PlanBody, place: str) -> str:
+    """The image slot a video at `place` animates: the hero background, the about picture or the quote background."""
+    s = next(s for s in body.sections if s.type == VIDEO_HOSTS[place])
+    return s.images[0] if s.type == "hero_parallax" else s.image
+
+
+def translate_privacy(cfg: LLMConfig, language: str) -> Privacy:
+    """The English privacy policy in `language`, for languages without a bundled translation."""
+    english = bundled_privacy("en")
+    system = (PROMPTS / "privacy.md").read_text(encoding="utf-8")
+    user = f"Language: {language}\n\n{english.model_dump_json(indent=2)}"
+    return chat_json(cfg, system, user, Privacy, lambda reply: privacy_problems(reply, english))
+
+
+def plan_layout(cfg: LLMConfig, brief: dict, prd: Prd) -> Plan:
+    system = (PROMPTS / "layout.md").read_text(encoding="utf-8")
+    ids = ", ".join(s.id for s in prd.sections)
+    user = f"{_brief_text(brief)}\nSection ids (the only valid section link targets): {ids}\n\nProduct brief:\n{prd.model_dump_json(indent=2)}"
+    english = brief["language"].split("-")[0] == "en"
+
+    def problems(draft: PlanDraft) -> list[str]:
+        found = section_problems([s.type for s in draft.sections])
+        if not english and draft.labels.model_dump() == Labels().model_dump():
+            found.append(f"translate every value in labels into {brief['language']}")
+        return found
+
+    draft = chat_json(cfg, system, user, PlanDraft if english else TranslatedPlanDraft, problems, repair_links)
+    body = to_plan_body(draft, brief["image_count"])
+    site = Site(name=prd.site_name, tagline=prd.tagline, language=brief["language"], template=prd.template, theme=prd.theme)
+    video = prd.video and VideoPlan(slot=video_slot(body, prd.video.place), motion=prd.video.motion)
+    privacy = None if english or bundled_privacy(brief["language"]) else translate_privacy(cfg, brief["language"])
+    return Plan(site=site, **dict(body, video=video), privacy=privacy)

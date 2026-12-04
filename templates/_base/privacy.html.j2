@@ -1,0 +1,57 @@
+{% import "_macros.html.j2" as m with context %}
+{% set contact = plan.sections | selectattr("type", "equalto", "contact") | first | default(none) %}
+{% set footer = plan.sections | selectattr("type", "equalto", "footer") | first | default(none) %}
+<!DOCTYPE html>
+<html lang="{{ site.language }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ plan.labels.privacy }} | {{ site.name }}</title>
+<meta name="theme-color" content="{{ theme.colors.bg }}">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-motion="{{ theme.motion }}">
+<a class="skip-link" href="#main">{{ plan.labels.skip }}</a>
+<header class="site-header is-scrolled">
+  <div class="container site-header__inner">
+    {{ m.brand("index.html") }}
+    <a class="site-nav__link" href="index.html">{{ plan.labels.back_home }}</a>
+  </div>
+</header>
+
+<main id="main">
+<!-- Template text from SiteForge: check it against how this site really collects data, and the laws that apply to you, before you publish. -->
+<article class="container container--narrow legal">
+<h1>{{ plan.labels.privacy }}</h1>
+<p class="legal__date">{{ updated }}</p>
+{% for line in privacy.intro %}
+<p>{{ line | replace("{name}", site.name) }}</p>
+{% endfor %}
+{% for part in privacy.parts %}
+
+<h2>{{ part.heading }}</h2>
+{% for line in part.text %}
+{% set item = line.startswith("- ") %}
+{% if item and (loop.first or not loop.previtem.startswith("- ")) %}<ul>
+{% endif %}
+{% if item %}<li>{{ line[2:] | replace("{name}", site.name) }}</li>{% else %}<p>{{ line | replace("{name}", site.name) }}</p>{% endif %}
+
+{% if item and (loop.last or not loop.nextitem.startswith("- ")) %}</ul>
+{% endif %}
+{% endfor %}
+{% endfor %}
+
+<h2>{{ privacy.contact }}</h2>
+<p>{{ site.name }}{% if contact %}{% for line in contact.address %}<br>{{ line }}{% endfor %}{% if contact.email %}<br>{{ plan.labels.email }}: <a href="mailto:{{ contact.email }}">{{ contact.email }}</a>{% endif %}{% if contact.phone %}<br>{{ plan.labels.phone }}: <a href="tel:{{ contact.phone | replace(' ', '') }}">{{ contact.phone }}</a>{% endif %}{% endif %}</p>
+</article>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer__base">
+    <p>{{ m.copyright(footer) }}</p>
+    <a class="footer__link" href="index.html">{{ plan.labels.back_home }}</a>
+  </div>
+</footer>
+</body>
+</html>

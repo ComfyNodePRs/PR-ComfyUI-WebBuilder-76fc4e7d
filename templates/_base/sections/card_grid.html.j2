@@ -1,0 +1,19 @@
+<section id="{{ s.id }}" class="section"{{ m.labelled(s) }}>
+  <div class="container">
+    {{ m.head(s) }}
+    <ul class="cards">
+      {% for c in s.items %}
+      <li class="card panel" data-reveal style="--i:{{ loop.index0 }}">
+        <div class="card__media" data-parallax>
+          <div class="drift" data-speed="0.06">{{ m.picture(c.image, "cover") }}</div>
+        </div>
+        <div class="card__body">
+          {% if c.meta %}<p class="card__meta">{{ c.meta }}</p>{% endif %}
+          <h3 class="card__title">{{ c.title }}</h3>
+          <p>{{ c.text }}</p>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>

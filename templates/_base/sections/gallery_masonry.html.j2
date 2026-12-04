@@ -1,0 +1,23 @@
+<section id="{{ s.id }}" class="section" data-gallery{{ m.labelled(s) }}>
+  <div class="container">
+    {{ m.head(s) }}
+    <ul class="gallery">
+      {% for id in s.images %}
+      <li class="gallery__item" data-reveal style="--i:{{ loop.index0 % 3 }}">
+        <button class="gallery__btn" type="button" data-index="{{ loop.index0 }}">
+          {{ m.picture(id, "gallery__img", still=True) }}
+        </button>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+  <dialog class="lightbox" data-lenis-prevent aria-label="{{ plan.labels.image_viewer }}">
+    <figure class="lightbox__figure">
+      <img class="lightbox__img" src="{{ img[s.images[0]].src }}" alt="{{ img[s.images[0]].alt }}" loading="lazy" decoding="async">
+      <figcaption class="lightbox__caption"></figcaption>
+    </figure>
+    <button class="lightbox__btn lightbox__close" type="button" aria-label="{{ plan.labels.close }}">&times;</button>
+    <button class="lightbox__btn lightbox__prev" type="button" aria-label="{{ plan.labels.previous }}">&lsaquo;</button>
+    <button class="lightbox__btn lightbox__next" type="button" aria-label="{{ plan.labels.next }}">&rsaquo;</button>
+  </dialog>
+</section>

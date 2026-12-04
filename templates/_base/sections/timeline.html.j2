@@ -1,0 +1,16 @@
+<section id="{{ s.id }}" class="section"{{ m.labelled(s) }}>
+  <div class="container container--narrow">
+    {{ m.head(s, center=True) }}
+    <ol class="timeline">
+      {% for it in s.items %}
+      <li class="timeline__item" data-reveal style="--i:{{ loop.index0 }}">
+        <span class="timeline__date">{{ it.date }}</span>
+        <div class="timeline__card panel">
+          <h3 class="timeline__title">{{ it.title }}</h3>
+          <p>{{ it.text }}</p>
+        </div>
+      </li>
+      {% endfor %}
+    </ol>
+  </div>
+</section>

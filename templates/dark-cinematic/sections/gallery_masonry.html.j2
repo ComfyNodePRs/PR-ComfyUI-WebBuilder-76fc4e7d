@@ -1,0 +1,21 @@
+<section id="{{ s.id }}" class="section gallery-show"{{ m.labelled(s) }}>
+  <div class="container">
+    {{ m.head(s) }}
+  </div>
+  <div class="slideshow swiper" role="region" aria-roledescription="carousel" aria-label="{{ s.heading or plan.labels.image_viewer }}"
+       data-slideshow data-prev="{{ plan.labels.previous }}" data-next="{{ plan.labels.next }}">
+    <div class="swiper-wrapper">
+      {% for id in s.images %}
+      <figure class="swiper-slide slideshow__slide">
+        {{ m.picture(id, "slideshow__img", still=True) }}
+        <figcaption class="container slideshow__caption" aria-hidden="true">{{ img[id].alt }}</figcaption>
+      </figure>
+      {% endfor %}
+    </div>
+    <div class="container slideshow__bar">
+      <p class="slideshow__count"></p>
+      <button class="slideshow__btn slideshow__prev" type="button" aria-label="{{ plan.labels.previous }}">&larr;</button>
+      <button class="slideshow__btn slideshow__next" type="button" aria-label="{{ plan.labels.next }}">&rarr;</button>
+    </div>
+  </div>
+</section>

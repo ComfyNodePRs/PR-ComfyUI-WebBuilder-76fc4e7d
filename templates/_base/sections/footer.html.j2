@@ -1,0 +1,31 @@
+<footer id="{{ s.id }}" class="site-footer">
+  <div class="container footer__grid">
+    <div class="footer__brand">
+      {{ m.brand() }}
+      {% if s.tagline %}<p>{{ s.tagline }}</p>{% endif %}
+    </div>
+    {% for col in s.columns if col.links %}
+    <nav class="footer__col" aria-label="{{ col.title }}">
+      <h2 class="footer__title">{{ col.title }}</h2>
+      <ul>
+        {% for l in col.links %}<li>{{ m.link(l) }}</li>{% endfor %}
+      </ul>
+    </nav>
+    {% endfor %}
+    {% if s.newsletter %}
+    <form class="footer__news" data-demo-form="{{ plan.labels.form_sent }}">
+      <label class="footer__title" for="{{ s.id }}-news">{{ s.newsletter }}</label>
+      <div class="footer__news-row">
+        <input id="{{ s.id }}-news" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
+        <button class="btn btn--primary btn--sm" type="submit">{{ plan.labels.subscribe }}</button>
+      </div>
+      <p class="form__status" role="status" aria-live="polite"></p>
+    </form>
+    {% endif %}
+  </div>
+  <div class="container footer__base">
+    <p>{{ m.copyright(s) }}</p>
+    <a class="footer__link" href="privacy.html">{{ plan.labels.privacy }}</a>
+    <a class="footer__top" href="#top">{{ plan.labels.back_to_top }}</a>
+  </div>
+</footer>

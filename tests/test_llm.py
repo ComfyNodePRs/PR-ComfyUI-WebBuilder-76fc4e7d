@@ -1,0 +1,163 @@
+# SiteForge (ComfyUI-WebBuilder) by Geekatplay Studio - Vladimir Chopine, https://geekatplay.com
+import json
+
+import pytest
+
+from siteforge.llm import ollama_client
+from siteforge.llm.ollama_client import LLMConfig, OllamaError, chat_json
+from siteforge.llm.planning import plan_layout, write_prd
+from siteforge.schemas.draft import PlanDraft, TranslatedPlanDraft
+from siteforge.builder.render import bundled_privacy
+from siteforge.schemas.plan import Labels, PlanBody
+from siteforge.schemas.prd import Prd, PrdVideo, prd_problems
+
+CFG = LLMConfig(url="http://ollama.test", model="m")
+
+
+def fake_server(monkeypatch, replies):
+    """Answer /api/chat with `replies` in turn and record every request body; /api/ps reports nothing loaded."""
+    bodies = []
+
+    def request(url, path, body=None, timeout=900):
+        if path == "/api/ps":
+            return {"models": []}
+        bodies.append(body)
+        return {"message": {"content": replies[len(bodies) - 1]}}
+
+    monkeypatch.setattr(ollama_client, "_request", request)
+    return bodies
+
+
+@pytest.fixture
+def prd(plan):
+    sections = [{"id": s.id, "type": s.type, "purpose": "p", "content": "c"} for s in plan.sections]
+    return Prd(site_name="Lunar Parks Service", tagline="t", site_type="tourism", audience="a", tone="t",
+               template="sci-fi-glass", theme=plan.site.theme, image_style="cinematic", sections=sections,
+               logo_symbols=["a crescent moon cradling a pine", "a ringed planet"])
+
+
+def body_json(plan) -> str:
+    return json.dumps(plan.model_dump(mode="json", exclude={"site", "privacy"}))
+
+
+def test_every_call_unloads_and_sends_the_schema(monkeypatch, plan):
+    bodies = fake_server(monkeypatch, [body_json(plan)])
+    result = chat_json(CFG, "sys", "user", PlanBody)
+    assert result.sections == plan.sections
+    assert bodies[0]["keep_alive"] == 0 and bodies[0]["format"] == PlanBody.model_json_schema() and bodies[0]["stream"] is False
+
+
+def test_invalid_reply_is_sent_back_with_its_errors(monkeypatch, plan):
+    bodies = fake_server(monkeypatch, ["{not json", body_json(plan)])
+    chat_json(CFG, "sys", "user", PlanBody)
+    retry = bodies[1]["messages"]
+    assert retry[-2] == {"role": "assistant", "content": "{not json"}
+    assert "Invalid JSON" in retry[-1]["content"]
+
+
+def test_gives_up_after_three_tries(monkeypatch):
+    fake_server(monkeypatch, ["{}", "{}", "{}"])
+    with pytest.raises(OllamaError, match="invalid JSON after 3 tries"):
+        chat_json(CFG, "sys", "user", PlanBody)
+
+
+def test_returns_only_after_the_model_left_vram(monkeypatch, plan):
+    loaded = [[{"name": "m:latest"}], [{"name": "m:latest"}], []]
+    polls = []
+
+    def request(url, path, body=None, timeout=900):
+        if path == "/api/ps":
+            polls.append(path)
+            return {"models": loaded[len(polls) - 1]}
+        return {"message": {"content": body_json(plan)}}
+
+    monkeypatch.setattr(ollama_client, "_request", request)
+    monkeypatch.setattr(ollama_client.time, "sleep", lambda _: None)
+    chat_json(CFG, "sys", "user", PlanBody)
+    assert len(polls) == 3
+
+
+def test_unreachable_server_has_a_clear_error():
+    with pytest.raises(OllamaError, match="Ollama not reachable at http://127.0.0.1:9"):
+        ollama_client.list_models("http://127.0.0.1:9", timeout=1)
+
+
+def test_planner_converts_the_draft_and_takes_the_site_from_the_prd(monkeypatch, draft_data, prd):
+    brief = {"prompt": "moon parks", "site_type": "auto", "style": "auto", "language": "en", "image_count": 10, "company_name": "", "logo_colors": []}
+    draft_data["nav_cta"]["target"] = "#nowhere"
+    bodies = fake_server(monkeypatch, [json.dumps(draft_data)])
+    result = plan_layout(CFG, brief, prd)
+    assert len(bodies) == 1 and bodies[0]["format"] == PlanDraft.model_json_schema()
+    assert result.site.theme == prd.theme and result.site.name == prd.site_name
+    assert len(result.images) == 10 and result.nav_cta.target == "contact"
+
+
+@pytest.mark.parametrize("place, host", [("hero", "hero_parallax"), ("about", "about_split"), ("quote", "parallax_quote")])
+def test_planner_gives_a_requested_video_its_image(monkeypatch, draft_data, prd, place, host):
+    brief = {"prompt": "moon parks with a video", "site_type": "auto", "style": "auto", "language": "en", "image_count": 10, "company_name": "", "logo_colors": []}
+    fake_server(monkeypatch, [json.dumps(draft_data)])
+    assert plan_layout(CFG, brief, prd).video is None
+    prd.video = PrdVideo(place=place, motion="dust drifts")
+    fake_server(monkeypatch, [json.dumps(draft_data)])
+    result = plan_layout(CFG, brief, prd)
+    section = next(s for s in result.sections if s.type == host)
+    assert result.video.motion == "dust drifts" and result.slot(result.video.slot).section == section.id
+    assert "- **Video:** " + place + ", dust drifts" in prd.markdown()
+
+
+def test_planner_asks_for_translated_labels(monkeypatch, draft_data, prd):
+    brief = {"prompt": "moon parks", "site_type": "auto", "style": "auto", "language": "de", "image_count": 16, "company_name": "", "logo_colors": []}
+    translated = {**draft_data, "labels": Labels(skip="Zum Inhalt").model_dump()}
+    english = {**draft_data, "labels": Labels().model_dump()}
+    bodies = fake_server(monkeypatch, [json.dumps(english), json.dumps(translated)])
+    result = plan_layout(CFG, brief, prd)
+    assert bodies[0]["format"] == TranslatedPlanDraft.model_json_schema()
+    assert set(bodies[0]["format"]["$defs"]["RequiredLabels"]["required"]) == set(Labels.model_fields)
+    assert "translate every value in labels into de" in bodies[1]["messages"][-1]["content"]
+    assert result.labels.skip == "Zum Inhalt" and result.site.language == "de"
+
+
+def test_draft_requires_headings_where_the_template_shows_one(monkeypatch, draft_data, prd):
+    brief = {"prompt": "moon parks", "site_type": "auto", "style": "auto", "language": "en", "image_count": 10, "company_name": "", "logo_colors": []}
+    headless = json.loads(json.dumps(draft_data))
+    next(s for s in headless["sections"] if s["type"] == "faq")["heading"] = ""
+    bodies = fake_server(monkeypatch, [json.dumps(headless), json.dumps(draft_data)])
+    plan_layout(CFG, brief, prd)
+    faq = PlanDraft.model_json_schema()["$defs"]["FaqDraft"]
+    assert "heading" in faq["required"] and faq["properties"]["heading"]["minLength"] == 1
+    assert "heading" in bodies[1]["messages"][-1]["content"]
+
+
+def test_prd_background_must_suit_the_template(prd):
+    assert prd_problems(prd) == []
+    light = prd.model_copy(update={"template": "light-editorial"})
+    assert prd_problems(light) == [f"light-editorial needs a near-white bg, {prd.theme.colors.bg} is too dark; re-balance the whole palette for it"]
+
+
+def test_company_name_and_logo_colours_reach_the_prd(monkeypatch, prd):
+    brief = {"prompt": "moon parks", "site_type": "auto", "style": "auto", "language": "en", "image_count": 10,
+             "company_name": "Selene Trails", "logo_colors": ["#7cc4ff", "#05070d"]}
+    reply = prd.model_copy(update={"logo_symbols": ["a crescent moon", "a ringed planet", "a lunar rover"]})
+    bodies = fake_server(monkeypatch, [prd.model_dump_json(), reply.model_dump_json()])
+    result = write_prd(CFG, brief)
+    assert "logo_symbols" in bodies[0]["format"]["required"] and "logo_symbols" in bodies[1]["messages"][-1]["content"]
+    assert type(result) is Prd
+    assert "Company name: Selene Trails\nLogo colours, most used first: #7cc4ff, #05070d" in bodies[0]["messages"][1]["content"]
+    assert result.site_name == "Selene Trails" and "- **Logo symbols:** a crescent moon" in result.markdown()
+
+
+def test_planner_translates_the_privacy_page_only_without_a_bundled_one(monkeypatch, draft_data, prd):
+    brief = {"prompt": "moon parks", "site_type": "auto", "style": "auto", "language": "sw", "image_count": 10, "company_name": "", "logo_colors": []}
+    translated = {**draft_data, "labels": Labels(skip="Ruka hadi maudhui").model_dump()}
+    english = bundled_privacy("en")
+    swahili = english.model_copy(update={"contact": "Wasiliana nasi", "updated": "Imesasishwa: {day} {month} {year}"})
+    unnamed = swahili.model_copy(update={"intro": ["Sera hii inaeleza jinsi tunavyoshughulikia data."]})
+    bodies = fake_server(monkeypatch, [json.dumps(translated), unnamed.model_dump_json(), swahili.model_dump_json()])
+    result = plan_layout(CFG, brief, prd)
+    assert len(bodies) == 3 and bodies[1]["messages"][1]["content"].startswith("Language: sw\n")
+    assert "keep the placeholders {name}" in bodies[2]["messages"][-1]["content"]
+    assert result.privacy == swahili
+
+    brief["language"] = "de"
+    bodies = fake_server(monkeypatch, [json.dumps(translated)])
+    assert plan_layout(CFG, brief, prd).privacy is None and len(bodies) == 1

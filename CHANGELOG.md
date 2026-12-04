@@ -1,0 +1,115 @@
+# Changelog
+
+## 0.1.0 (unreleased)
+
+### Privacy policy in the site language, model notes, branding
+- The privacy policy text moved from the template into `templates/_privacy/<language>.json`, with translations for
+  de, es, fr, it, nl, pl, pt, ru, uk, ja, ko and zh. Other languages: the Layout Planner translates the English text
+  with Ollama (one extra call) and stores it in `plan.json` as `privacy`; replies that lose a section, a list item or
+  a placeholder go back to the model. The date, the "Email" and "Phone" labels and the headings follow the language.
+- The full workflows have a Models note in the style of ComfyUI's own templates: every file with its download link,
+  grouped by models folder, the folder tree, and the Ollama model. The quick draft workflow lists the Ollama model.
+- Branded Geekatplay Studio - Vladimir Chopine: nodes are under Geekatplay Studio > SiteForge in the node library
+  (node ids unchanged), and the README, INSTALL, licence and workflow notes carry the credit.
+
+### Logos, company name and standard pages
+- New nodes SiteForge Logo Prompt List and SiteForge Logo Collector. The PRD Writer suggests three logo symbols; the
+  prompt list builds Ideogram 4 JSON captions in the brand name, palette and heading typeface for up to eight layouts
+  (side by side, stacked, lettering, badge, monogram, line art), each on the site's background colour. The collector
+  unmixes that colour into transparent PNGs in `site/logos/`.
+- The Preview & Export node shows the logos above the preview; a click rebuilds the site with that logo through a
+  local route, with no queue, and a later rebuild keeps the choice. The header and footer show the logo instead of
+  the palette mark.
+- Brief: optional `company_name` (used as written; the PRD Writer may not rename it), and optional `logo` and
+  `logo_mask` for your own logo. Its colours steer the palette and no logos are generated.
+- Every site gets `privacy.html` from a fixed template (name, contact details, date), linked from the footer, and a
+  fixed copyright line with the current year. The Layout Planner no longer writes the copyright (it wrote last
+  year's), and labels gained `rights`, `privacy` and `back_home`. A copyright in a hand-written plan is still used.
+- Site checks cover every page and links between pages.
+- The full workflows have an Ideogram 4 logo group, and BiRefNet carries its download link.
+- `INSTALL.md` with install steps per ComfyUI build, every model file and troubleshooting; README rewritten.
+- `numpy` added to the requirements (ComfyUI already ships it).
+
+### Video on request
+- A video is made only when the brief asks for one. The PRD Writer fills `prd.video` (place `hero`, `about` or
+  `quote`, plus the motion) and the plan gets `video` with the image slot it animates; the Layout Planner writes that
+  image as the clip's first frame. qwen3:30b decided right on 32 of 32 test briefs, including "drone footage", "no
+  video please" and a drone photography studio.
+- SiteForge Video Source (was Hero Video Source; node id unchanged) works from the plan's video slot and adds the
+  plan's motion to the prompt. Without a video in the plan it blocks its outputs silently, so preview, save and paid
+  API nodes in the chain do not run.
+- SiteForge Video Collector's `video` input is lazy: it is only evaluated when the plan has a video, so a site
+  without one never loads the image-to-video model. Clips are saved as `media/<slot>.mp4` or `.webp`.
+- The clip replaces its image in its own section (hero background, about frame, quote background); a gallery that
+  reuses the slot keeps the still, so its lightbox still opens. Creative mode leaves that section's markup alone.
+- New example workflow with MiniMax Hailuo for the video. The LTX workflow drops the prompt preview inside its
+  subgraph, which would have pulled the video chain on every run.
+
+### Phase 6: creative mode and release
+- Site Builder `mode` creative: LLM call 3 writes markup and CSS for 2-3 sections (stats, about, cards, features,
+  timeline, testimonials, pricing, FAQ, call to action). New optional inputs `mode`, `llm` and `creative_json`;
+  saved workflows keep their values.
+- The markup is rebuilt from an allowlist of tags, attributes and classes; copy must stay word for word, every
+  section image must be used, links must hit section ids or full URLs, and CSS must be scoped to the redesigned
+  sections with no `@import`, fonts or outside URLs. Problems go back to the model; after 3 tries the run builds in
+  template mode with a warning. Saves `creative.json` and `site/css/creative.css`.
+- Creative markup sits inside the page container and collapses to one column below 760 px. Figures never shrink to
+  zero width; a parallax box holds its drift layer and, when the model gave it no size, gets the template's 4:5
+  frame, so an image can no longer cover the section or vanish.
+- The creative prompt's worked example shows its input data next to its output and uses placeholder copy (models
+  copied its pasta heading into a trattoria site and invented eyebrows by position).
+- Each redesigned section needs at least one CSS rule (a reply once moved all its CSS into a comment), and its
+  `<h2>` must hold the section heading (replies swapped the heading into the eyebrow and the paragraph into the h2).
+- CLI: `build --creative creative.json`. Each example plan has a `creative.json`.
+- README screenshots, install steps and Comfy Registry metadata in `pyproject.toml`.
+
+### Phase 5: templates, motion and polish
+- Templates `dark-cinematic` (serif headlines, film grain, image wipes, Swiper slideshow gallery with a slow zoom)
+  and `light-editorial` (split hero, numbered section heads, magazine card grid, sticky about image).
+- Shared markup, layout and runtime moved to `templates/_base/`; a template overrides files and adds `theme.css.j2`.
+- Smooth scrolling with Lenis; fonts (12 open-licence families, latin and latin-ext WOFF2) and the MIT libraries are
+  bundled and copied into the site with their licences, only when used.
+- Primary and accent colours used as text are mixed towards the text colour until they reach 4.5:1; palettes that
+  miss WCAG AA are nudged instead of failing the run.
+- PRD Writer: template guide per site type, font pairings per template, and the bg must suit the template's look.
+- Layout Planner: sections that show a heading must have one (empty headings left sections without titles).
+- Site checks also cover video sources and posters and `url()` files in the CSS.
+- Example plans for the two new templates. Lighthouse (mobile): Performance 87-100, Accessibility 100 on all three.
+
+### Phase 4: images and hero video
+- Nodes: SiteForge Image Prompt List (list outputs, so a text-to-image chain runs once per slot), SiteForge Image
+  Collector (WebP at slot size; optional background-removal model cuts out the hero foreground, replacing the
+  planned Parallax Layers node), SiteForge Hero Video Source and SiteForge Video Collector (MP4 or animated WebP).
+- The hero plays the video muted and looping over its still image; reduced motion shows the still.
+- After each successful call the Ollama client waits until the model has left VRAM, so the image model never
+  loads next to it.
+- `manifest.json` records the hero video; placeholders and generated images are all WebP (alpha where needed).
+- Example workflow "one prompt to website" now runs FLUX 3 Klein and LTX 2.5 through ComfyUI's own subgraphs; the
+  LLM-only chain is now "quick draft (no images)".
+
+### Phase 3: Ollama planning
+- Nodes: SiteForge Ollama Config, SiteForge PRD Writer (`prd.json`, `prd.md`) and SiteForge Layout Planner
+  (`plan.json`), with JSON-schema output, validation, 2 retries with the errors fed back, and `keep_alive: 0`.
+- LLM nodes unload ComfyUI's models first; replies are capped at 16K tokens so a looping model fails fast.
+- Plan: theme palettes must pass WCAG AA contrast; fonts come from a fixed list of open-licence families; image
+  sizes follow role and aspect and are multiples of 16; UI text moved into `labels` for translated sites;
+  a leading `#` on a section link target is accepted.
+- The Layout Planner writes each image inline where a section uses it; code assigns ids and roles, trims to the
+  image budget (portraits first) and repairs dead links, so local models no longer fail on cross-references.
+- Section `type` is the first field, so schema-constrained output can pick any section kind.
+- Example workflows in `example_workflows/`: one prompt to website, and build from plan without an LLM.
+
+### Phase 2: ComfyUI nodes and preview
+- Nodes: SiteForge Brief, SiteForge Site Builder (template mode, `plan_json` input) and SiteForge Preview & Export,
+  passing a `SITEFORGE_PROJECT` dict.
+- Routes `GET /siteforge/preview/{run_id}/{path}` and `GET /siteforge/zip/{run_id}`, confined to `output/siteforge/`.
+- Live iframe preview in the Preview node with Open in browser and Download ZIP; the last run is restored when a
+  workflow is reopened.
+- Rebuilding into a run folder deletes images left over from an earlier plan.
+
+### Phase 1: skeleton and builder, no LLM
+- Pydantic schemas for `plan.json` and `manifest.json`, with reference checks (images, link targets, section ids).
+- `sci-fi-glass` template with every section type: layered hero parallax, starfield canvas, scroll reveal,
+  animated counters, masonry gallery with keyboard lightbox, FAQ accordion, demo forms, reduced-motion support.
+- Placeholder images in the theme palette at each slot's exact size (WebP, PNG with alpha for foreground layers).
+- Static site checks and `python -m siteforge.cli build` producing a run folder and ZIP.

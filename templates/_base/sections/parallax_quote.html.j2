@@ -1,0 +1,11 @@
+<section id="{{ s.id }}" class="quote" data-parallax{% if s.heading %}{{ m.labelled(s) }}{% else %} aria-label="{{ plan.labels.quote }}"{% endif %}>
+  <div class="quote__bg" data-speed="0.16">{{ m.picture(s.image, "cover") }}</div>
+  <div class="quote__veil" aria-hidden="true"></div>
+  <div class="container quote__inner">
+    {% if s.heading %}<h2 id="{{ s.id }}-title" class="sr-only">{{ s.heading }}</h2>{% endif %}
+    <figure data-reveal>
+      <blockquote class="quote__text"><p>{{ s.quote }}</p></blockquote>
+      {% if s.attribution %}<figcaption class="quote__by">{{ s.attribution }}</figcaption>{% endif %}
+    </figure>
+  </div>
+</section>

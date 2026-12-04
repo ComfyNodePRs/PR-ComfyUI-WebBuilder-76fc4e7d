@@ -1,0 +1,25 @@
+<section id="{{ s.id }}" class="hero" data-parallax aria-labelledby="{{ s.id }}-title">
+  <div class="hero__layers">
+    {% for id in s.images %}
+    <div class="hero__layer" data-speed="{{ '%.2f' % (0.55 if loop.first else 0.55 - 0.47 * loop.index0 / (loop.length - 1)) }}">
+      {{ m.picture(id, "hero__img", eager=True) }}
+    </div>
+    {% if loop.first %}
+    <div class="hero__layer hero__haze" data-speed="0.35" aria-hidden="true"></div>
+    {% endif %}
+    {% endfor %}
+  </div>
+  <div class="hero__veil" aria-hidden="true"></div>
+  <div class="container hero__content" data-speed="-0.25" data-fade>
+    {% if s.eyebrow %}<p class="eyebrow">{{ s.eyebrow }}</p>{% endif %}
+    <h1 id="{{ s.id }}-title" class="hero__title">{{ s.heading }}</h1>
+    {% if s.subheading %}<p class="hero__sub">{{ s.subheading }}</p>{% endif %}
+    <div class="hero__actions">
+      {{ m.link(s.cta, "btn btn--primary") }}
+      {% if s.cta_secondary %}{{ m.link(s.cta_secondary, "btn btn--ghost") }}{% endif %}
+    </div>
+  </div>
+  {% if next_section %}
+  <a class="hero__cue" href="#{{ next_section.id }}"><span class="sr-only">{{ plan.labels.next_section }}</span></a>
+  {% endif %}
+</section>

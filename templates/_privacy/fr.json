@@ -1,0 +1,55 @@
+{
+  "updated": "Dernière mise à jour : {day} {month} {year}",
+  "months": ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"],
+  "intro": [
+    "Cette politique de confidentialité explique comment {name} (« nous ») traite les données personnelles lorsque vous visitez ce site ou que vous nous contactez."
+  ],
+  "parts": [
+    {"heading": "Qui sommes-nous", "text": [
+      "{name} est responsable des données personnelles décrites dans cette politique. Nos coordonnées figurent en bas de cette page."
+    ]},
+    {"heading": "Les données que nous collectons", "text": [
+      "- Les données que vous nous transmettez : lorsque vous nous écrivez via le formulaire de contact, par e-mail ou par téléphone, ou que vous vous inscrivez à notre newsletter, nous recevons les informations que vous choisissez de partager, comme votre nom, votre adresse e-mail et votre message.",
+      "- Les données techniques : comme pour tout site web, le serveur qui héberge ce site peut enregistrer des journaux standards, comme votre adresse IP, le type de navigateur, les pages consultées et l’heure de votre visite. Nous les utilisons uniquement pour assurer la sécurité et le bon fonctionnement du site.",
+      "Nous ne demandons aucune donnée sensible, comme des données de santé, par l’intermédiaire de ce site."
+    ]},
+    {"heading": "Comment nous utilisons vos données", "text": [
+      "Nous utilisons les données personnelles uniquement pour :",
+      "- répondre à vos questions et demandes ;",
+      "- fournir les services que vous nous demandez ;",
+      "- vous envoyer la newsletter à laquelle vous êtes inscrit, jusqu’à votre désinscription ;",
+      "- assurer la sécurité du site et corriger les problèmes ;",
+      "- respecter nos obligations légales.",
+      "Lorsque le RGPD ou une loi similaire s’applique, nous nous fondons sur votre consentement (pour la newsletter), sur les mesures précontractuelles prises à votre demande, sur notre intérêt légitime à exploiter et protéger ce site, et sur nos obligations légales."
+    ]},
+    {"heading": "Cookies et suivi", "text": [
+      "Ce site ne dépose aucun cookie et n’utilise aucun outil d’analyse, de publicité ou de suivi des réseaux sociaux. Si nous en ajoutons, nous mettrons à jour cette politique et demanderons votre consentement lorsque la loi l’exige."
+    ]},
+    {"heading": "Partage de vos données", "text": [
+      "Nous ne vendons ni ne louons vos données personnelles. Nous les partageons uniquement avec les prestataires qui nous aident à faire fonctionner ce site et à communiquer avec vous, comme nos hébergeurs et fournisseurs de messagerie, qui ne peuvent les utiliser que sur nos instructions, ainsi qu’avec les autorités publiques lorsque la loi l’exige. Lorsqu’un prestataire traite des données hors de votre pays, nous appliquons les garanties prévues par la loi."
+    ]},
+    {"heading": "Durée de conservation", "text": [
+      "Nous conservons les messages et coordonnées uniquement le temps nécessaire pour vous répondre et assurer le suivi, et les données de la newsletter jusqu’à votre désinscription. Les journaux du serveur sont conservés peu de temps, sauf si nous en avons besoin pour enquêter sur un incident de sécurité."
+    ]},
+    {"heading": "Vos droits", "text": [
+      "Selon votre lieu de résidence, vous pouvez avoir le droit de :",
+      "- obtenir une copie des données personnelles que nous détenons à votre sujet ;",
+      "- les faire rectifier ou supprimer ;",
+      "- vous opposer à leur utilisation ou la faire limiter ;",
+      "- retirer votre consentement à tout moment, par exemple en vous désinscrivant de la newsletter ;",
+      "- recevoir vos données dans un format portable ;",
+      "- introduire une réclamation auprès de votre autorité de protection des données.",
+      "Pour exercer l’un de ces droits, contactez-nous grâce aux coordonnées ci-dessous. L’exercice de vos droits ne vous portera aucun préjudice."
+    ]},
+    {"heading": "Enfants", "text": [
+      "Ce site ne s’adresse pas aux enfants de moins de 16 ans, et nous ne collectons pas sciemment leurs données personnelles."
+    ]},
+    {"heading": "Sécurité", "text": [
+      "Nous prenons des mesures techniques et organisationnelles raisonnables pour protéger les données personnelles. Aucune transmission sur Internet n’étant totalement sûre, nous ne pouvons garantir une sécurité absolue."
+    ]},
+    {"heading": "Modifications de cette politique", "text": [
+      "Nous pouvons mettre à jour cette politique de temps à autre. La date en haut de cette page indique sa dernière modification."
+    ]}
+  ],
+  "contact": "Nous contacter"
+}

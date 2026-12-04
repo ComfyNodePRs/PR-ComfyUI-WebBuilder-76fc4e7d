@@ -1,0 +1,55 @@
+{
+  "updated": "Ostatnia aktualizacja: {day} {month} {year}",
+  "months": ["stycznia", "lutego", "marca", "kwietnia", "maja", "czerwca", "lipca", "sierpnia", "września", "października", "listopada", "grudnia"],
+  "intro": [
+    "Niniejsza polityka prywatności wyjaśnia, w jaki sposób {name} („my”) przetwarza dane osobowe, gdy odwiedzasz tę stronę lub kontaktujesz się z nami."
+  ],
+  "parts": [
+    {"heading": "Kim jesteśmy", "text": [
+      "{name} jest administratorem danych osobowych opisanych w tej polityce. Nasze dane kontaktowe znajdują się na końcu tej strony."
+    ]},
+    {"heading": "Jakie dane zbieramy", "text": [
+      "- Dane, które nam przekazujesz: gdy piszesz do nas przez formularz kontaktowy, e-mailem lub telefonicznie albo zapisujesz się do newslettera, otrzymujemy informacje, którymi zdecydujesz się podzielić, takie jak imię i nazwisko, adres e-mail i treść wiadomości.",
+      "- Dane techniczne: jak w przypadku każdej strony internetowej, serwer, na którym działa ta strona, może zapisywać standardowe logi, takie jak adres IP, typ przeglądarki, odwiedzane podstrony i czas wizyty. Wykorzystujemy je wyłącznie do zapewnienia bezpieczeństwa i działania strony.",
+      "Za pośrednictwem tej strony nie prosimy o dane wrażliwe, takie jak dane o zdrowiu."
+    ]},
+    {"heading": "Jak wykorzystujemy Twoje dane", "text": [
+      "Wykorzystujemy dane osobowe wyłącznie, aby:",
+      "- odpowiadać na Twoje pytania i prośby;",
+      "- świadczyć usługi, o które prosisz;",
+      "- wysyłać newsletter, który zamówiłeś, do czasu rezygnacji;",
+      "- dbać o bezpieczeństwo strony i usuwać problemy;",
+      "- wypełniać nasze obowiązki prawne.",
+      "Tam, gdzie obowiązuje RODO lub podobne prawo, podstawą przetwarzania jest Twoja zgoda (w przypadku newslettera), działania podejmowane na Twoje żądanie przed zawarciem umowy, nasz prawnie uzasadniony interes w prowadzeniu i ochronie tej strony oraz nasze obowiązki prawne."
+    ]},
+    {"heading": "Pliki cookie i śledzenie", "text": [
+      "Ta strona nie zapisuje plików cookie i nie korzysta z narzędzi analitycznych, reklamowych ani śledzących mediów społecznościowych. Jeśli je dodamy, zaktualizujemy tę politykę i poprosimy o zgodę tam, gdzie wymaga tego prawo."
+    ]},
+    {"heading": "Udostępnianie danych", "text": [
+      "Nie sprzedajemy ani nie wynajmujemy Twoich danych osobowych. Udostępniamy je wyłącznie usługodawcom, którzy pomagają nam prowadzić tę stronę i komunikować się z Tobą, takim jak dostawcy hostingu i poczty e-mail, którzy mogą je wykorzystywać tylko zgodnie z naszymi poleceniami, oraz organom publicznym, gdy wymaga tego prawo. Gdy usługodawca przetwarza dane poza Twoim krajem, stosujemy zabezpieczenia wymagane przez prawo."
+    ]},
+    {"heading": "Jak długo przechowujemy dane", "text": [
+      "Wiadomości i dane kontaktowe przechowujemy tylko tak długo, jak to potrzebne, aby odpowiedzieć i dokończyć sprawę, a dane newslettera do czasu rezygnacji. Logi serwera przechowujemy krótko, chyba że są potrzebne do zbadania incydentu bezpieczeństwa."
+    ]},
+    {"heading": "Twoje prawa", "text": [
+      "W zależności od miejsca zamieszkania możesz mieć prawo do:",
+      "- otrzymania kopii danych osobowych, które o Tobie przechowujemy;",
+      "- ich sprostowania lub usunięcia;",
+      "- sprzeciwu wobec ich wykorzystywania lub ograniczenia przetwarzania;",
+      "- wycofania zgody w dowolnym momencie, na przykład przez rezygnację z newslettera;",
+      "- otrzymania swoich danych w formacie umożliwiającym ich przeniesienie;",
+      "- złożenia skargi do właściwego organu ochrony danych.",
+      "Aby skorzystać z tych praw, skontaktuj się z nami, korzystając z danych poniżej. Skorzystanie z nich nie wpłynie na to, jak Cię traktujemy."
+    ]},
+    {"heading": "Dzieci", "text": [
+      "Ta strona nie jest skierowana do dzieci poniżej 16 roku życia i nie zbieramy świadomie ich danych osobowych."
+    ]},
+    {"heading": "Bezpieczeństwo", "text": [
+      "Stosujemy rozsądne środki techniczne i organizacyjne, aby chronić dane osobowe. Żadna transmisja przez internet nie jest w pełni bezpieczna, dlatego nie możemy zagwarantować absolutnego bezpieczeństwa."
+    ]},
+    {"heading": "Zmiany w tej polityce", "text": [
+      "Możemy od czasu do czasu aktualizować tę politykę. Data na górze tej strony pokazuje, kiedy została ostatnio zmieniona."
+    ]}
+  ],
+  "contact": "Kontakt"
+}

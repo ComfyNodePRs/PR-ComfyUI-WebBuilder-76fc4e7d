@@ -1,0 +1,401 @@
+{
+  "nav": [
+    {
+      "label": "Home",
+      "target": "hero_parallax"
+    },
+    {
+      "label": "About",
+      "target": "about_split"
+    },
+    {
+      "label": "Menu",
+      "target": "card_grid"
+    },
+    {
+      "label": "Reservations",
+      "target": "contact"
+    }
+  ],
+  "nav_cta": {
+    "label": "Book Now",
+    "target": "contact"
+  },
+  "sections": [
+    {
+      "type": "hero_parallax",
+      "id": "hero_parallax",
+      "eyebrow": "",
+      "heading": "Handmade pasta, natural wine, Lisbon's secret",
+      "intro": "",
+      "subheading": "",
+      "cta": {
+        "label": "Reserve Now",
+        "target": "contact"
+      },
+      "cta_secondary": null,
+      "images": [
+        "hero_parallax-1",
+        "hero_parallax-2"
+      ]
+    },
+    {
+      "type": "stats_band",
+      "id": "stats_band",
+      "eyebrow": "",
+      "heading": "",
+      "intro": "",
+      "items": [
+        {
+          "value": 20.0,
+          "decimals": 0,
+          "prefix": "Since 1999",
+          "suffix": "",
+          "label": "Years serving"
+        },
+        {
+          "value": 15.0,
+          "decimals": 0,
+          "prefix": "",
+          "suffix": "by the glass",
+          "label": "Natural wines"
+        },
+        {
+          "value": 100.0,
+          "decimals": 0,
+          "prefix": "",
+          "suffix": "% ingredients",
+          "label": "Locally sourced"
+        }
+      ]
+    },
+    {
+      "type": "about_split",
+      "id": "about_split",
+      "eyebrow": "",
+      "heading": "Family-run tradition in Lisbon's heart",
+      "intro": "",
+      "text": [
+        "Founded by Maria Rossi in 1999, Trattoria Al Bacio is a family-run haven in Lisbon's historic Alfama district. We craft every dish with ingredients sourced from local markets and small farms, honoring traditional Italian methods. Our natural wine list features organic and biodynamic selections from Portugal and Italy, curated to complement our handmade pasta."
+      ],
+      "bullets": [],
+      "image": "about_split-1",
+      "image_side": "right"
+    },
+    {
+      "type": "card_grid",
+      "id": "card_grid",
+      "eyebrow": "",
+      "heading": "Signature dishes & wines",
+      "intro": "",
+      "items": [
+        {
+          "title": "Pasta alla Carbonara",
+          "text": "Award-winning since 2023, made with locally sourced eggs and cheese",
+          "image": "card_grid-1",
+          "meta": ""
+        },
+        {
+          "title": "Spaghetti alla Vongole",
+          "text": "Made with fresh Lisbon catch, served with a touch of garlic and olive oil",
+          "image": "card_grid-2",
+          "meta": ""
+        },
+        {
+          "title": "Natural Wine Selection",
+          "text": "15+ organic and biodynamic options from Portugal and Italy",
+          "image": "card_grid-3",
+          "meta": ""
+        }
+      ]
+    },
+    {
+      "type": "parallax_quote",
+      "id": "parallax_quote",
+      "eyebrow": "",
+      "heading": "",
+      "intro": "",
+      "quote": "The pasta here is the best in Lisbon. It’s like eating at Nonna’s kitchen.",
+      "attribution": "",
+      "image": "parallax_quote-1"
+    },
+    {
+      "type": "gallery_masonry",
+      "id": "gallery_masonry",
+      "eyebrow": "",
+      "heading": "Our world in every dish",
+      "intro": "",
+      "images": [
+        "gallery_masonry-1",
+        "gallery_masonry-2",
+        "gallery_masonry-3"
+      ]
+    },
+    {
+      "type": "testimonials",
+      "id": "testimonials",
+      "eyebrow": "",
+      "heading": "What people say",
+      "intro": "",
+      "items": [
+        {
+          "quote": "The natural wine list is a revelation. Each bottle tells a story.",
+          "name": "Carlos M.",
+          "role": "Food critic, Lisbon Times",
+          "image": null
+        },
+        {
+          "quote": "The atmosphere is so warm, it feels like home.",
+          "name": "Ana P.",
+          "role": "Lisbon local",
+          "image": null
+        }
+      ]
+    },
+    {
+      "type": "faq",
+      "id": "faq",
+      "eyebrow": "",
+      "heading": "Frequently asked questions",
+      "intro": "",
+      "items": [
+        {
+          "question": "What makes your pasta handmade?",
+          "answer": "We use traditional techniques with locally milled flour and fresh eggs."
+        },
+        {
+          "question": "Do you have vegetarian options?",
+          "answer": "Yes, including a seasonal vegetable pasta dish."
+        },
+        {
+          "question": "Are reservations required?",
+          "answer": "Walk-ins welcome, but booking is recommended for dinner."
+        }
+      ]
+    },
+    {
+      "type": "cta_band",
+      "id": "cta_band",
+      "eyebrow": "",
+      "heading": "Join us for an authentic Italian experience",
+      "intro": "",
+      "text": "",
+      "cta": {
+        "label": "Book your table",
+        "target": "contact"
+      },
+      "image": null
+    },
+    {
+      "type": "contact",
+      "id": "contact",
+      "eyebrow": "",
+      "heading": "Visit us in Alfama",
+      "intro": "",
+      "text": "",
+      "address": [
+        "Trattoria Al Bacio",
+        "Rua do Ouro 45",
+        "Alfama, Lisbon"
+      ],
+      "email": "hello@albacio.pt",
+      "phone": "+351 21 345 6789",
+      "hours": "Daily 12 PM - 11 PM",
+      "socials": []
+    },
+    {
+      "type": "footer",
+      "id": "footer",
+      "eyebrow": "",
+      "heading": "",
+      "intro": "",
+      "tagline": "",
+      "columns": [
+        {
+          "title": "Quick links",
+          "links": [
+            {
+              "label": "About",
+              "target": "about_split"
+            },
+            {
+              "label": "Menu",
+              "target": "card_grid"
+            },
+            {
+              "label": "Reservations",
+              "target": "contact"
+            }
+          ]
+        },
+        {
+          "title": "Legal",
+          "links": []
+        }
+      ],
+      "newsletter": "Join our newsletter for seasonal menus and wine pairings"
+    }
+  ],
+  "images": [
+    {
+      "id": "hero_parallax-1",
+      "section": "hero_parallax",
+      "role": "parallax_background",
+      "aspect": "21:9",
+      "width": 2048,
+      "height": 880,
+      "prompt": "Lisbon Alfama district at golden hour, sun setting over historic rooftops, warm natural light, soft focus on the trattoria's exterior with a cozy window glow",
+      "negative": "text, watermark, logo",
+      "alt": "Lisbon Alfama district at golden hour with trattoria window glowing"
+    },
+    {
+      "id": "hero_parallax-2",
+      "section": "hero_parallax",
+      "role": "parallax_foreground",
+      "aspect": "21:9",
+      "width": 2048,
+      "height": 880,
+      "prompt": "Close-up of handmade pasta on a rustic wooden table, fresh herbs and olive oil drizzle, shallow depth of field, soft natural light",
+      "negative": "text, watermark, logo",
+      "alt": "Handmade pasta with herbs and olive oil"
+    },
+    {
+      "id": "about_split-1",
+      "section": "about_split",
+      "role": "card",
+      "aspect": "4:3",
+      "width": 1024,
+      "height": 768,
+      "prompt": "Rustic kitchen scene with a chef shaping pasta by hand, wooden table with fresh ingredients, soft natural light, shallow depth of field",
+      "negative": "text, watermark, logo",
+      "alt": "Chef shaping handmade pasta in a rustic kitchen"
+    },
+    {
+      "id": "card_grid-1",
+      "section": "card_grid",
+      "role": "card",
+      "aspect": "4:3",
+      "width": 1024,
+      "height": 768,
+      "prompt": "Close-up of Carbonara pasta with crispy pancetta and fresh parsley, rustic plate, soft natural light",
+      "negative": "text, watermark, logo",
+      "alt": "Carbonara pasta with pancetta and parsley"
+    },
+    {
+      "id": "card_grid-2",
+      "section": "card_grid",
+      "role": "card",
+      "aspect": "4:3",
+      "width": 1024,
+      "height": 768,
+      "prompt": "Spaghetti with fresh clams on a white plate, garnished with lemon slice, soft natural light",
+      "negative": "text, watermark, logo",
+      "alt": "Spaghetti with clams and lemon"
+    },
+    {
+      "id": "card_grid-3",
+      "section": "card_grid",
+      "role": "card",
+      "aspect": "4:3",
+      "width": 1024,
+      "height": 768,
+      "prompt": "Display of natural wine bottles on a wooden table, glass of wine with a sprig of herbs, soft natural light",
+      "negative": "text, watermark, logo",
+      "alt": "Natural wine bottles with a glass"
+    },
+    {
+      "id": "parallax_quote-1",
+      "section": "parallax_quote",
+      "role": "banner",
+      "aspect": "16:9",
+      "width": 1536,
+      "height": 864,
+      "prompt": "Soft-focus background of the trattoria's dining area with warm lighting, empty chair with a napkin draped over it",
+      "negative": "text, watermark, logo",
+      "alt": "Trattoria dining area with empty chair"
+    },
+    {
+      "id": "gallery_masonry-1",
+      "section": "gallery_masonry",
+      "role": "gallery",
+      "aspect": "3:2",
+      "width": 1216,
+      "height": 832,
+      "prompt": "Handmade pasta shapes on a wooden board, fresh basil leaves, soft natural light",
+      "negative": "text, watermark, logo",
+      "alt": "Handmade pasta shapes with basil"
+    },
+    {
+      "id": "gallery_masonry-2",
+      "section": "gallery_masonry",
+      "role": "gallery",
+      "aspect": "3:2",
+      "width": 1216,
+      "height": 832,
+      "prompt": "Natural wine glasses on a rustic table, sunlight filtering through a window",
+      "negative": "text, watermark, logo",
+      "alt": "Natural wine glasses with sunlight"
+    },
+    {
+      "id": "gallery_masonry-3",
+      "section": "gallery_masonry",
+      "role": "gallery",
+      "aspect": "3:2",
+      "width": 1216,
+      "height": 832,
+      "prompt": "Cozy Alfama interior with wooden tables and warm lighting, soft focus on a group of diners",
+      "negative": "text, watermark, logo",
+      "alt": "Cozy Alfama dining interior"
+    }
+  ],
+  "seo": {
+    "title": "Trattoria Al Bacio | Lisbon's Authentic Italian Trattoria",
+    "description": "Handmade pasta, natural wine, and warm hospitality in Lisbon's Alfama district. Family-run since 1999, serving locally sourced Italian dishes.",
+    "og_image": "hero_parallax-1"
+  },
+  "labels": {
+    "skip": "Skip to content",
+    "menu": "Menu",
+    "main_nav": "Main",
+    "next_section": "Scroll to the next section",
+    "highlights": "Highlights",
+    "quote": "Quote",
+    "image_viewer": "Image viewer",
+    "close": "Close",
+    "previous": "Previous image",
+    "next": "Next image",
+    "address": "Address",
+    "email": "Email",
+    "phone": "Phone",
+    "hours": "Opening hours",
+    "map": "Map placeholder",
+    "name": "Name",
+    "message": "Message",
+    "send": "Send message",
+    "form_sent": "Thanks! This demo form does not send messages yet.",
+    "subscribe": "Subscribe",
+    "back_to_top": "Back to top"
+  },
+  "site": {
+    "name": "Trattoria Al Bacio",
+    "tagline": "Handmade pasta, natural wine, Lisbon's secret",
+    "language": "en",
+    "template": "light-editorial",
+    "theme": {
+      "colors": {
+        "bg": "#f9f5f0",
+        "surface": "#ffffff",
+        "primary": "#c74c2b",
+        "accent": "#a17d69",
+        "text": "#3a2d22",
+        "muted": "#7c6a5a"
+      },
+      "fonts": {
+        "heading": "Fraunces",
+        "body": "Manrope"
+      },
+      "radius": 16,
+      "motion": "low"
+    }
+  }
+}

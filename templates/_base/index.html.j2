@@ -1,0 +1,81 @@
+{% import "_macros.html.j2" as m with context %}
+{% set main_html %}
+{% for s in plan.sections if s.type != "footer" %}
+{% set next_section = loop.nextitem %}
+{% if s.id in creative %}
+<section id="{{ s.id }}" class="section creative creative--{{ s.type }}">
+<div class="container">{{ creative[s.id] }}</div>
+</section>
+{% else %}
+{% include "sections/" ~ s.type ~ ".html.j2" %}
+{% endif %}
+{% endfor %}
+{% endset %}
+{% set slideshow = "data-slideshow" in main_html %}
+<!DOCTYPE html>
+<html lang="{{ site.language }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ plan.seo.title }}</title>
+<meta name="description" content="{{ plan.seo.description }}">
+<meta name="theme-color" content="{{ theme.colors.bg }}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{{ plan.seo.title }}">
+<meta property="og:description" content="{{ plan.seo.description }}">
+{% if plan.seo.og_image %}
+<meta property="og:image" content="{{ img[plan.seo.og_image].src }}">
+<meta name="twitter:card" content="summary_large_image">
+{% endif %}
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+{% for s in plan.sections if s.type == "hero_parallax" %}
+{% if loop.first %}
+<link rel="preload" as="image" href="{{ img[s.images[0]].src }}" fetchpriority="high">
+{% endif %}
+{% endfor %}
+<link rel="stylesheet" href="css/style.css">
+{% if slideshow %}
+<link rel="stylesheet" href="vendor/swiper-bundle.min.css">
+{% endif %}
+{% if creative %}
+<link rel="stylesheet" href="css/creative.css">
+{% endif %}
+<script>document.documentElement.classList.add("js")</script>
+<script src="vendor/lenis.min.js" defer></script>
+{% if slideshow %}
+<script src="vendor/swiper-bundle.min.js" defer></script>
+{% endif %}
+<script src="js/main.js" defer></script>
+</head>
+<body id="top" data-motion="{{ theme.motion }}">
+<a class="skip-link" href="#main">{{ plan.labels.skip }}</a>
+{% include "_decor.html.j2" ignore missing %}
+
+<header class="site-header">
+  <div class="container site-header__inner">
+    {{ m.brand() }}
+    <nav class="site-nav" aria-label="{{ plan.labels.main_nav }}">
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-menu">
+        <span class="nav-toggle__bars" aria-hidden="true"></span><span class="sr-only">{{ plan.labels.menu }}</span>
+      </button>
+      <ul id="nav-menu" class="site-nav__menu">
+        {% for l in plan.nav %}
+        <li>{{ m.link(l, "site-nav__link") }}</li>
+        {% endfor %}
+        {% if plan.nav_cta %}
+        <li class="site-nav__cta">{{ m.link(plan.nav_cta, "btn btn--primary btn--sm") }}</li>
+        {% endif %}
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+{{ main_html }}
+</main>
+
+{% for s in plan.sections if s.type == "footer" %}
+{% include "sections/footer.html.j2" %}
+{% endfor %}
+</body>
+</html>

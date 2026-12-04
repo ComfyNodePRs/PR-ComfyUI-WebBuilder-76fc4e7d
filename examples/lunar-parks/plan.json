@@ -1,0 +1,204 @@
+{
+  "site": {
+    "name": "Lunar Parks Service",
+    "tagline": "Wilderness, 384,400 km from home",
+    "language": "en",
+    "template": "sci-fi-glass",
+    "theme": {
+      "colors": {"bg": "#05070d", "surface": "#0e1422", "primary": "#7cc4ff", "accent": "#ffb36b", "text": "#e8eef8", "muted": "#8a96ab"},
+      "fonts": {"heading": "Space Grotesk", "body": "Inter"},
+      "radius": 16,
+      "motion": "high"
+    }
+  },
+  "nav": [
+    {"label": "Parks", "target": "parks"},
+    {"label": "Expedition", "target": "expedition"},
+    {"label": "Gallery", "target": "gallery"},
+    {"label": "Passes", "target": "passes"},
+    {"label": "FAQ", "target": "faq"},
+    {"label": "Contact", "target": "contact"}
+  ],
+  "nav_cta": {"label": "Plan your visit", "target": "visit"},
+  "sections": [
+    {
+      "id": "hero",
+      "type": "hero_parallax",
+      "eyebrow": "Lunar Parks Service",
+      "heading": "Walk where no crowd has walked",
+      "subheading": "Seven protected parks across the near side of the Moon. Grey dust, black skies and a blue Earth hanging over every ridge.",
+      "cta": {"label": "Plan your visit", "target": "visit"},
+      "cta_secondary": {"label": "Explore the parks", "target": "parks"},
+      "images": ["hero_bg", "hero_fg"]
+    },
+    {
+      "id": "stats",
+      "type": "stats_band",
+      "items": [
+        {"value": 7, "label": "protected parks"},
+        {"value": 38000, "suffix": " km²", "label": "of untouched regolith"},
+        {"value": 1.62, "decimals": 2, "suffix": " m/s²", "label": "gravity, one sixth of Earth's"},
+        {"value": 3, "suffix": " days", "label": "door to crater rim"}
+      ]
+    },
+    {
+      "id": "about",
+      "type": "about_split",
+      "eyebrow": "Our story",
+      "heading": "Protected since the first footprint",
+      "text": [
+        "The Lunar Parks Service was founded to keep the Moon's most remarkable landscapes exactly as the first explorers found them: silent, ancient and shaped only by meteorites and time.",
+        "Today our rangers guide small groups along marked trails, maintain pressurised lodges at every park and make sure the only thing visitors leave behind is a footprint inside the trail line."
+      ],
+      "bullets": [
+        "Groups of eight or fewer on every trail",
+        "Certified suit technicians at each lodge",
+        "Zero-trace rules enforced across all parks"
+      ],
+      "image": "about_station",
+      "image_side": "right"
+    },
+    {
+      "id": "parks",
+      "type": "card_grid",
+      "eyebrow": "Destinations",
+      "heading": "The parks",
+      "intro": "Each park protects a landscape you cannot see anywhere else in the solar system.",
+      "items": [
+        {"title": "Tycho Crater", "meta": "Southern highlands", "text": "An 85 km crater with a central peak that rises two kilometres above a floor of frozen impact melt.", "image": "park_tycho"},
+        {"title": "Sea of Tranquility", "meta": "Mare plains", "text": "Smooth basalt plains and the most famous footprints ever made, viewed from a raised boardwalk.", "image": "park_tranquility"},
+        {"title": "Copernicus", "meta": "Terraced crater", "text": "Terraced walls stepping down 3.8 km, with sunrise views that light the rim one ledge at a time.", "image": "park_copernicus"},
+        {"title": "Shackleton Rim", "meta": "South pole", "text": "Peaks of near-eternal light above a crater floor that has not seen the Sun in two billion years.", "image": "park_shackleton"}
+      ]
+    },
+    {
+      "id": "prepare",
+      "type": "feature_icons",
+      "eyebrow": "Before you go",
+      "heading": "Everything is arranged for you",
+      "items": [
+        {"icon": "rocket", "title": "Shuttle included", "text": "Every pass includes the transfer from Gateway Station to your park's landing pad."},
+        {"icon": "shield", "title": "Fitted suits", "text": "Your suit is sized from a body scan and pressure-tested before you arrive."},
+        {"icon": "map", "title": "Marked trails", "text": "Glowing trail markers keep every walk on the path and inside radio range."},
+        {"icon": "users", "title": "Ranger-led", "text": "A certified ranger walks with every group from airlock to summit and back."}
+      ]
+    },
+    {
+      "id": "quote",
+      "type": "parallax_quote",
+      "quote": "You stop talking after the first hour. The silence out there is so complete it feels like part of the view.",
+      "attribution": "Senior Ranger, Copernicus Station",
+      "image": "quote_band"
+    },
+    {
+      "id": "expedition",
+      "type": "timeline",
+      "eyebrow": "Three days on the Moon",
+      "heading": "Your expedition",
+      "items": [
+        {"date": "Day 0", "title": "Gateway Station", "text": "Suit fitting, safety briefing and a last look at Earth from orbit."},
+        {"date": "Day 1", "title": "Landing and lodge", "text": "Touch down at your park, settle into the pressurised lodge and take a first short walk."},
+        {"date": "Day 2", "title": "The summit walk", "text": "A guided six-hour trek to the crater rim, timed for Earthrise over the horizon."},
+        {"date": "Day 3", "title": "Return", "text": "One last sunrise walk, then the shuttle back to Gateway and home."}
+      ]
+    },
+    {
+      "id": "gallery",
+      "type": "gallery_masonry",
+      "eyebrow": "Field notes",
+      "heading": "Gallery",
+      "intro": "Photographs from rangers and visitors across the seven parks.",
+      "images": ["gallery_earthrise", "gallery_rover", "park_copernicus", "gallery_lodge", "park_tycho", "park_shackleton"]
+    },
+    {
+      "id": "voices",
+      "type": "testimonials",
+      "eyebrow": "Visitors",
+      "heading": "What visitors say",
+      "items": [
+        {"quote": "Watching Earth rise over the Tycho rim was the single most beautiful thing I have ever seen.", "name": "Amara Okafor", "role": "Visited Tycho Crater", "image": "portrait_amara"},
+        {"quote": "The rangers made a week of nerves disappear in ten minutes. Every step felt safe.", "name": "Kenji Watanabe", "role": "Visited Sea of Tranquility", "image": "portrait_kenji"},
+        {"quote": "I came for the photographs and stayed for the silence. I am already planning a return.", "name": "Lucía Romero", "role": "Visited Shackleton Rim", "image": "portrait_lucia"}
+      ]
+    },
+    {
+      "id": "passes",
+      "type": "pricing",
+      "eyebrow": "Passes",
+      "heading": "Choose your pass",
+      "tiers": [
+        {"name": "Day Walker", "price": "4,800 cr", "period": "per person", "features": ["One park, one guided walk", "Suit rental and fitting", "Gateway shuttle"], "cta": {"label": "Book Day Walker", "target": "contact"}},
+        {"name": "Explorer", "price": "11,500 cr", "period": "per person", "features": ["Three-day expedition", "Lodge stay, all meals", "Earthrise summit walk", "Ranger photography"], "cta": {"label": "Book Explorer", "target": "contact"}, "featured": true},
+        {"name": "Grand Traverse", "price": "29,000 cr", "period": "per person", "features": ["All seven parks in ten days", "Private ranger", "Pressurised rover between parks"], "cta": {"label": "Ask about Traverse", "target": "contact"}}
+      ]
+    },
+    {
+      "id": "faq",
+      "type": "faq",
+      "eyebrow": "Questions",
+      "heading": "Frequently asked",
+      "items": [
+        {"question": "Do I need astronaut training?", "answer": "No. A two-day preparation course at Gateway Station covers everything, including suit drills and low-gravity walking."},
+        {"question": "How fit do I need to be?", "answer": "If you can walk for three hours on Earth you can complete every standard trail. Low gravity makes climbing far easier than it looks."},
+        {"question": "Can children visit?", "answer": "Visitors aged 14 and over can join Day Walker and Explorer passes with an adult. Grand Traverse is 18 and over."},
+        {"question": "What can I bring home?", "answer": "Photographs and memories. Collecting rocks or dust is prohibited in every park, but each lodge sells certified Earth-made replicas."},
+        {"question": "What happens if a walk is cancelled?", "answer": "Walks are rescheduled within your stay. If a solar weather warning cancels a whole expedition, your pass is refunded in full."}
+      ]
+    },
+    {
+      "id": "visit",
+      "type": "cta_band",
+      "heading": "The Moon is open. Your trail is waiting.",
+      "text": "Expeditions depart every week from Gateway Station. Small groups fill quickly.",
+      "cta": {"label": "Reserve your place", "target": "contact"}
+    },
+    {
+      "id": "contact",
+      "type": "contact",
+      "eyebrow": "Contact",
+      "heading": "Talk to a ranger",
+      "text": "Questions about passes, health requirements or private expeditions? Send us a message and a ranger will reply within one Earth day.",
+      "address": ["Visitor Centre, Ring 3", "Gateway Station, Lunar Orbit"],
+      "email": "hello@lunarparks.example",
+      "phone": "+1 555 0142",
+      "hours": "Open every day, 06:00 to 22:00 station time",
+      "socials": [
+        {"label": "Instagram", "target": "https://instagram.com/"},
+        {"label": "YouTube", "target": "https://youtube.com/"}
+      ]
+    },
+    {
+      "id": "footer",
+      "type": "footer",
+      "tagline": "Keeping the Moon wild since the first footprint.",
+      "columns": [
+        {"title": "Parks", "links": [{"label": "Tycho Crater", "target": "parks"}, {"label": "Sea of Tranquility", "target": "parks"}, {"label": "Copernicus", "target": "parks"}]},
+        {"title": "Plan", "links": [{"label": "Expedition", "target": "expedition"}, {"label": "Passes", "target": "passes"}, {"label": "FAQ", "target": "faq"}]},
+        {"title": "Service", "links": [{"label": "Our story", "target": "about"}, {"label": "Contact", "target": "contact"}]}
+      ],
+      "newsletter": "Launch windows and new trails, once a month.",
+      "copyright": "© 2026 Lunar Parks Service. A fictional service made with SiteForge."
+    }
+  ],
+  "images": [
+    {"id": "hero_bg", "section": "hero", "role": "parallax_background", "aspect": "21:9", "width": 2048, "height": 880, "prompt": "vast lunar crater at dawn, Earth rising over the rim, long shadows, cinematic", "negative": "text, watermark, people", "alt": "A vast lunar crater at dawn with Earth rising over the far rim"},
+    {"id": "hero_fg", "section": "hero", "role": "parallax_foreground", "aspect": "21:9", "width": 2048, "height": 880, "prompt": "dark jagged lunar ridge in the foreground, rim lit, isolated", "negative": "text, watermark, people, sky", "alt": "A dark lunar ridge in the foreground"},
+    {"id": "about_station", "section": "about", "role": "card", "aspect": "4:3", "width": 1024, "height": 768, "prompt": "pressurised lunar lodge with warm windows on a crater floor, rangers in white suits", "negative": "text, watermark", "alt": "A pressurised lodge with glowing windows on a crater floor"},
+    {"id": "park_tycho", "section": "parks", "role": "card", "aspect": "4:3", "width": 1024, "height": 768, "prompt": "Tycho crater central peak, bright ray system, low sun", "negative": "text, watermark, people", "alt": "The central peak of Tycho Crater under a low sun"},
+    {"id": "park_tranquility", "section": "parks", "role": "card", "aspect": "4:3", "width": 1024, "height": 768, "prompt": "smooth grey mare plain with a raised boardwalk, Earth in a black sky", "negative": "text, watermark, people", "alt": "A boardwalk across the smooth grey Sea of Tranquility"},
+    {"id": "park_copernicus", "section": "parks", "role": "card", "aspect": "4:3", "width": 1024, "height": 768, "prompt": "terraced crater walls of Copernicus at sunrise, sharp shadows", "negative": "text, watermark, people", "alt": "Terraced walls of Copernicus crater lit by sunrise"},
+    {"id": "park_shackleton", "section": "parks", "role": "card", "aspect": "4:3", "width": 1024, "height": 768, "prompt": "sunlit peak on the rim of Shackleton crater above a pitch-black crater floor", "negative": "text, watermark, people", "alt": "A sunlit peak on the rim of Shackleton crater above deep shadow"},
+    {"id": "quote_band", "section": "quote", "role": "banner", "aspect": "16:9", "width": 1536, "height": 864, "prompt": "lone ranger silhouette on a crater rim, Earth on the horizon, wide shot", "negative": "text, watermark", "alt": "A lone ranger on a crater rim with Earth on the horizon"},
+    {"id": "gallery_earthrise", "section": "gallery", "role": "gallery", "aspect": "3:2", "width": 1216, "height": 832, "prompt": "Earthrise over a grey lunar horizon, crisp, high detail", "negative": "text, watermark", "alt": "Earth rising over the grey lunar horizon"},
+    {"id": "gallery_rover", "section": "gallery", "role": "gallery", "aspect": "2:3", "width": 832, "height": 1216, "prompt": "pressurised rover tracks leading toward distant mountains, vertical composition", "negative": "text, watermark", "alt": "Rover tracks leading toward distant lunar mountains"},
+    {"id": "gallery_lodge", "section": "gallery", "role": "gallery", "aspect": "3:2", "width": 1216, "height": 832, "prompt": "interior of a lunar lodge, panoramic window onto a crater, warm light", "negative": "text, watermark", "alt": "A lodge window looking out onto a crater"},
+    {"id": "portrait_amara", "section": "voices", "role": "portrait", "aspect": "1:1", "width": 768, "height": 768, "prompt": "portrait of a smiling woman in her thirties, soft studio light", "negative": "text, watermark", "alt": "Portrait of Amara Okafor"},
+    {"id": "portrait_kenji", "section": "voices", "role": "portrait", "aspect": "1:1", "width": 768, "height": 768, "prompt": "portrait of a man in his fifties with grey hair, soft studio light", "negative": "text, watermark", "alt": "Portrait of Kenji Watanabe"},
+    {"id": "portrait_lucia", "section": "voices", "role": "portrait", "aspect": "1:1", "width": 768, "height": 768, "prompt": "portrait of a young woman photographer, soft studio light", "negative": "text, watermark", "alt": "Portrait of Lucía Romero"}
+  ],
+  "seo": {
+    "title": "Lunar Parks Service | Guided expeditions to the Moon's protected parks",
+    "description": "Guided three-day expeditions to seven protected parks on the near side of the Moon. Small groups, fitted suits and ranger-led summit walks.",
+    "og_image": "hero_bg"
+  }
+}

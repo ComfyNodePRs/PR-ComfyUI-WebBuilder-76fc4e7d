@@ -1,0 +1,55 @@
+{
+  "updated": "Last updated: {month} {day}, {year}",
+  "months": ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+  "intro": [
+    "This privacy policy explains how {name} (“we”, “us”) handles personal information when you visit this website or get in touch with us."
+  ],
+  "parts": [
+    {"heading": "Who we are", "text": [
+      "{name} is responsible for the personal information described in this policy. Our contact details are at the end of this page."
+    ]},
+    {"heading": "Information we collect", "text": [
+      "- Information you give us: when you write to us through the contact form, by email or by phone, or sign up for our newsletter, we receive the details you choose to share, such as your name, email address and message.",
+      "- Technical information: like every website, the server that hosts this site may record standard log data, such as your IP address, browser type, the pages you request and the time of your visit. We use it only to keep the site secure and working.",
+      "We do not ask for sensitive information, such as health data, through this website."
+    ]},
+    {"heading": "How we use your information", "text": [
+      "We use personal information only to:",
+      "- answer your questions and requests;",
+      "- provide the services you ask us for;",
+      "- send the newsletter you signed up for, until you unsubscribe;",
+      "- keep the website secure and fix problems;",
+      "- meet our legal obligations.",
+      "Where the GDPR or a similar law applies, we rely on your consent (for the newsletter), on steps you ask us to take before a contract, on our legitimate interest in running and protecting this website, and on our legal obligations."
+    ]},
+    {"heading": "Cookies and tracking", "text": [
+      "This website does not set cookies and does not use analytics, advertising or social media trackers. If we add any of these, we will update this policy and ask for your consent where the law requires it."
+    ]},
+    {"heading": "Sharing your information", "text": [
+      "We do not sell or rent your personal information. We share it only with service providers that help us run this website and communicate with you, such as our hosting and email providers, who may use it only on our instructions, and with public authorities when the law requires it. When a provider processes data outside your country, we use the safeguards the law requires."
+    ]},
+    {"heading": "How long we keep it", "text": [
+      "We keep messages and contact details only as long as we need them to answer you and follow up, and newsletter details until you unsubscribe. Server logs are kept for a short period, unless we need them to investigate a security incident."
+    ]},
+    {"heading": "Your rights", "text": [
+      "Depending on where you live, you may have the right to:",
+      "- ask for a copy of the personal information we hold about you;",
+      "- have it corrected or deleted;",
+      "- object to or restrict how we use it;",
+      "- withdraw your consent at any time, for example by unsubscribing from the newsletter;",
+      "- receive your information in a portable format;",
+      "- complain to your local data protection authority.",
+      "To use any of these rights, contact us using the details below. We will not treat you differently for using them."
+    ]},
+    {"heading": "Children", "text": [
+      "This website is not directed at children under 16, and we do not knowingly collect their personal information."
+    ]},
+    {"heading": "Security", "text": [
+      "We take reasonable technical and organisational measures to protect personal information. No way of sending information over the internet is completely secure, so we cannot guarantee absolute security."
+    ]},
+    {"heading": "Changes to this policy", "text": [
+      "We may update this policy from time to time. The date at the top of this page shows when it last changed."
+    ]}
+  ],
+  "contact": "Contact us"
+}

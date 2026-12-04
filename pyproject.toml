@@ -1,0 +1,18 @@
+[project]
+name = "comfyui-webbuilder"
+description = "SiteForge by Geekatplay Studio: turn one sentence into a finished website inside ComfyUI, fully local. A local LLM plans brand, palette, copy and layout; ComfyUI draws the images, logos and an optional video."
+version = "0.1.0"
+license = { file = "LICENSE" }
+authors = [{ name = "Geekatplay Studio - Vladimir Chopine" }]
+requires-python = ">=3.10"
+dependencies = ["pydantic>=2.0", "jinja2>=3.1", "Pillow", "numpy"]
+
+[project.urls]
+Homepage = "https://geekatplay.com"
+Repository = "https://github.com/GeekatplayStudio/ComfyUI-WebBuilder"
+"Bug Tracker" = "https://github.com/GeekatplayStudio/ComfyUI-WebBuilder/issues"
+
+[tool.comfy]
+PublisherId = ""
+DisplayName = "Geekatplay SiteForge (WebBuilder)"
+Icon = ""

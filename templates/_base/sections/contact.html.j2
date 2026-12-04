@@ -1,0 +1,36 @@
+<section id="{{ s.id }}" class="section"{{ m.labelled(s) }}>
+  <div class="container contact">
+    <div class="contact__info">
+      {{ m.head(s) }}
+      {% if s.text %}<p data-reveal>{{ s.text }}</p>{% endif %}
+      <dl class="contact__list" data-reveal>
+        {% if s.address %}<div><dt>{{ plan.labels.address }}</dt><dd>{% for line in s.address %}{{ line }}{% if not loop.last %}<br>{% endif %}{% endfor %}</dd></div>{% endif %}
+        {% if s.email %}<div><dt>{{ plan.labels.email }}</dt><dd><a href="mailto:{{ s.email }}">{{ s.email }}</a></dd></div>{% endif %}
+        {% if s.phone %}<div><dt>{{ plan.labels.phone }}</dt><dd><a href="tel:{{ s.phone | replace(' ', '') }}">{{ s.phone }}</a></dd></div>{% endif %}
+        {% if s.hours %}<div><dt>{{ plan.labels.hours }}</dt><dd>{{ s.hours }}</dd></div>{% endif %}
+      </dl>
+      {% if s.socials %}
+      <ul class="socials" data-reveal>
+        {% for l in s.socials %}<li>{{ m.link(l, "socials__link") }}</li>{% endfor %}
+      </ul>
+      {% endif %}
+      <div class="map panel" role="img" aria-label="{{ plan.labels.map }}" data-reveal><span class="map__pin" aria-hidden="true"></span></div>
+    </div>
+    <form class="form panel" data-demo-form="{{ plan.labels.form_sent }}" data-reveal>
+      <div class="form__field">
+        <label for="{{ s.id }}-name">{{ plan.labels.name }}</label>
+        <input id="{{ s.id }}-name" name="name" type="text" autocomplete="name" required>
+      </div>
+      <div class="form__field">
+        <label for="{{ s.id }}-email">{{ plan.labels.email }}</label>
+        <input id="{{ s.id }}-email" name="email" type="email" autocomplete="email" required>
+      </div>
+      <div class="form__field">
+        <label for="{{ s.id }}-message">{{ plan.labels.message }}</label>
+        <textarea id="{{ s.id }}-message" name="message" rows="5" required></textarea>
+      </div>
+      <button class="btn btn--primary" type="submit">{{ plan.labels.send }}</button>
+      <p class="form__status" role="status" aria-live="polite"></p>
+    </form>
+  </div>
+</section>

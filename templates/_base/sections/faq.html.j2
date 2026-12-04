@@ -1,0 +1,13 @@
+<section id="{{ s.id }}" class="section"{{ m.labelled(s) }}>
+  <div class="container container--narrow">
+    {{ m.head(s, center=True) }}
+    <div class="faq">
+      {% for q in s.items %}
+      <details class="faq__item panel" data-reveal style="--i:{{ loop.index0 }}">
+        <summary class="faq__q">{{ q.question }}</summary>
+        <div class="faq__a"><p>{{ q.answer }}</p></div>
+      </details>
+      {% endfor %}
+    </div>
+  </div>
+</section>

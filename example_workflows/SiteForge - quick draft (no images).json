@@ -1,0 +1,600 @@
+{
+ "id": "c4af7bfd-01bc-4a56-86b8-71ec74ec3864",
+ "revision": 0,
+ "last_node_id": 8,
+ "last_link_id": 7,
+ "nodes": [
+  {
+   "id": 1,
+   "type": "SiteForgeBrief",
+   "pos": [
+    40,
+    60
+   ],
+   "size": [
+    360,
+    300
+   ],
+   "flags": {},
+   "order": 0,
+   "mode": 0,
+   "inputs": [
+    {
+     "localized_name": "prompt",
+     "name": "prompt",
+     "type": "STRING",
+     "widget": {
+      "name": "prompt"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "site_type",
+     "name": "site_type",
+     "type": "COMBO",
+     "widget": {
+      "name": "site_type"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "style",
+     "name": "style",
+     "type": "COMBO",
+     "widget": {
+      "name": "style"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "language",
+     "name": "language",
+     "type": "STRING",
+     "widget": {
+      "name": "language"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "image_count",
+     "name": "image_count",
+     "type": "INT",
+     "widget": {
+      "name": "image_count"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "company_name",
+     "name": "company_name",
+     "shape": 7,
+     "type": "STRING",
+     "widget": {
+      "name": "company_name"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "logo",
+     "name": "logo",
+     "shape": 7,
+     "type": "IMAGE",
+     "link": null
+    },
+    {
+     "localized_name": "logo_mask",
+     "name": "logo_mask",
+     "shape": 7,
+     "type": "MASK",
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "localized_name": "project",
+     "name": "project",
+     "type": "SITEFORGE_PROJECT",
+     "links": [
+      4
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SiteForgeBrief"
+   },
+   "widgets_values": [
+    "Build me a website about national parks on the Moon",
+    "auto",
+    "auto",
+    "en",
+    10,
+    ""
+   ],
+   "widgets_values_named": {
+    "prompt": "Build me a website about national parks on the Moon",
+    "site_type": "auto",
+    "style": "auto",
+    "language": "en",
+    "image_count": 10,
+    "company_name": ""
+   }
+  },
+  {
+   "id": 2,
+   "type": "SiteForgeOllamaConfig",
+   "pos": [
+    40,
+    400
+   ],
+   "size": [
+    360,
+    202
+   ],
+   "flags": {},
+   "order": 1,
+   "mode": 0,
+   "inputs": [
+    {
+     "localized_name": "url",
+     "name": "url",
+     "type": "STRING",
+     "widget": {
+      "name": "url"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "model",
+     "name": "model",
+     "type": "COMBO",
+     "widget": {
+      "name": "model"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "temperature",
+     "name": "temperature",
+     "type": "FLOAT",
+     "widget": {
+      "name": "temperature"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "num_ctx",
+     "name": "num_ctx",
+     "type": "INT",
+     "widget": {
+      "name": "num_ctx"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "seed",
+     "name": "seed",
+     "type": "INT",
+     "widget": {
+      "name": "seed"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "think",
+     "name": "think",
+     "type": "BOOLEAN",
+     "widget": {
+      "name": "think"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "localized_name": "llm",
+     "name": "llm",
+     "type": "SITEFORGE_LLM",
+     "links": [
+      1,
+      2,
+      3
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SiteForgeOllamaConfig"
+   },
+   "widgets_values": [
+    "http://127.0.0.1:11434",
+    "qwen3:30b",
+    0.7,
+    32768,
+    0,
+    "fixed",
+    false
+   ],
+   "widgets_values_named": {
+    "url": "http://127.0.0.1:11434",
+    "model": "qwen3:30b",
+    "temperature": 0.7,
+    "num_ctx": 32768,
+    "seed": 0,
+    "control_after_generate": "fixed",
+    "think": false
+   }
+  },
+  {
+   "id": 3,
+   "type": "SiteForgePrdWriter",
+   "pos": [
+    440,
+    60
+   ],
+   "size": [
+    320,
+    200
+   ],
+   "flags": {},
+   "order": 2,
+   "mode": 0,
+   "inputs": [
+    {
+     "localized_name": "llm",
+     "name": "llm",
+     "type": "SITEFORGE_LLM",
+     "link": 1
+    },
+    {
+     "localized_name": "project",
+     "name": "project",
+     "type": "SITEFORGE_PROJECT",
+     "link": 4
+    },
+    {
+     "localized_name": "prd_json",
+     "name": "prd_json",
+     "shape": 7,
+     "type": "STRING",
+     "widget": {
+      "name": "prd_json"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "localized_name": "project",
+     "name": "project",
+     "type": "SITEFORGE_PROJECT",
+     "links": [
+      5
+     ]
+    },
+    {
+     "localized_name": "prd_markdown",
+     "name": "prd_markdown",
+     "type": "STRING",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SiteForgePrdWriter"
+   },
+   "widgets_values": [
+    ""
+   ],
+   "widgets_values_named": {
+    "prd_json": ""
+   }
+  },
+  {
+   "id": 4,
+   "type": "SiteForgeLayoutPlanner",
+   "pos": [
+    800,
+    60
+   ],
+   "size": [
+    320,
+    200
+   ],
+   "flags": {},
+   "order": 3,
+   "mode": 0,
+   "inputs": [
+    {
+     "localized_name": "llm",
+     "name": "llm",
+     "type": "SITEFORGE_LLM",
+     "link": 2
+    },
+    {
+     "localized_name": "project",
+     "name": "project",
+     "type": "SITEFORGE_PROJECT",
+     "link": 5
+    },
+    {
+     "localized_name": "plan_json",
+     "name": "plan_json",
+     "shape": 7,
+     "type": "STRING",
+     "widget": {
+      "name": "plan_json"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "localized_name": "project",
+     "name": "project",
+     "type": "SITEFORGE_PROJECT",
+     "links": [
+      6
+     ]
+    },
+    {
+     "localized_name": "plan_json",
+     "name": "plan_json",
+     "type": "STRING",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SiteForgeLayoutPlanner"
+   },
+   "widgets_values": [
+    ""
+   ],
+   "widgets_values_named": {
+    "plan_json": ""
+   }
+  },
+  {
+   "id": 5,
+   "type": "SiteForgeSiteBuilder",
+   "pos": [
+    440,
+    330
+   ],
+   "size": [
+    320,
+    200
+   ],
+   "flags": {},
+   "order": 4,
+   "mode": 0,
+   "inputs": [
+    {
+     "localized_name": "project",
+     "name": "project",
+     "type": "SITEFORGE_PROJECT",
+     "link": 6
+    },
+    {
+     "localized_name": "plan_json",
+     "name": "plan_json",
+     "shape": 7,
+     "type": "STRING",
+     "widget": {
+      "name": "plan_json"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "mode",
+     "name": "mode",
+     "shape": 7,
+     "type": "COMBO",
+     "widget": {
+      "name": "mode"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "llm",
+     "name": "llm",
+     "shape": 7,
+     "type": "SITEFORGE_LLM",
+     "link": 3
+    },
+    {
+     "localized_name": "creative_json",
+     "name": "creative_json",
+     "shape": 7,
+     "type": "STRING",
+     "widget": {
+      "name": "creative_json"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "localized_name": "project",
+     "name": "project",
+     "type": "SITEFORGE_PROJECT",
+     "links": [
+      7
+     ]
+    },
+    {
+     "localized_name": "html",
+     "name": "html",
+     "type": "STRING",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SiteForgeSiteBuilder"
+   },
+   "widgets_values": [
+    "",
+    "template",
+    ""
+   ],
+   "widgets_values_named": {
+    "plan_json": "",
+    "mode": "template",
+    "creative_json": ""
+   }
+  },
+  {
+   "id": 6,
+   "type": "SiteForgePreviewExport",
+   "pos": [
+    800,
+    330
+   ],
+   "size": [
+    720,
+    640
+   ],
+   "flags": {},
+   "order": 5,
+   "mode": 0,
+   "inputs": [
+    {
+     "localized_name": "project",
+     "name": "project",
+     "type": "SITEFORGE_PROJECT",
+     "link": 7
+    }
+   ],
+   "outputs": [
+    {
+     "localized_name": "zip_path",
+     "name": "zip_path",
+     "type": "STRING",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SiteForgePreviewExport"
+   },
+   "widgets_values": [],
+   "widgets_values_named": {}
+  },
+  {
+   "id": 7,
+   "type": "Note",
+   "pos": [
+    40,
+    720
+   ],
+   "size": [
+    360,
+    220
+   ],
+   "flags": {},
+   "order": 6,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "title": "How to use",
+   "properties": {},
+   "widgets_values": [
+    "SiteForge by Geekatplay Studio - Vladimir Chopine, geekatplay.com\n\nSiteForge: quick draft, no image model\n\nOllama writes the brand, palette, site map and copy; the page is built with placeholder art in under a minute.\nUse it to try prompts and languages fast. Set Site Builder's mode to creative to let Ollama redesign a few sections.\nPaste a prd.json, plan.json or creative.json into a node's text box to skip that LLM call.\nFiles land in output/siteforge/<name>-<time>/."
+   ],
+   "widgets_values_named": {
+    "text": "SiteForge by Geekatplay Studio - Vladimir Chopine, geekatplay.com\n\nSiteForge: quick draft, no image model\n\nOllama writes the brand, palette, site map and copy; the page is built with placeholder art in under a minute.\nUse it to try prompts and languages fast. Set Site Builder's mode to creative to let Ollama redesign a few sections.\nPaste a prd.json, plan.json or creative.json into a node's text box to skip that LLM call.\nFiles land in output/siteforge/<name>-<time>/."
+   },
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 8,
+   "type": "MarkdownNote",
+   "pos": [
+    -460,
+    60
+   ],
+   "size": [
+    420,
+    260
+   ],
+   "flags": {},
+   "order": 7,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "**SiteForge by [Geekatplay Studio](https://geekatplay.com) - Vladimir Chopine**\n\n## Model Links\n\n**Ollama (plans the site; runs outside ComfyUI)**\n\n- Install [Ollama](https://ollama.com/download), then in a terminal: `ollama pull qwen3:30b`\n- Less than 24 GB of VRAM: `ollama pull qwen3:14b` and pick it in Ollama Config.\n\n## Help\n\n- Install guide: [INSTALL.md](https://github.com/GeekatplayStudio/ComfyUI-WebBuilder/blob/main/INSTALL.md)\n- Bugs and ideas: [GitHub issues](https://github.com/GeekatplayStudio/ComfyUI-WebBuilder/issues)\n- Tutorials and more packs: [geekatplay.com](https://geekatplay.com)"
+   ],
+   "color": "#222",
+   "bgcolor": "#000"
+  }
+ ],
+ "links": [
+  [
+   1,
+   2,
+   0,
+   3,
+   0,
+   "SITEFORGE_LLM"
+  ],
+  [
+   2,
+   2,
+   0,
+   4,
+   0,
+   "SITEFORGE_LLM"
+  ],
+  [
+   3,
+   2,
+   0,
+   5,
+   3,
+   "SITEFORGE_LLM"
+  ],
+  [
+   4,
+   1,
+   0,
+   3,
+   1,
+   "SITEFORGE_PROJECT"
+  ],
+  [
+   5,
+   3,
+   0,
+   4,
+   1,
+   "SITEFORGE_PROJECT"
+  ],
+  [
+   6,
+   4,
+   0,
+   5,
+   0,
+   "SITEFORGE_PROJECT"
+  ],
+  [
+   7,
+   5,
+   0,
+   6,
+   0,
+   "SITEFORGE_PROJECT"
+  ]
+ ],
+ "groups": [],
+ "config": {},
+ "extra": {
+  "ds": {
+   "scale": 0.10344827586206896,
+   "offset": [
+    5185,
+    1378.333333333333
+   ]
+  }
+ },
+ "version": 0.4
+}

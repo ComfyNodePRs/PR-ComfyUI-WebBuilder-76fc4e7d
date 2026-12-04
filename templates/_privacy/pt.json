@@ -1,0 +1,55 @@
+{
+  "updated": "Última atualização: {day} de {month} de {year}",
+  "months": ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"],
+  "intro": [
+    "Esta política de privacidade explica como {name} (“nós”) trata os dados pessoais quando você visita este site ou entra em contato conosco."
+  ],
+  "parts": [
+    {"heading": "Quem somos", "text": [
+      "{name} é responsável pelos dados pessoais descritos nesta política. Nossos dados de contato estão no final desta página."
+    ]},
+    {"heading": "Quais dados coletamos", "text": [
+      "- Dados que você nos fornece: quando você nos escreve pelo formulário de contato, por e-mail ou por telefone, ou assina nossa newsletter, recebemos as informações que você decide compartilhar, como seu nome, endereço de e-mail e mensagem.",
+      "- Dados técnicos: como em qualquer site, o servidor que hospeda este site pode registrar dados de log padrão, como seu endereço IP, tipo de navegador, as páginas solicitadas e o horário da visita. Usamos esses dados apenas para manter o site seguro e funcionando.",
+      "Não solicitamos dados sensíveis, como dados de saúde, por meio deste site."
+    ]},
+    {"heading": "Como usamos seus dados", "text": [
+      "Usamos dados pessoais apenas para:",
+      "- responder às suas perguntas e solicitações;",
+      "- prestar os serviços que você nos pede;",
+      "- enviar a newsletter que você assinou, até que cancele a assinatura;",
+      "- manter o site seguro e corrigir problemas;",
+      "- cumprir nossas obrigações legais.",
+      "Quando se aplica o RGPD, a LGPD ou lei semelhante, baseamo-nos no seu consentimento (para a newsletter), em procedimentos preliminares a um contrato que você solicitar, no nosso legítimo interesse em operar e proteger este site e em nossas obrigações legais."
+    ]},
+    {"heading": "Cookies e rastreamento", "text": [
+      "Este site não usa cookies nem ferramentas de análise, publicidade ou rastreamento de redes sociais. Se adicionarmos alguma, atualizaremos esta política e pediremos seu consentimento quando a lei exigir."
+    ]},
+    {"heading": "Compartilhamento dos seus dados", "text": [
+      "Não vendemos nem alugamos seus dados pessoais. Nós os compartilhamos apenas com prestadores de serviços que nos ajudam a operar este site e a nos comunicar com você, como nossos provedores de hospedagem e de e-mail, que só podem usá-los conforme nossas instruções, e com autoridades públicas quando a lei exigir. Quando um prestador trata dados fora do seu país, adotamos as salvaguardas exigidas por lei."
+    ]},
+    {"heading": "Por quanto tempo guardamos os dados", "text": [
+      "Guardamos mensagens e dados de contato apenas pelo tempo necessário para responder e dar seguimento ao seu pedido, e os dados da newsletter até o cancelamento da assinatura. Os logs do servidor são mantidos por um curto período, a menos que precisemos deles para investigar um incidente de segurança."
+    ]},
+    {"heading": "Seus direitos", "text": [
+      "Dependendo de onde você mora, você pode ter o direito de:",
+      "- pedir uma cópia dos dados pessoais que temos sobre você;",
+      "- corrigi-los ou excluí-los;",
+      "- opor-se ao seu uso ou restringi-lo;",
+      "- retirar seu consentimento a qualquer momento, por exemplo cancelando a assinatura da newsletter;",
+      "- receber seus dados em formato portátil;",
+      "- apresentar reclamação à autoridade de proteção de dados do seu país.",
+      "Para exercer qualquer um desses direitos, entre em contato pelos dados abaixo. Você não será tratado de forma diferente por exercê-los."
+    ]},
+    {"heading": "Crianças", "text": [
+      "Este site não se destina a menores de 16 anos, e não coletamos intencionalmente os dados pessoais deles."
+    ]},
+    {"heading": "Segurança", "text": [
+      "Adotamos medidas técnicas e organizacionais razoáveis para proteger os dados pessoais. Nenhum envio de informações pela internet é totalmente seguro, por isso não podemos garantir segurança absoluta."
+    ]},
+    {"heading": "Alterações nesta política", "text": [
+      "Podemos atualizar esta política periodicamente. A data no início desta página mostra quando ela foi alterada pela última vez."
+    ]}
+  ],
+  "contact": "Fale conosco"
+}

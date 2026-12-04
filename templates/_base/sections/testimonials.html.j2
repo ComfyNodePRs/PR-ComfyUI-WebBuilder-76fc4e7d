@@ -1,0 +1,18 @@
+<section id="{{ s.id }}" class="section"{{ m.labelled(s) }}>
+  <div class="container">
+    {{ m.head(s, center=True) }}
+    <ul class="testimonials">
+      {% for t in s.items %}
+      <li class="testimonial panel" data-reveal style="--i:{{ loop.index0 }}">
+        <figure>
+          <blockquote class="testimonial__quote"><p>{{ t.quote }}</p></blockquote>
+          <figcaption class="testimonial__by">
+            {% if t.image %}{{ m.picture(t.image, "testimonial__portrait") }}{% endif %}
+            <span><strong>{{ t.name }}</strong>{% if t.role %}<span class="testimonial__role">{{ t.role }}</span>{% endif %}</span>
+          </figcaption>
+        </figure>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>

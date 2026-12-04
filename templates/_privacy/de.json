@@ -1,0 +1,55 @@
+{
+  "updated": "Zuletzt aktualisiert: {day}. {month} {year}",
+  "months": ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"],
+  "intro": [
+    "Diese Datenschutzerklärung erläutert, wie {name} („wir“, „uns“) mit personenbezogenen Daten umgeht, wenn Sie diese Website besuchen oder mit uns Kontakt aufnehmen."
+  ],
+  "parts": [
+    {"heading": "Wer wir sind", "text": [
+      "{name} ist für die in dieser Erklärung beschriebenen personenbezogenen Daten verantwortlich. Unsere Kontaktdaten finden Sie am Ende dieser Seite."
+    ]},
+    {"heading": "Welche Daten wir erheben", "text": [
+      "- Daten, die Sie uns mitteilen: Wenn Sie uns über das Kontaktformular, per E-Mail oder telefonisch schreiben oder unseren Newsletter abonnieren, erhalten wir die Angaben, die Sie uns mitteilen möchten, etwa Ihren Namen, Ihre E-Mail-Adresse und Ihre Nachricht.",
+      "- Technische Daten: Wie bei jeder Website kann der Server, auf dem diese Seite liegt, übliche Protokolldaten speichern, etwa Ihre IP-Adresse, den Browsertyp, die aufgerufenen Seiten und den Zeitpunkt Ihres Besuchs. Wir nutzen sie nur, um die Website sicher und funktionsfähig zu halten.",
+      "Über diese Website fragen wir keine sensiblen Daten ab, etwa Gesundheitsdaten."
+    ]},
+    {"heading": "Wofür wir Ihre Daten verwenden", "text": [
+      "Wir verwenden personenbezogene Daten nur, um:",
+      "- Ihre Fragen und Anliegen zu beantworten;",
+      "- die Leistungen zu erbringen, die Sie bei uns anfragen;",
+      "- Ihnen den abonnierten Newsletter zu senden, bis Sie ihn abbestellen;",
+      "- die Website sicher zu halten und Fehler zu beheben;",
+      "- unsere gesetzlichen Pflichten zu erfüllen.",
+      "Soweit die DSGVO oder ein vergleichbares Gesetz gilt, stützen wir uns auf Ihre Einwilligung (für den Newsletter), auf vorvertragliche Maßnahmen auf Ihre Anfrage, auf unser berechtigtes Interesse am Betrieb und Schutz dieser Website sowie auf unsere gesetzlichen Pflichten."
+    ]},
+    {"heading": "Cookies und Tracking", "text": [
+      "Diese Website setzt keine Cookies und verwendet keine Analyse-, Werbe- oder Social-Media-Tracker. Sollten wir so etwas einführen, aktualisieren wir diese Erklärung und holen Ihre Einwilligung ein, wo das Gesetz es verlangt."
+    ]},
+    {"heading": "Weitergabe Ihrer Daten", "text": [
+      "Wir verkaufen oder vermieten Ihre personenbezogenen Daten nicht. Wir geben sie nur an Dienstleister weiter, die uns beim Betrieb dieser Website und bei der Kommunikation mit Ihnen unterstützen, etwa unsere Hosting- und E-Mail-Anbieter, die sie nur nach unseren Weisungen verwenden dürfen, sowie an Behörden, wenn das Gesetz es verlangt. Verarbeitet ein Anbieter Daten außerhalb Ihres Landes, sorgen wir für die gesetzlich vorgeschriebenen Garantien."
+    ]},
+    {"heading": "Wie lange wir Daten speichern", "text": [
+      "Nachrichten und Kontaktdaten speichern wir nur so lange, wie wir sie zur Beantwortung und Nachverfolgung Ihres Anliegens brauchen, Newsletter-Daten bis zu Ihrer Abmeldung. Server-Protokolle werden kurz aufbewahrt, es sei denn, wir benötigen sie zur Aufklärung eines Sicherheitsvorfalls."
+    ]},
+    {"heading": "Ihre Rechte", "text": [
+      "Je nachdem, wo Sie leben, haben Sie möglicherweise das Recht:",
+      "- eine Kopie der personenbezogenen Daten zu erhalten, die wir über Sie speichern;",
+      "- diese berichtigen oder löschen zu lassen;",
+      "- der Verwendung zu widersprechen oder sie einschränken zu lassen;",
+      "- Ihre Einwilligung jederzeit zu widerrufen, etwa durch Abmeldung vom Newsletter;",
+      "- Ihre Daten in einem übertragbaren Format zu erhalten;",
+      "- sich bei Ihrer zuständigen Datenschutzbehörde zu beschweren.",
+      "Um eines dieser Rechte auszuüben, kontaktieren Sie uns über die unten stehenden Angaben. Die Ausübung Ihrer Rechte hat für Sie keine Nachteile."
+    ]},
+    {"heading": "Kinder", "text": [
+      "Diese Website richtet sich nicht an Kinder unter 16 Jahren, und wir erheben wissentlich keine personenbezogenen Daten von ihnen."
+    ]},
+    {"heading": "Sicherheit", "text": [
+      "Wir treffen angemessene technische und organisatorische Maßnahmen zum Schutz personenbezogener Daten. Keine Übertragung über das Internet ist vollständig sicher, daher können wir keine absolute Sicherheit garantieren."
+    ]},
+    {"heading": "Änderungen dieser Erklärung", "text": [
+      "Wir können diese Erklärung von Zeit zu Zeit aktualisieren. Das Datum oben auf dieser Seite zeigt, wann sie zuletzt geändert wurde."
+    ]}
+  ],
+  "contact": "Kontakt"
+}

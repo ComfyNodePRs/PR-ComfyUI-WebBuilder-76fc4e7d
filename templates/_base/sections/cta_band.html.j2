@@ -1,0 +1,11 @@
+<section id="{{ s.id }}" class="section cta{{ ' cta--image' if s.image }}"{% if s.image %} data-parallax{% endif %}{{ m.labelled(s) }}>
+  {% if s.image %}<div class="cta__bg" data-speed="0.14">{{ m.picture(s.image, "cover") }}</div>{% endif %}
+  <div class="container">
+    <div class="cta__panel panel" data-reveal>
+      {% if s.eyebrow %}<p class="eyebrow">{{ s.eyebrow }}</p>{% endif %}
+      {% if s.heading %}<h2 id="{{ s.id }}-title" class="cta__title">{{ s.heading }}</h2>{% endif %}
+      {% if s.text %}<p class="cta__text">{{ s.text }}</p>{% endif %}
+      {{ m.link(s.cta, "btn btn--primary btn--lg") }}
+    </div>
+  </div>
+</section>

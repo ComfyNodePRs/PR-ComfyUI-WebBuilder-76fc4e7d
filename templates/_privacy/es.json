@@ -1,0 +1,55 @@
+{
+  "updated": "Última actualización: {day} de {month} de {year}",
+  "months": ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"],
+  "intro": [
+    "Esta política de privacidad explica cómo {name} («nosotros») trata los datos personales cuando visita este sitio web o se pone en contacto con nosotros."
+  ],
+  "parts": [
+    {"heading": "Quiénes somos", "text": [
+      "{name} es responsable de los datos personales descritos en esta política. Nuestros datos de contacto figuran al final de esta página."
+    ]},
+    {"heading": "Qué datos recogemos", "text": [
+      "- Datos que usted nos facilita: cuando nos escribe mediante el formulario de contacto, por correo electrónico o por teléfono, o se suscribe a nuestro boletín, recibimos los datos que decide compartir, como su nombre, su dirección de correo electrónico y su mensaje.",
+      "- Datos técnicos: como en cualquier sitio web, el servidor que aloja este sitio puede registrar datos habituales, como su dirección IP, el tipo de navegador, las páginas que solicita y la hora de su visita. Solo los usamos para mantener el sitio seguro y en funcionamiento.",
+      "A través de este sitio no solicitamos datos sensibles, como datos de salud."
+    ]},
+    {"heading": "Cómo usamos sus datos", "text": [
+      "Usamos los datos personales únicamente para:",
+      "- responder a sus preguntas y solicitudes;",
+      "- prestar los servicios que nos pide;",
+      "- enviarle el boletín al que se ha suscrito, hasta que se dé de baja;",
+      "- mantener el sitio seguro y corregir problemas;",
+      "- cumplir nuestras obligaciones legales.",
+      "Cuando se aplica el RGPD o una ley similar, nos basamos en su consentimiento (para el boletín), en las medidas precontractuales que nos solicite, en nuestro interés legítimo en gestionar y proteger este sitio y en nuestras obligaciones legales."
+    ]},
+    {"heading": "Cookies y seguimiento", "text": [
+      "Este sitio no instala cookies ni utiliza herramientas de analítica, publicidad o seguimiento de redes sociales. Si añadimos alguna, actualizaremos esta política y le pediremos su consentimiento cuando la ley lo exija."
+    ]},
+    {"heading": "Con quién compartimos sus datos", "text": [
+      "No vendemos ni alquilamos sus datos personales. Solo los compartimos con proveedores que nos ayudan a gestionar este sitio y a comunicarnos con usted, como nuestros proveedores de alojamiento y de correo electrónico, que solo pueden usarlos siguiendo nuestras instrucciones, y con las autoridades públicas cuando la ley lo exige. Cuando un proveedor trata datos fuera de su país, aplicamos las garantías que exige la ley."
+    ]},
+    {"heading": "Cuánto tiempo los conservamos", "text": [
+      "Conservamos los mensajes y datos de contacto solo el tiempo necesario para responderle y hacer el seguimiento, y los datos del boletín hasta que se dé de baja. Los registros del servidor se guardan durante un breve periodo, salvo que los necesitemos para investigar un incidente de seguridad."
+    ]},
+    {"heading": "Sus derechos", "text": [
+      "Según el lugar donde resida, puede tener derecho a:",
+      "- solicitar una copia de los datos personales que tenemos sobre usted;",
+      "- rectificarlos o suprimirlos;",
+      "- oponerse a su uso o limitarlo;",
+      "- retirar su consentimiento en cualquier momento, por ejemplo dándose de baja del boletín;",
+      "- recibir sus datos en un formato portable;",
+      "- presentar una reclamación ante su autoridad de protección de datos.",
+      "Para ejercer cualquiera de estos derechos, contáctenos con los datos que figuran abajo. Ejercerlos no le supondrá ningún trato desfavorable."
+    ]},
+    {"heading": "Menores", "text": [
+      "Este sitio no está dirigido a menores de 16 años y no recogemos a sabiendas sus datos personales."
+    ]},
+    {"heading": "Seguridad", "text": [
+      "Aplicamos medidas técnicas y organizativas razonables para proteger los datos personales. Ningún envío de información por internet es completamente seguro, por lo que no podemos garantizar una seguridad absoluta."
+    ]},
+    {"heading": "Cambios en esta política", "text": [
+      "Podemos actualizar esta política de vez en cuando. La fecha que aparece al principio de esta página indica cuándo se modificó por última vez."
+    ]}
+  ],
+  "contact": "Contacto"
+}

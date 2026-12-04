@@ -1,0 +1,435 @@
+# SiteForge (ComfyUI-WebBuilder) by Geekatplay Studio - Vladimir Chopine, https://geekatplay.com
+"""plan.json: the layout plan templates render from. Templates only ever read a validated Plan."""
+import re
+from typing import Annotated, Literal, Union, get_args
+
+from pydantic import AfterValidator, BaseModel, BeforeValidator, ConfigDict, Field, model_validator
+
+Slug = Annotated[str, Field(pattern=r"^[a-z][a-z0-9_-]*$", max_length=48)]
+Hex = Annotated[str, Field(pattern=r"^#[0-9a-fA-F]{6}$")]
+TARGET = re.compile(r"[a-z][a-z0-9_-]*|https?://[^\s\"'<>]+|mailto:[^\s\"'<>]+|tel:[+0-9 ()\-]+")
+
+
+def _check_target(value: str) -> str:
+    if not TARGET.fullmatch(value):
+        raise ValueError(f"{value!r} must be a section id from this plan, or a full https://, mailto: or tel: URL")
+    return value
+
+
+# A section id (a leading # is dropped), or an absolute http(s)/mailto/tel URL. Nothing else reaches an href.
+Target = Annotated[str, BeforeValidator(lambda v: v.removeprefix("#") if isinstance(v, str) else v), AfterValidator(_check_target)]
+
+LANGUAGE = re.compile(r"[a-z]{2,3}(-[A-Za-z]{2,4})?")
+TEMPLATES = ("sci-fi-glass", "dark-cinematic", "light-editorial")
+ICONS = ("rocket", "shield", "map", "clock", "compass", "star", "camera", "globe", "users", "spark", "heart", "leaf")
+# Open-licence (OFL) families that templates bundle as WOFF2, so a plan can never ask for a font the site lacks.
+FONTS = ("Inter", "Space Grotesk", "Sora", "Manrope", "Outfit", "Plus Jakarta Sans", "Syne", "Playfair Display",
+         "DM Serif Display", "Fraunces", "Cormorant Garamond", "JetBrains Mono")
+# Image size per aspect; every side is a multiple of 16, which FLUX-class models need.
+SIZES = {"21:9": (2048, 880), "16:9": (1536, 864), "4:3": (1024, 768), "3:2": (1216, 832), "2:3": (832, 1216), "1:1": (768, 768)}
+ROLE_ASPECT = {"parallax_background": "21:9", "parallax_foreground": "21:9", "banner": "16:9", "card": "4:3", "gallery": "3:2", "portrait": "1:1"}
+
+
+def contrast(a: str, b: str) -> float:
+    """WCAG contrast ratio of two #rrggbb colours."""
+    def lum(c):
+        ch = [int(c[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+        r, g, b = (x / 12.92 if x <= 0.03928 else ((x + 0.055) / 1.055) ** 2.4 for x in ch)
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b
+    hi, lo = sorted((lum(a), lum(b)), reverse=True)
+    return (hi + 0.05) / (lo + 0.05)
+
+
+def mix(a: str, b: str, t: float) -> str:
+    return "#" + "".join(f"{round(int(a[i:i + 2], 16) * (1 - t) + int(b[i:i + 2], 16) * t):02x}" for i in (1, 3, 5))
+
+
+def readable(color: str, backgrounds: tuple[str, ...], toward: str, need: float = 4.5) -> str:
+    """`color` mixed towards `toward` just enough to reach `need`:1 on every background."""
+    for step in range(11):
+        c = mix(color, toward, step / 10)
+        if all(contrast(c, b) >= need for b in backgrounds):
+            return c
+    return toward
+
+
+class Model(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
+class Link(Model):
+    label: str
+    target: Target
+
+    @property
+    def href(self) -> str:
+        return self.target if ":" in self.target else "#" + self.target
+
+    @property
+    def is_section(self) -> bool:
+        return ":" not in self.target
+
+
+class Colors(Model):
+    bg: Hex
+    surface: Hex
+    primary: Hex
+    accent: Hex
+    text: Hex
+    muted: Hex
+
+
+class Fonts(Model):
+    heading: Literal[FONTS]
+    body: Literal[FONTS]
+
+
+class Theme(Model):
+    colors: Colors
+    fonts: Fonts
+    radius: int = Field(16, ge=0, le=48)
+    motion: Literal["low", "medium", "high"] = "high"
+
+    @model_validator(mode="after")
+    def _fix_contrast(self):
+        """Nudge foreground colours just far enough for WCAG AA (4.5:1 for text and muted copy, 3:1 for buttons and
+        accents), so a palette that misses by a little still builds instead of failing the run."""
+        c = self.colors
+        c.text = readable(c.text, (c.bg, c.surface), max(("#000000", "#ffffff"), key=lambda x: contrast(x, c.bg)))
+        c.muted = readable(c.muted, (c.bg,), c.text)
+        c.primary = readable(c.primary, (c.bg,), c.text, 3)
+        c.accent = readable(c.accent, (c.bg,), c.text, 3)
+        return self
+
+
+class Site(Model):
+    name: str
+    tagline: str = ""
+    language: str = Field("en", pattern=f"^{LANGUAGE.pattern}$")
+    template: Literal[TEMPLATES]
+    theme: Theme
+
+
+class SectionBase(Model):
+    # First, so a schema-constrained LLM picks the section kind before writing fields that differ between kinds
+    # (Ollama emits properties in schema order). Each section narrows it to a Literal.
+    type: str
+    id: Slug
+    eyebrow: str = ""
+    heading: str = ""
+    intro: str = ""
+
+
+class HeroParallax(SectionBase):
+    type: Literal["hero_parallax"]
+    heading: str
+    subheading: str = ""
+    cta: Link
+    cta_secondary: Link | None = None
+    images: list[Slug] = Field(min_length=1, description="Slot ids, back to front: background first, then foreground layers.")
+
+
+class StatItem(Model):
+    value: float
+    decimals: int = Field(0, ge=0, le=3)
+    prefix: str = ""
+    suffix: str = ""
+    label: str
+
+
+class StatsBand(SectionBase):
+    type: Literal["stats_band"]
+    items: list[StatItem] = Field(min_length=1)
+
+
+class AboutSplit(SectionBase):
+    type: Literal["about_split"]
+    text: list[str] = Field(min_length=1, description="Paragraphs.")
+    bullets: list[str] = []
+    image: Slug
+    image_side: Literal["left", "right"] = "right"
+
+
+class Card(Model):
+    title: str
+    text: str
+    image: Slug
+    meta: str = ""
+
+
+class CardGrid(SectionBase):
+    type: Literal["card_grid"]
+    items: list[Card] = Field(min_length=1)
+
+
+class Feature(Model):
+    icon: Literal[ICONS]
+    title: str
+    text: str
+
+
+class FeatureIcons(SectionBase):
+    type: Literal["feature_icons"]
+    items: list[Feature] = Field(min_length=1)
+
+
+class ParallaxQuote(SectionBase):
+    type: Literal["parallax_quote"]
+    quote: str
+    attribution: str = ""
+    image: Slug
+
+
+class GalleryMasonry(SectionBase):
+    type: Literal["gallery_masonry"]
+    images: list[Slug] = Field(min_length=1)
+
+
+class TimelineItem(Model):
+    date: str
+    title: str
+    text: str
+
+
+class Timeline(SectionBase):
+    type: Literal["timeline"]
+    items: list[TimelineItem] = Field(min_length=1)
+
+
+class Testimonial(Model):
+    quote: str
+    name: str
+    role: str = ""
+    image: Slug | None = None
+
+
+class Testimonials(SectionBase):
+    type: Literal["testimonials"]
+    items: list[Testimonial] = Field(min_length=1)
+
+
+class Tier(Model):
+    name: str
+    price: str
+    period: str = ""
+    features: list[str] = []
+    cta: Link
+    featured: bool = False
+
+
+class Pricing(SectionBase):
+    type: Literal["pricing"]
+    tiers: list[Tier] = Field(min_length=1)
+
+
+class FaqItem(Model):
+    question: str
+    answer: str
+
+
+class Faq(SectionBase):
+    type: Literal["faq"]
+    items: list[FaqItem] = Field(min_length=1)
+
+
+class CtaBand(SectionBase):
+    type: Literal["cta_band"]
+    text: str = ""
+    cta: Link
+    image: Slug | None = None
+
+
+class Contact(SectionBase):
+    type: Literal["contact"]
+    text: str = ""
+    address: list[str] = []
+    email: str = ""
+    phone: str = ""
+    hours: str = ""
+    socials: list[Link] = []
+
+
+class FooterColumn(Model):
+    title: str
+    links: list[Link]
+
+
+class Footer(SectionBase):
+    type: Literal["footer"]
+    tagline: str = ""
+    columns: list[FooterColumn] = []
+    newsletter: str = Field("", description="Newsletter prompt; empty hides the field.")
+    copyright: str = Field("", description="Empty shows the copyright symbol, the year, the site name and labels.rights.")
+
+
+Section = Annotated[
+    Union[HeroParallax, StatsBand, AboutSplit, CardGrid, FeatureIcons, ParallaxQuote, GalleryMasonry,
+          Timeline, Testimonials, Pricing, Faq, CtaBand, Contact, Footer],
+    Field(discriminator="type"),
+]
+SECTION_TYPES = tuple(get_args(c.model_fields["type"].annotation)[0] for c in get_args(get_args(Section)[0]))
+# Every generated site has these (the PRD's required list); hero first, footer last. Hand-written plans may skip some.
+REQUIRED_SECTIONS = ("hero_parallax", "stats_band", "about_split", "card_grid", "parallax_quote", "gallery_masonry",
+                     "testimonials", "faq", "cta_band", "contact", "footer")
+
+
+def section_problems(types: list[str]) -> list[str]:
+    """What a generated site map is missing from REQUIRED_SECTIONS, or gets wrong about their order."""
+    problems = [f"add a {t} section" for t in REQUIRED_SECTIONS if t not in types]
+    problems += [f"use only one {t} section" for t in ("hero_parallax", "footer", "contact") if types.count(t) > 1]
+    if types and types[0] != "hero_parallax":
+        problems.append("the first section must be hero_parallax")
+    if types and types[-1] != "footer":
+        problems.append("the last section must be footer")
+    return problems
+
+
+class ImageSlot(Model):
+    id: Slug
+    section: Slug
+    role: Literal[tuple(ROLE_ASPECT)]
+    aspect: Literal[tuple(SIZES)] | None = Field(None, description="Defaults by role; gallery may use 2:3 for portrait images.")
+    width: int | None = Field(None, ge=64, le=4096, multiple_of=16, description="Defaults from aspect.")
+    height: int | None = Field(None, ge=64, le=4096, multiple_of=16, description="Defaults from aspect.")
+    prompt: str
+    negative: str = ""
+    alt: str = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def _fill_size(self):
+        self.aspect = self.aspect or ROLE_ASPECT[self.role]
+        w, h = SIZES[self.aspect]
+        self.width, self.height = self.width or w, self.height or h
+        return self
+
+
+class Labels(Model):
+    """Fixed UI text in the templates; the planner translates it for non-English sites."""
+    skip: str = "Skip to content"
+    menu: str = "Menu"
+    main_nav: str = "Main"
+    next_section: str = "Scroll to the next section"
+    highlights: str = "Highlights"
+    quote: str = "Quote"
+    image_viewer: str = "Image viewer"
+    close: str = "Close"
+    previous: str = "Previous image"
+    next: str = "Next image"
+    address: str = "Address"
+    email: str = "Email"
+    phone: str = "Phone"
+    hours: str = "Hours"
+    map: str = "Map placeholder"
+    name: str = "Name"
+    message: str = "Message"
+    send: str = "Send message"
+    form_sent: str = "Thanks! This demo form does not send messages yet."
+    subscribe: str = "Subscribe"
+    back_to_top: str = "Back to top"
+    rights: str = "All rights reserved."
+    privacy: str = "Privacy policy"
+    back_home: str = "Back to the home page"
+
+
+class Seo(Model):
+    title: str
+    description: str
+    og_image: Slug | None = None
+
+
+class VideoPlan(Model):
+    slot: Slug = Field(description="The image slot the clip animates; that image is its first frame and poster.")
+    motion: str = Field(description="What moves in the clip, for the image-to-video prompt.")
+
+
+PLACEHOLDER = re.compile(r"\{[a-z]+\}")
+
+
+class PolicyPart(Model):
+    heading: str
+    text: list[str] = Field(min_length=1, description="Paragraphs in order; one that starts with '- ' is a list item.")
+
+
+class Privacy(Model):
+    """The privacy policy page in the site language. {name} stands for the site name; `updated` holds {month}, {day}
+    and {year}. Bundled for common languages; the Layout Planner translates it for the others."""
+    updated: str
+    months: list[str] = Field(min_length=12, max_length=12)
+    intro: list[str] = Field(min_length=1)
+    parts: list[PolicyPart] = Field(min_length=1)
+    contact: str
+
+
+def privacy_problems(privacy: Privacy, english: Privacy) -> list[str]:
+    """Where a translation lost the English text's shape: parts, paragraphs, list items or placeholders."""
+    if len(privacy.parts) != len(english.parts):
+        return [f"keep all {len(english.parts)} parts, in order"]
+    pairs = [("intro", privacy.intro, english.intro)] + [(f"part {i + 1} ({e.heading})", p.text, e.text)
+                                                         for i, (p, e) in enumerate(zip(privacy.parts, english.parts))]
+    problems = [f"{where}: keep its {len(e)} paragraphs and list items, in order" for where, t, e in pairs if len(t) != len(e)]
+    lines = [(f"{where}, paragraph {i + 1}", t, e) for where, ts, es in pairs if len(ts) == len(es) for i, (t, e) in enumerate(zip(ts, es))]
+    for where, t, e in [("updated", privacy.updated, english.updated), *lines]:
+        if sorted(PLACEHOLDER.findall(t)) != sorted(PLACEHOLDER.findall(e)):
+            problems.append(f"{where}: keep the placeholders {' '.join(PLACEHOLDER.findall(e)) or '(none)'} exactly as written")
+        if t.startswith("- ") != e.startswith("- "):
+            problems.append(f"{where}: {'start with' if e.startswith('- ') else 'do not start with'} '- ' like the English")
+    return problems
+
+
+def walk(obj, name=""):
+    """Yield (field name, value) for obj and everything nested in it; list items carry their list's field name."""
+    yield name, obj
+    if isinstance(obj, BaseModel):
+        for field in type(obj).model_fields:
+            yield from walk(getattr(obj, field), field)
+    elif isinstance(obj, list):
+        for value in obj:
+            yield from walk(value, name)
+
+
+class PlanBody(Model):
+    """Everything in a plan except `site`: what the Layout Planner writes, since name and theme come from the PRD."""
+    nav: list[Link] = []
+    nav_cta: Link | None = None
+    sections: list[Section] = Field(min_length=1)
+    images: list[ImageSlot] = []
+    seo: Seo
+    labels: Labels = Labels()
+    video: VideoPlan | None = None
+
+    @model_validator(mode="after")
+    def _check_references(self):
+        section_ids = [s.id for s in self.sections]
+        slot_ids = [i.id for i in self.images]
+        for kind, ids in (("section", section_ids), ("image", slot_ids)):
+            dupes = sorted({i for i in ids if ids.count(i) > 1})
+            if dupes:
+                raise ValueError(f"duplicate {kind} ids: {', '.join(dupes)}")
+
+        image_refs, links = set(), []
+        for name, value in walk([self.nav, self.nav_cta, self.sections, self.seo]):
+            if isinstance(value, Link):
+                links.append(value)
+            elif name in ("image", "images", "og_image") and isinstance(value, str):
+                image_refs.add(value)
+
+        if self.video:
+            image_refs.add(self.video.slot)
+        problems = []
+        if missing := sorted(image_refs - set(slot_ids)):
+            problems.append(f"images referenced but not defined in images[]: {', '.join(missing)} (defined: {', '.join(slot_ids) or 'none'})")
+        if dead := sorted({l.target for l in links if l.is_section} - set(section_ids)):
+            problems.append(f"links point to unknown sections: {', '.join(dead)} (section ids: {', '.join(section_ids)})")
+        if orphans := sorted({i.section for i in self.images} - set(section_ids)):
+            problems.append(f"image slots name unknown sections: {', '.join(orphans)} (section ids: {', '.join(section_ids)})")
+        if problems:
+            raise ValueError("; ".join(problems))
+        return self
+
+    def slot(self, slot_id: str) -> ImageSlot:
+        return next(i for i in self.images if i.id == slot_id)
+
+
+class Plan(PlanBody):
+    site: Site
+    privacy: Privacy | None = None  # None: the bundled text for the site language, else English

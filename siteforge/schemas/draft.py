@@ -1,0 +1,220 @@
+# SiteForge (ComfyUI-WebBuilder) by Geekatplay Studio - Vladimir Chopine, https://geekatplay.com
+"""What the Layout Planner LLM writes: a plan body with every image described inline where a section uses it.
+Local models get id cross-references wrong, so code assigns image ids and roles, trims to the image budget and
+repairs link targets instead of sending the plan back."""
+from typing import Annotated, Literal, Union
+
+from pydantic import Field, create_model
+from pydantic.json_schema import SkipJsonSchema
+
+from .plan import (SIZES, TARGET, AboutSplit, Card, CardGrid, Contact, CtaBand, Faq, FeatureIcons, Footer, GalleryMasonry,
+                   HeroParallax, Labels, Link, Model, ParallaxQuote, PlanBody, Pricing, StatsBand, Testimonial, Testimonials,
+                   Timeline)
+
+
+class ImageSpec(Model):
+    prompt: str = Field(description="Text-to-image prompt: subject, setting, composition, lighting, mood, camera. No text in the image.")
+    alt: str = Field(min_length=1, description="One sentence for screen readers, in the site language.")
+    negative: str = "text, watermark, logo"
+    aspect: Literal[tuple(SIZES)] | None = Field(None, description="Leave out, except 2:3 for a portrait-format gallery image.")
+
+
+class Headed(Model):
+    """Sections whose templates show a visible h2. Required here, so a schema-constrained model has to write one
+    instead of leaving the page without an outline."""
+    heading: str = Field(min_length=1)
+
+
+class HeroDraft(HeroParallax):
+    images: list[ImageSpec] = Field(min_length=1, max_length=2, description="Background first, then the foreground subject on a plain sky.")
+
+
+class AboutDraft(Headed, AboutSplit):
+    image: ImageSpec
+
+
+class CardDraft(Card):
+    image: ImageSpec
+
+
+class CardGridDraft(Headed, CardGrid):
+    items: list[CardDraft] = Field(min_length=1)
+
+
+class QuoteDraft(ParallaxQuote):
+    image: ImageSpec
+
+
+class GalleryDraft(Headed, GalleryMasonry):
+    images: list[ImageSpec] = []
+
+
+class TestimonialDraft(Testimonial):
+    image: ImageSpec | None = None
+
+
+class TestimonialsDraft(Headed, Testimonials):
+    items: list[TestimonialDraft] = Field(min_length=1)
+
+
+class CtaDraft(Headed, CtaBand):
+    image: ImageSpec | None = None
+
+
+class FeatureIconsDraft(Headed, FeatureIcons):
+    pass
+
+
+class TimelineDraft(Headed, Timeline):
+    pass
+
+
+class PricingDraft(Headed, Pricing):
+    pass
+
+
+class FaqDraft(Headed, Faq):
+    pass
+
+
+class ContactDraft(Headed, Contact):
+    pass
+
+
+class FooterDraft(Footer):
+    copyright: SkipJsonSchema[str] = ""  # the template writes it, so a model cannot get the year or the name wrong
+
+
+DraftSection = Annotated[
+    Union[HeroDraft, StatsBand, AboutDraft, CardGridDraft, FeatureIconsDraft, QuoteDraft, GalleryDraft,
+          TimelineDraft, TestimonialsDraft, PricingDraft, FaqDraft, CtaDraft, ContactDraft, FooterDraft],
+    Field(discriminator="type"),
+]
+
+
+class SeoDraft(Model):
+    title: str
+    description: str
+
+
+class PlanDraft(Model):
+    nav: list[Link] = []
+    nav_cta: Link | None = None
+    sections: list[DraftSection] = Field(min_length=1)
+    seo: SeoDraft
+    labels: Labels = Labels()
+
+
+# For non-English sites every label is required, so the model has to write each one out instead of skipping the
+# block and leaving the English defaults.
+RequiredLabels = create_model("RequiredLabels", __base__=Model, **{name: (str, ...) for name in Labels.model_fields})
+
+
+class TranslatedPlanDraft(PlanDraft):
+    labels: RequiredLabels
+
+
+def _is_link(obj) -> bool:
+    return isinstance(obj, dict) and isinstance(obj.get("target"), str) and "label" in obj
+
+
+def repair_links(data: dict) -> dict:
+    """Point every link in a raw draft at something real: drop a leading #, map a section type to its id, drop dead
+    links from lists, and send a dead single link (a button) to the contact section."""
+    sections = [s for s in data.get("sections", []) if isinstance(s, dict)]
+    ids = [s.get("id") for s in sections]
+    by_type = {s.get("type"): s.get("id") for s in sections}
+    fallback = by_type.get("contact") or by_type.get("cta_band") or (ids[0] if ids else "top")
+
+    def resolve(link) -> bool:
+        target = link["target"].strip().removeprefix("#")
+        if target in ids or (":" in target and TARGET.fullmatch(target)):
+            link["target"] = target
+            return True
+        if target in by_type:
+            link["target"] = by_type[target]
+            return True
+        return False
+
+    def walk(obj):
+        items = obj.items() if isinstance(obj, dict) else enumerate(obj) if isinstance(obj, list) else ()
+        for key, value in list(items):
+            if isinstance(value, list) and value and all(_is_link(v) for v in value):
+                obj[key] = [v for v in value if resolve(v)]
+            elif _is_link(value):
+                if not resolve(value):
+                    value["target"] = fallback
+            else:
+                walk(value)
+
+    walk(data)
+    return data
+
+
+def _removals(sections: list[dict]):
+    """Image removals, cheapest loss first; each call drops one image. Lazy, so counts are read after earlier removals."""
+    of = lambda t: [s for s in sections if s["type"] == t]  # noqa: E731
+    for s in of("testimonials"):
+        for item in reversed(s["items"]):
+            if item.get("image"):
+                yield lambda item=item: item.update(image=None)
+    for s in of("gallery_masonry"):
+        for _ in range(len(s["images"]) - 3):
+            yield s["images"].pop
+    for s in of("card_grid"):
+        for _ in range(len(s["items"]) - 3):
+            yield s["items"].pop
+    for s in of("cta_band"):
+        if s.get("image"):
+            yield lambda s=s: s.update(image=None)
+    for s in of("gallery_masonry"):
+        for _ in range(len(s["images"])):
+            yield s["images"].pop
+    for s in of("hero_parallax"):
+        for _ in range(len(s["images"]) - 1):
+            yield s["images"].pop
+
+
+def to_plan_body(draft: PlanDraft, budget: int) -> PlanBody:
+    """Give every inline image an id and a role, trim to `budget` images, and fill thin galleries with other images."""
+    data = draft.model_dump(mode="json")
+    sections = data["sections"]
+
+    def count() -> int:
+        n = 0
+        for s in sections:
+            n += len(s.get("images") or []) if s["type"] in ("hero_parallax", "gallery_masonry") else 0
+            n += sum(1 for i in s.get("items", []) if isinstance(i, dict) and i.get("image"))
+            n += 1 if isinstance(s.get("image"), dict) else 0
+        return n
+
+    removals = _removals(sections)
+    while count() > budget and (step := next(removals, None)):
+        step()
+
+    slots = []
+
+    def add(spec: dict, section: dict, role: str) -> str:
+        slot_id = f"{section['id'][:40]}-{sum(1 for x in slots if x['section'] == section['id']) + 1}"
+        slots.append({"id": slot_id, "section": section["id"], "role": role, **spec})
+        return slot_id
+
+    for s in sections:
+        if s["type"] == "hero_parallax":
+            s["images"] = [add(spec, s, "parallax_background" if i == 0 else "parallax_foreground") for i, spec in enumerate(s["images"])]
+        elif s["type"] == "gallery_masonry":
+            s["images"] = [add(spec, s, "gallery") for spec in s["images"]]
+        elif s["type"] in ("card_grid", "testimonials"):
+            for item in s["items"]:
+                if item.get("image"):
+                    item["image"] = add(item["image"], s, "card" if s["type"] == "card_grid" else "portrait")
+        elif isinstance(s.get("image"), dict):
+            s["image"] = add(s["image"], s, {"about_split": "card", "parallax_quote": "banner", "cta_band": "banner"}[s["type"]])
+
+    others = [x["id"] for x in slots if x["role"] in ("card", "banner")] or [x["id"] for x in slots]
+    for s in sections:
+        if s["type"] == "gallery_masonry" and len(s["images"]) < 3:
+            s["images"] += [i for i in others if i not in s["images"]][:3 - len(s["images"])]
+
+    hero = next((x["id"] for x in slots if x["role"] == "parallax_background"), None)
+    return PlanBody.model_validate({**data, "images": slots, "seo": {**data["seo"], "og_image": hero}})

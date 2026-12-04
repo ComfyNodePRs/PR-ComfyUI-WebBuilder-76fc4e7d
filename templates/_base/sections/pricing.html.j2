@@ -1,0 +1,19 @@
+<section id="{{ s.id }}" class="section"{{ m.labelled(s) }}>
+  <div class="container">
+    {{ m.head(s, center=True) }}
+    <ul class="tiers">
+      {% for t in s.tiers %}
+      <li class="tier panel{{ ' tier--featured' if t.featured }}" data-reveal style="--i:{{ loop.index0 }}">
+        <h3 class="tier__name">{{ t.name }}</h3>
+        <p class="tier__price"><strong>{{ t.price }}</strong>{% if t.period %} <span>{{ t.period }}</span>{% endif %}</p>
+        {% if t.features %}
+        <ul class="ticks">
+          {% for f in t.features %}<li>{{ f }}</li>{% endfor %}
+        </ul>
+        {% endif %}
+        {{ m.link(t.cta, "btn " ~ ("btn--primary" if t.featured else "btn--ghost") ~ " tier__cta") }}
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>

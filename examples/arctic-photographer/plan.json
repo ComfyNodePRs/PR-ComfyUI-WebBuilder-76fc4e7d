@@ -1,0 +1,381 @@
+{
+  "nav": [
+    {
+      "label": "Home",
+      "target": "hero_parallax"
+    },
+    {
+      "label": "About",
+      "target": "about_split"
+    },
+    {
+      "label": "Gallery",
+      "target": "gallery_masonry"
+    },
+    {
+      "label": "Contact",
+      "target": "contact"
+    }
+  ],
+  "nav_cta": {
+    "label": "Book a Expedition",
+    "target": "contact"
+  },
+  "sections": [
+    {
+      "type": "hero_parallax",
+      "id": "hero_parallax",
+      "eyebrow": "",
+      "heading": "Arctic Lumina",
+      "intro": "",
+      "subheading": "Capturing the silent dance of light and life in the frozen north",
+      "cta": {
+        "label": "View Full Gallery",
+        "target": "gallery_masonry"
+      },
+      "cta_secondary": null,
+      "images": [
+        "hero_parallax-1",
+        "hero_parallax-2"
+      ]
+    },
+    {
+      "type": "stats_band",
+      "id": "stats_band",
+      "eyebrow": "",
+      "heading": "",
+      "intro": "",
+      "items": [
+        {
+          "value": 500.0,
+          "decimals": 0,
+          "prefix": "",
+          "suffix": "",
+          "label": "Arctic photos"
+        },
+        {
+          "value": 20.0,
+          "decimals": 0,
+          "prefix": "",
+          "suffix": "",
+          "label": "Expeditions"
+        },
+        {
+          "value": 5.0,
+          "decimals": 0,
+          "prefix": "",
+          "suffix": "",
+          "label": "National Geographic features"
+        }
+      ]
+    },
+    {
+      "type": "about_split",
+      "id": "about_split",
+      "eyebrow": "",
+      "heading": "Born in Reykjavik",
+      "intro": "",
+      "text": [
+        "Born in Reykjavik, I've spent 10 years capturing the Arctic's delicate balance. I don't photograph the cold—I photograph the warmth in the stillness."
+      ],
+      "bullets": [],
+      "image": "about_split-1",
+      "image_side": "right"
+    },
+    {
+      "type": "card_grid",
+      "id": "card_grid",
+      "eyebrow": "",
+      "heading": "Signature Projects",
+      "intro": "",
+      "items": [
+        {
+          "title": "Northern Lights Over Vatnajökull Glacier",
+          "text": "Aurora borealis illuminating Iceland's largest glacier",
+          "image": "card_grid-1",
+          "meta": ""
+        },
+        {
+          "title": "Arctic Fox Family at Midnight",
+          "text": "A family of arctic foxes in their natural habitat",
+          "image": "card_grid-2",
+          "meta": ""
+        },
+        {
+          "title": "Midnight Sun Reflections in Jökulsárlón",
+          "text": "Sunset on diamond beach with glacier lagoon",
+          "image": "card_grid-3",
+          "meta": ""
+        }
+      ]
+    },
+    {
+      "type": "parallax_quote",
+      "id": "parallax_quote",
+      "eyebrow": "",
+      "heading": "",
+      "intro": "",
+      "quote": "In the Arctic, even the silence speaks of life.",
+      "attribution": "",
+      "image": "parallax_quote-1"
+    },
+    {
+      "type": "gallery_masonry",
+      "id": "gallery_masonry",
+      "eyebrow": "",
+      "heading": "Gallery",
+      "intro": "",
+      "images": [
+        "gallery_masonry-1",
+        "gallery_masonry-2",
+        "gallery_masonry-3"
+      ]
+    },
+    {
+      "type": "testimonials",
+      "id": "testimonials",
+      "eyebrow": "",
+      "heading": "In Praise of the North",
+      "intro": "",
+      "items": [
+        {
+          "quote": "Arctic Lumina’s work redefined my understanding of Arctic beauty.",
+          "name": "Dr. Elara Voss",
+          "role": "Arctic Ecologist",
+          "image": null
+        },
+        {
+          "quote": "A breathtaking archive of the North's soul.",
+          "name": "The Guardian",
+          "role": "Art Critic",
+          "image": null
+        }
+      ]
+    },
+    {
+      "type": "faq",
+      "id": "faq",
+      "eyebrow": "",
+      "heading": "Frequently Asked Questions",
+      "intro": "",
+      "items": [
+        {
+          "question": "How long does a shoot take?",
+          "answer": "3-5 days per expedition."
+        },
+        {
+          "question": "Do you offer prints?",
+          "answer": "Yes, limited edition archival prints."
+        },
+        {
+          "question": "What's your next destination?",
+          "answer": "Svalbard, 2024."
+        },
+        {
+          "question": "Can I collaborate on a project?",
+          "answer": "Reach out for custom projects and partnerships."
+        }
+      ]
+    },
+    {
+      "type": "cta_band",
+      "id": "cta_band",
+      "eyebrow": "",
+      "heading": "Capture the Arctic's Soul",
+      "intro": "",
+      "text": "",
+      "cta": {
+        "label": "Book a Private Expedition",
+        "target": "contact"
+      },
+      "image": null
+    },
+    {
+      "type": "contact",
+      "id": "contact",
+      "eyebrow": "",
+      "heading": "Get in Touch",
+      "intro": "",
+      "text": "",
+      "address": [
+        "Reykjavik, Iceland"
+      ],
+      "email": "hello@arcticlumina.is",
+      "phone": "+354 888-0000",
+      "hours": "Mon-Fri 9am-5pm GMT",
+      "socials": []
+    },
+    {
+      "type": "footer",
+      "id": "footer",
+      "eyebrow": "",
+      "heading": "",
+      "intro": "",
+      "tagline": "",
+      "columns": [],
+      "newsletter": "Subscribe to our newsletter for Arctic photography updates and exclusive content. Your email is safe with us. No spam, just pure northern light inspiration. Unsubscribe anytime with one click in your inbox. [Subscribe now]"
+    }
+  ],
+  "images": [
+    {
+      "id": "hero_parallax-1",
+      "section": "hero_parallax",
+      "role": "parallax_background",
+      "aspect": "21:9",
+      "width": 2048,
+      "height": 880,
+      "prompt": "Wide landscape of northern lights over a frozen Icelandic glacier at twilight, soft blue-white light, 35mm lens, shallow depth of field, cinematic composition with snow-covered rocks in foreground",
+      "negative": "text, watermark, logo",
+      "alt": "Northern lights over frozen glacier in Iceland at twilight"
+    },
+    {
+      "id": "hero_parallax-2",
+      "section": "hero_parallax",
+      "role": "parallax_foreground",
+      "aspect": "21:9",
+      "width": 2048,
+      "height": 880,
+      "prompt": "Arctic fox standing on a snow-covered rock, looking into the distance, soft blue-white light, shallow depth of field, cinematic close-up",
+      "negative": "text, watermark, logo",
+      "alt": "Arctic fox in the Icelandic wilderness"
+    },
+    {
+      "id": "about_split-1",
+      "section": "about_split",
+      "role": "card",
+      "aspect": "4:3",
+      "width": 1024,
+      "height": 768,
+      "prompt": "Photographer in a dark coat standing on a snowy Icelandic hilltop, looking at northern lights, soft blue-white light, cinematic",
+      "negative": "text, watermark, logo",
+      "alt": "Photographer capturing northern lights in Iceland"
+    },
+    {
+      "id": "card_grid-1",
+      "section": "card_grid",
+      "role": "card",
+      "aspect": "4:3",
+      "width": 1024,
+      "height": 768,
+      "prompt": "Northern lights reflected in icy glacier surface, soft blue-white light, shallow depth of field",
+      "negative": "text, watermark, logo",
+      "alt": "Northern lights on Vatnajökull Glacier"
+    },
+    {
+      "id": "card_grid-2",
+      "section": "card_grid",
+      "role": "card",
+      "aspect": "4:3",
+      "width": 1024,
+      "height": 768,
+      "prompt": "Arctic foxes resting on snow with northern lights in background, soft blue-white light",
+      "negative": "text, watermark, logo",
+      "alt": "Arctic fox family in Iceland"
+    },
+    {
+      "id": "card_grid-3",
+      "section": "card_grid",
+      "role": "card",
+      "aspect": "4:3",
+      "width": 1024,
+      "height": 768,
+      "prompt": "Midnight sun reflecting on black sand beach with glacier lagoon, soft blue-white light",
+      "negative": "text, watermark, logo",
+      "alt": "Midnight sun at Jökulsárlón"
+    },
+    {
+      "id": "parallax_quote-1",
+      "section": "parallax_quote",
+      "role": "banner",
+      "aspect": "16:9",
+      "width": 1536,
+      "height": 864,
+      "prompt": "Wide landscape of frozen Icelandic tundra with distant northern lights, soft blue-white light, cinematic",
+      "negative": "text, watermark, logo",
+      "alt": "Frozen tundra with northern lights"
+    },
+    {
+      "id": "gallery_masonry-1",
+      "section": "gallery_masonry",
+      "role": "gallery",
+      "aspect": "3:2",
+      "width": 1216,
+      "height": 832,
+      "prompt": "Close-up of arctic fox fur with northern lights in background, soft blue-white light",
+      "negative": "text, watermark, logo",
+      "alt": "Arctic fox fur close-up with northern lights"
+    },
+    {
+      "id": "gallery_masonry-2",
+      "section": "gallery_masonry",
+      "role": "gallery",
+      "aspect": "3:2",
+      "width": 1216,
+      "height": 832,
+      "prompt": "Aurora borealis over a frozen lake in Iceland, soft blue-white light",
+      "negative": "text, watermark, logo",
+      "alt": "Aurora borealis over frozen lake"
+    },
+    {
+      "id": "gallery_masonry-3",
+      "section": "gallery_masonry",
+      "role": "gallery",
+      "aspect": "3:2",
+      "width": 1216,
+      "height": 832,
+      "prompt": "Snow-covered Icelandic mountains under northern lights, soft blue-white light",
+      "negative": "text, watermark, logo",
+      "alt": "Snowy mountains under northern lights"
+    }
+  ],
+  "seo": {
+    "title": "Arctic Lumina | Arctic Wildlife Photography",
+    "description": "Capturing the silent dance of light and life in the frozen north with stunning Arctic wildlife photography. Explore rare northern lights and arctic fox visuals from Iceland.",
+    "og_image": "hero_parallax-1"
+  },
+  "labels": {
+    "skip": "Skip to content",
+    "menu": "Menu",
+    "main_nav": "Main",
+    "next_section": "Scroll to the next section",
+    "highlights": "Highlights",
+    "quote": "Quote",
+    "image_viewer": "Image viewer",
+    "close": "Close",
+    "previous": "Previous image",
+    "next": "Next image",
+    "address": "Address",
+    "email": "Email",
+    "phone": "Phone",
+    "hours": "Hours",
+    "map": "Map placeholder",
+    "name": "Name",
+    "message": "Message",
+    "send": "Send message",
+    "form_sent": "Thanks! This demo form does not send messages yet.",
+    "subscribe": "Subscribe to Newsletter",
+    "back_to_top": "Back to Top"
+  },
+  "site": {
+    "name": "Arctic Lumina",
+    "tagline": "Capturing the silent dance of light and life in the frozen north",
+    "language": "en",
+    "template": "dark-cinematic",
+    "theme": {
+      "colors": {
+        "bg": "#0a0e17",
+        "surface": "#1a202e",
+        "primary": "#8a9cff",
+        "accent": "#ff9f43",
+        "text": "#e6e6f2",
+        "muted": "#a0a8c0"
+      },
+      "fonts": {
+        "heading": "Playfair Display",
+        "body": "Cormorant Garamond"
+      },
+      "radius": 16,
+      "motion": "high"
+    }
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "updated": "Ultimo aggiornamento: {day} {month} {year}",
+  "months": ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"],
+  "intro": [
+    "Questa informativa sulla privacy spiega come {name} («noi») tratta i dati personali quando visiti questo sito o ci contatti."
+  ],
+  "parts": [
+    {"heading": "Chi siamo", "text": [
+      "{name} è il titolare dei dati personali descritti in questa informativa. I nostri recapiti si trovano in fondo a questa pagina."
+    ]},
+    {"heading": "Quali dati raccogliamo", "text": [
+      "- Dati che ci fornisci: quando ci scrivi tramite il modulo di contatto, via e-mail o per telefono, o ti iscrivi alla nostra newsletter, riceviamo le informazioni che scegli di condividere, come nome, indirizzo e-mail e messaggio.",
+      "- Dati tecnici: come per ogni sito web, il server che ospita questo sito può registrare dati di log standard, come indirizzo IP, tipo di browser, pagine richieste e orario della visita. Li usiamo solo per mantenere il sito sicuro e funzionante.",
+      "Tramite questo sito non chiediamo dati sensibili, come i dati sanitari."
+    ]},
+    {"heading": "Come usiamo i tuoi dati", "text": [
+      "Usiamo i dati personali solo per:",
+      "- rispondere alle tue domande e richieste;",
+      "- fornire i servizi che ci chiedi;",
+      "- inviarti la newsletter a cui ti sei iscritto, finché non annulli l’iscrizione;",
+      "- mantenere il sito sicuro e risolvere i problemi;",
+      "- adempiere ai nostri obblighi di legge.",
+      "Quando si applica il GDPR o una legge analoga, ci basiamo sul tuo consenso (per la newsletter), su misure precontrattuali adottate su tua richiesta, sul nostro legittimo interesse a gestire e proteggere questo sito e sui nostri obblighi di legge."
+    ]},
+    {"heading": "Cookie e tracciamento", "text": [
+      "Questo sito non installa cookie e non usa strumenti di analisi, pubblicità o tracciamento dei social network. Se ne aggiungeremo, aggiorneremo questa informativa e chiederemo il tuo consenso quando la legge lo richiede."
+    ]},
+    {"heading": "Condivisione dei dati", "text": [
+      "Non vendiamo né affittiamo i tuoi dati personali. Li condividiamo solo con i fornitori che ci aiutano a gestire questo sito e a comunicare con te, come i nostri fornitori di hosting e posta elettronica, che possono usarli solo secondo le nostre istruzioni, e con le autorità pubbliche quando la legge lo richiede. Quando un fornitore tratta dati fuori dal tuo paese, adottiamo le garanzie previste dalla legge."
+    ]},
+    {"heading": "Per quanto tempo li conserviamo", "text": [
+      "Conserviamo messaggi e recapiti solo per il tempo necessario a risponderti e a dare seguito alla richiesta, e i dati della newsletter fino alla cancellazione dell’iscrizione. I log del server sono conservati per un breve periodo, salvo che servano per indagare su un incidente di sicurezza."
+    ]},
+    {"heading": "I tuoi diritti", "text": [
+      "A seconda di dove vivi, potresti avere il diritto di:",
+      "- chiedere una copia dei dati personali che conserviamo su di te;",
+      "- farli correggere o cancellare;",
+      "- opporti al loro utilizzo o chiederne la limitazione;",
+      "- revocare il consenso in qualsiasi momento, ad esempio annullando l’iscrizione alla newsletter;",
+      "- ricevere i tuoi dati in un formato portabile;",
+      "- presentare un reclamo all’autorità di protezione dei dati del tuo paese.",
+      "Per esercitare uno di questi diritti, contattaci tramite i recapiti indicati sotto. Esercitarli non comporterà per te alcuno svantaggio."
+    ]},
+    {"heading": "Minori", "text": [
+      "Questo sito non è rivolto ai minori di 16 anni e non raccogliamo consapevolmente i loro dati personali."
+    ]},
+    {"heading": "Sicurezza", "text": [
+      "Adottiamo misure tecniche e organizzative ragionevoli per proteggere i dati personali. Nessuna trasmissione via internet è del tutto sicura, quindi non possiamo garantire una sicurezza assoluta."
+    ]},
+    {"heading": "Modifiche a questa informativa", "text": [
+      "Potremmo aggiornare questa informativa di tanto in tanto. La data in cima alla pagina indica l’ultima modifica."
+    ]}
+  ],
+  "contact": "Contatti"
+}
