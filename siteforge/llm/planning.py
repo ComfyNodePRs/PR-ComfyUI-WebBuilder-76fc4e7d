@@ -6,11 +6,10 @@ from ..builder.export import without_slots
 from ..builder.render import bundled_privacy
 from ..schemas.draft import PlanDraft, TranslatedPlanDraft, repair_links, to_plan_body
 from ..schemas.plan import LAYOUTS, Labels, Plan, PlanBody, Privacy, Site, VideoPlan, privacy_problems, section_problems
-from ..schemas.prd import Prd, PrdReply, prd_problems
+from ..schemas.prd import VIDEO_HOSTS, Prd, PrdReply, prd_problems
 from .ollama_client import LLMConfig, chat_json
 
 PROMPTS = Path(__file__).resolve().parent / "prompts"
-VIDEO_HOSTS = {"hero": "hero_parallax", "about": "about_split", "quote": "parallax_quote"}
 
 
 def _brief_text(brief: dict) -> str:
@@ -58,7 +57,10 @@ def plan_layout(cfg: LLMConfig, brief: dict, prd: Prd) -> Plan:
     english = brief["language"].split("-")[0] == "en"
 
     def problems(draft: PlanDraft) -> list[str]:
-        found = section_problems([s.type for s in draft.sections])
+        types = [s.type for s in draft.sections]
+        found = section_problems(types)
+        if prd.video and VIDEO_HOSTS[prd.video.place] not in types:
+            found.append(f"keep the site map's {VIDEO_HOSTS[prd.video.place]} section: the video plays there")
         if not english and draft.labels.model_dump() == Labels().model_dump():
             found.append(f"translate every value in labels into {brief['language']}")
         return found

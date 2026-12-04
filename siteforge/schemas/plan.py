@@ -42,6 +42,8 @@ LAYOUTS = {
     "faq": ("accordion", "side"),
     "stats_band": ("band", "cards"),
     "timeline": ("vertical", "horizontal"),
+    "story": ("side", "column"),
+    "chapters": ("wide", "alternate"),
 }
 TEMPLATE_LAYOUTS = {
     "dark-cinematic": {"gallery_masonry": "slideshow"},
@@ -358,6 +360,24 @@ class Faq(SectionBase):
     items: list[FaqItem] = Field(min_length=1)
 
 
+class Story(SectionBase):
+    type: Literal["story"]
+    lede: str = Field("", description="One or two sentences set large beside or above the story.")
+    text: list[str] = Field(min_length=1, description="Paragraphs.")
+    signature: str = ""
+
+
+class Chapter(Model):
+    title: str
+    text: str
+    image: Slug
+
+
+class Chapters(SectionBase):
+    type: Literal["chapters"]
+    items: list[Chapter] = Field(min_length=1)
+
+
 class CtaBand(SectionBase):
     type: Literal["cta_band"]
     text: str = ""
@@ -390,17 +410,17 @@ class Footer(SectionBase):
 
 Section = Annotated[
     Union[HeroParallax, StatsBand, AboutSplit, CardGrid, FeatureIcons, ParallaxQuote, GalleryMasonry,
-          Timeline, Testimonials, Pricing, Menu, Steps, Team, Faq, CtaBand, Contact, Footer],
+          Timeline, Testimonials, Pricing, Menu, Steps, Team, Faq, Story, Chapters, CtaBand, Contact, Footer],
     Field(discriminator="type"),
 ]
 SECTION_TYPES = tuple(get_args(c.model_fields["type"].annotation)[0] for c in get_args(get_args(Section)[0]))
-# Every generated site has these; the PRD Writer picks the rest for the subject. Hero first, footer last.
-REQUIRED_SECTIONS = ("hero_parallax", "about_split", "cta_band", "contact", "footer")
+# The page's h1 and its copyright line with the privacy link; the brief decides every other section.
+REQUIRED_SECTIONS = ("hero_parallax", "footer")
 
 
 def section_problems(types: list[str]) -> list[str]:
     """What a generated site map is missing from REQUIRED_SECTIONS, or gets wrong about their order."""
-    problems = [f"add {'an' if t[0] in 'aeiou' else 'a'} {t} section" for t in REQUIRED_SECTIONS if t not in types]
+    problems = [f"add a {t} section" for t in REQUIRED_SECTIONS if t not in types]
     problems += [f"use only one {t} section" for t in ("hero_parallax", "footer", "contact") if types.count(t) > 1]
     if types and types[0] != "hero_parallax":
         problems.append("the first section must be hero_parallax")

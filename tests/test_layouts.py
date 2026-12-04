@@ -11,7 +11,8 @@ from siteforge.schemas.plan import LAYOUTS, TEMPLATES, Plan
 
 # the class each layout puts on the page
 MARK = {"about_split": "about--{}", "card_grid": "cards--{}", "feature_icons": "features--{}", "gallery_masonry": "gallery--{}",
-        "testimonials": "testimonials--{}", "stats_band": "stats__grid--{}", "timeline": "timeline--{}"}
+        "testimonials": "testimonials--{}", "stats_band": "stats__grid--{}", "timeline": "timeline--{}", "story": "story--{}",
+        "chapters": "chapters--{}"}
 TEA = [
     {"type": "menu", "id": "menu", "heading": "Tea and sweets", "groups": [
         {"title": "Matcha", "items": [{"name": "Usucha", "price": "1,200 yen", "description": "Thin whisked matcha", "tag": "Seasonal"},
@@ -27,7 +28,12 @@ TEA = [
 def with_sections(plan_data, template, layout_of=lambda t: None):
     data = json.loads(json.dumps(plan_data))
     data["site"]["template"] = template
-    data["sections"][-1:-1] = TEA
+    slots = [i["id"] for i in data["images"]]
+    story = [{"type": "story", "id": "our-story", "heading": "Thirty years of tea", "lede": "It began with one kettle.",
+              "text": ["Grandmother opened the door in 1994.", "The garden came later."], "signature": "Aiko"},
+             {"type": "chapters", "id": "the-making", "heading": "From leaf to cup",
+              "items": [{"title": "Picking", "text": "By hand, at dawn.", "image": slots[0]}, {"title": "Grinding", "text": "On stone.", "image": slots[1]}]}]
+    data["sections"][-1:-1] = TEA + story
     for s in data["sections"]:
         s["layout"] = layout_of(s["type"])
     return Plan.model_validate(data)
@@ -44,6 +50,8 @@ def test_every_layout_renders_in_every_template(plan_data, tmp_path, template, p
     assert '<span class="menu__price">1,200 yen</span>' in html and '<span class="menu__tag">Seasonal</span>' in html
     assert '<span class="step__num" aria-hidden="true">02</span>' in html
     assert '<span class="member__portrait member__initials" aria-hidden="true">AT</span>' in html
+    assert '<p class="story__lede" data-reveal>It began with one kettle.</p>' in html and '<p class="story__sign" data-reveal>Aiko</p>' in html
+    assert '<span class="chapter__num" aria-hidden="true">02</span>' in html
     assert check_site(tmp_path) == []
 
 

@@ -1,0 +1,15 @@
+{% set lay = plan.layout(s) %}
+<section id="{{ s.id }}" class="section story story--{{ lay }}"{{ m.labelled(s) }}>
+  <div class="container story__grid">
+    <div class="story__head">
+      {{ m.head(s, center=lay == "column") }}
+      {% if s.lede %}<p class="story__lede" data-reveal>{{ s.lede }}</p>{% endif %}
+    </div>
+    <div class="story__body">
+      {% for p in s.text %}
+      <p data-reveal>{{ p }}</p>
+      {% endfor %}
+      {% if s.signature %}<p class="story__sign" data-reveal>{{ s.signature }}</p>{% endif %}
+    </div>
+  </div>
+</section>

@@ -40,3 +40,13 @@ def test_repair_links(draft_data):
     assert repaired["nav_cta"]["target"] == contact
     assert repaired["nav"][-1]["target"] == "gallery"
     PlanDraft.model_validate(repaired)
+
+
+def test_chapters_get_banner_images_and_keep_two_under_a_tight_budget(draft_data):
+    spec = {"prompt": "a kettle on a fire", "alt": "A kettle"}
+    draft_data["sections"].insert(1, {"type": "chapters", "id": "the-making", "heading": "From leaf to cup",
+                                      "items": [{"title": t, "text": "Then this.", "image": spec} for t in ("Picking", "Rolling", "Firing")]})
+    body = to_plan_body(PlanDraft.model_validate(draft_data), budget=99)
+    assert [body.slot(i.image).role for i in body.sections[1].items] == ["banner"] * 3
+    body = to_plan_body(PlanDraft.model_validate(draft_data), budget=6)
+    assert [i.title for i in body.sections[1].items] == ["Picking", "Rolling"]

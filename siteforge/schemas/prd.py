@@ -20,6 +20,10 @@ class PrdSection(Model):
     layout: Literal[LAYOUT_NAMES] = Field("standard", description="One of the layouts the guide lists for this section type; standard for types with one layout.")
 
 
+# The section type whose picture each video place animates.
+VIDEO_HOSTS = {"hero": "hero_parallax", "about": "about_split", "quote": "parallax_quote"}
+
+
 class PrdVideo(Model):
     place: Literal["hero", "about", "quote"] = Field(description="hero: behind the headline; about: in the about section's picture frame; quote: behind the quote.")
     motion: str = Field(description="What moves in the shot, in one sentence, for an image-to-video model.")
@@ -35,7 +39,7 @@ class Prd(Model):
     theme: Theme
     image_style: str = Field(description="One shared style phrase appended to every image prompt, so all images match.")
     logo_symbols: list[str] = Field([], description="Three simple symbol ideas for the logo mark, each one flat shape drawn from the subject.")
-    sections: list[PrdSection] = Field(min_length=8, description="The site map, top to bottom.")
+    sections: list[PrdSection] = Field(min_length=3, description="The site map, top to bottom.")
     video: PrdVideo | None = Field(None, description="A video clip, only when the brief asks for one; otherwise null.")
 
     def markdown(self) -> str:
@@ -76,7 +80,7 @@ class PrdReply(Prd):
     """What the PRD Writer's LLM must write: Ollama's schema-constrained output skips optional fields, so here the
     logo symbols, palettes, effects and layouts are required (a pasted prd.json from before them still loads as a Prd)."""
     theme: ThemeReply
-    sections: list[PrdSectionReply] = Field(min_length=8, description=Prd.model_fields["sections"].description)
+    sections: list[PrdSectionReply] = Field(min_length=3, description=Prd.model_fields["sections"].description)
     logo_symbols: list[str] = Field(min_length=3, max_length=3, description=Prd.model_fields["logo_symbols"].description)
 
     def to_prd(self) -> Prd:
@@ -86,6 +90,8 @@ class PrdReply(Prd):
             palettes[-1] = Palette(name=palettes[-1].name, colors=palettes[-1].colors.flipped())
         data["theme"]["palettes"] = [p.model_dump() for p in distinct_pairs(palettes)]
         data["theme"]["colors"] = data["theme"]["palettes"][0]["colors"]
+        if self.video and VIDEO_HOSTS[self.video.place] not in [s.type for s in self.sections]:
+            data["video"]["place"] = "hero"  # a site map without the section it was meant for
         return Prd.model_validate(data)
 
 

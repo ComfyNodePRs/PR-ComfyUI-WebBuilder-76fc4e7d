@@ -1,0 +1,19 @@
+<section id="{{ s.id }}" class="section chapters chapters--{{ plan.layout(s) }}"{{ m.labelled(s) }}>
+  <div class="container">
+    {{ m.head(s) }}
+    <ol class="chapters__list">
+      {% for c in s.items %}
+      <li class="chapter">
+        <figure class="chapter__media frame" data-parallax data-reveal>
+          <div class="drift" data-speed="0.06">{{ m.picture(c.image, "cover") }}</div>
+        </figure>
+        <div class="chapter__body" data-reveal>
+          <span class="chapter__num" aria-hidden="true">{{ "%02d" % loop.index }}</span>
+          <h3 class="chapter__title">{{ c.title }}</h3>
+          <p>{{ c.text }}</p>
+        </div>
+      </li>
+      {% endfor %}
+    </ol>
+  </div>
+</section>

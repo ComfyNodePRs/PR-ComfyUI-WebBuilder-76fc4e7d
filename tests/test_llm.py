@@ -111,6 +111,19 @@ def test_planner_gives_a_requested_video_its_image(monkeypatch, draft_data, prd,
     assert "- **Video:** " + place + ", dust drifts" in prd.markdown()
 
 
+
+def test_a_video_without_its_section_plays_in_the_hero(monkeypatch, draft_data, prd):
+    data = json.loads(prd_reply(prd)) | {"video": {"place": "about", "motion": "dust drifts"}}
+    data["sections"] = [s for s in data["sections"] if s["type"] != "about_split"]
+    assert PrdReply.model_validate(data).to_prd().video.place == "hero"
+    # the layout keeps the section the video plays in
+    brief = {"prompt": "moon parks with a video", "site_type": "auto", "style": "auto", "language": "en", "image_count": 10, "company_name": "", "colors": "", "logo_colors": [], "effects": AUTO}
+    prd.video = PrdVideo(place="about", motion="dust drifts")
+    dropped = {**draft_data, "sections": [s for s in draft_data["sections"] if s["type"] != "about_split"]}
+    bodies = fake_server(monkeypatch, [json.dumps(dropped), json.dumps(draft_data)])
+    assert plan_layout(CFG, brief, prd).video.motion == "dust drifts"
+    assert "keep the site map's about_split section: the video plays there" in bodies[1]["messages"][-1]["content"]
+
 def test_planner_asks_for_translated_labels(monkeypatch, draft_data, prd):
     brief = {"prompt": "moon parks", "site_type": "auto", "style": "auto", "language": "de", "image_count": 16, "company_name": "", "colors": "", "logo_colors": [], "effects": AUTO}
     translated = {**draft_data, "labels": Labels(skip="Zum Inhalt").model_dump()}

@@ -7,9 +7,9 @@ from typing import Annotated, Literal, Union
 from pydantic import Field, create_model
 from pydantic.json_schema import SkipJsonSchema
 
-from .plan import (SIZES, TARGET, AboutSplit, Card, CardGrid, Contact, CtaBand, Faq, FeatureIcons, Footer, GalleryMasonry,
-                   HeroParallax, Labels, Link, Member, Menu, Model, ParallaxQuote, PlanBody, Pricing, StatsBand, Steps, Team,
-                   Testimonial, Testimonials, Timeline)
+from .plan import (SIZES, TARGET, AboutSplit, Card, CardGrid, Chapter, Chapters, Contact, CtaBand, Faq, FeatureIcons, Footer,
+                   GalleryMasonry, HeroParallax, Labels, Link, Member, Menu, Model, ParallaxQuote, PlanBody, Pricing, StatsBand,
+                   Steps, Story, Team, Testimonial, Testimonials, Timeline)
 
 
 class ImageSpec(Model):
@@ -93,6 +93,19 @@ class TeamDraft(Headed, Team):
     items: list[MemberDraft] = Field(min_length=1)
 
 
+class StoryDraft(Headed, Story):
+    lede: str = Field(min_length=1, description=Story.model_fields["lede"].description)
+    text: list[str] = Field(min_length=3, description=Story.model_fields["text"].description)
+
+
+class ChapterDraft(Chapter):
+    image: ImageSpec
+
+
+class ChaptersDraft(Headed, Chapters):
+    items: list[ChapterDraft] = Field(min_length=2)
+
+
 class ContactDraft(Headed, Contact):
     pass
 
@@ -103,8 +116,8 @@ class FooterDraft(Footer):
 
 DraftSection = Annotated[
     Union[HeroDraft, StatsBand, AboutDraft, CardGridDraft, FeatureIconsDraft, QuoteDraft, GalleryDraft,
-          TimelineDraft, TestimonialsDraft, PricingDraft, MenuDraft, StepsDraft, TeamDraft, FaqDraft, CtaDraft,
-          ContactDraft, FooterDraft],
+          TimelineDraft, TestimonialsDraft, PricingDraft, MenuDraft, StepsDraft, TeamDraft, FaqDraft, StoryDraft,
+          ChaptersDraft, CtaDraft, ContactDraft, FooterDraft],
     Field(discriminator="type"),
 ]
 
@@ -181,6 +194,9 @@ def _removals(sections: list[dict]):
     for s in of("card_grid"):
         for _ in range(len(s["items"]) - 3):
             yield s["items"].pop
+    for s in of("chapters"):
+        for _ in range(len(s["items"]) - 2):
+            yield s["items"].pop
     for s in of("cta_band"):
         if s.get("image"):
             yield lambda s=s: s.update(image=None)
@@ -221,10 +237,10 @@ def to_plan_body(draft: PlanDraft, budget: int) -> PlanBody:
             s["images"] = [add(spec, s, "parallax_background" if i == 0 else "parallax_foreground") for i, spec in enumerate(s["images"])]
         elif s["type"] == "gallery_masonry":
             s["images"] = [add(spec, s, "gallery") for spec in s["images"]]
-        elif s["type"] in ("card_grid", "testimonials", "team"):
+        elif s["type"] in ("card_grid", "chapters", "testimonials", "team"):
             for item in s["items"]:
                 if item.get("image"):
-                    item["image"] = add(item["image"], s, "card" if s["type"] == "card_grid" else "portrait")
+                    item["image"] = add(item["image"], s, {"card_grid": "card", "chapters": "banner"}.get(s["type"], "portrait"))
         elif isinstance(s.get("image"), dict):
             s["image"] = add(s["image"], s, {"about_split": "card", "parallax_quote": "banner", "cta_band": "banner"}[s["type"]])
 

@@ -93,7 +93,8 @@ def test_image_size_follows_role_and_aspect():
 def test_site_map_check():
     assert section_problems(["hero_parallax", "stats_band", "about_split", "card_grid", "parallax_quote", "gallery_masonry",
                              "testimonials", "faq", "cta_band", "contact", "footer"]) == []
-    # only the core is required; a tea house needs a menu, not a stats band or a gallery
-    assert section_problems(["hero_parallax", "about_split", "menu", "steps", "cta_band", "contact", "footer"]) == []
-    assert section_problems(["footer", "hero_parallax"])[:1] == ["add an about_split section"]
-    assert "the first section must be hero_parallax" in section_problems(["footer", "hero_parallax"])
+    # only the hero and the footer are required; the brief decides the rest, so a story page needs no contact section
+    assert section_problems(["hero_parallax", "story", "chapters", "gallery_masonry", "footer"]) == []
+    assert section_problems(["about_split", "contact"]) == ["add a hero_parallax section", "add a footer section",
+                                                           "the first section must be hero_parallax", "the last section must be footer"]
+    assert section_problems(["hero_parallax", "contact", "contact", "footer"]) == ["use only one contact section"]

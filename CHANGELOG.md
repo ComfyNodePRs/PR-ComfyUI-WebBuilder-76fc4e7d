@@ -2,10 +2,18 @@
 
 ## 0.1.0 (unreleased)
 
+### Your prompt decides the sections
+- Only the hero and the footer are required now. Sections the brief asks for are in the site map, sections it
+  rejects are left out ("no contact section"), and a page it describes ("tell it as a story") gets that shape.
+- New sections `story` (long-form text with a large opening line and a drop cap; layouts `side`, `column`) and
+  `chapters` (a story in two to five numbered, illustrated steps; layouts `wide`, `alternate`).
+- A video meant for an about or quote section the site map left out plays in the hero instead.
+
 ### Fixes
 - A hero video was hidden behind the hero's cut-out foreground picture. A hero video now plays alone, the Layout
   Planner asks for one hero picture (the video's first frame) and the foreground picture is no longer drawn.
   Rebuilding a run (any palette or effect click) fixes sites made before.
+- A long email address in the footer pushed phone pages sideways; footer links now wrap.
 
 ### Four new templates
 - `soft-organic` (arched hero picture, pebble-shaped photos, soft colour blooms, a wave above the footer),
