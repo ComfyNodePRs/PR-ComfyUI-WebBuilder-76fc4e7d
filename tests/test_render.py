@@ -57,6 +57,9 @@ def test_video_replaces_its_image_and_the_gallery_keeps_the_still(plan, built_si
         assert f'<video class="{cls}" src="{file}" poster="{still}"' in html and "muted loop playsinline" in html
     else:
         assert f'<source srcset="{still}" media="(prefers-reduced-motion: reduce)"><img class="{cls}" src="{file}"' in section
+    hero = next(s for s in plan.sections if s.type == "hero_parallax")
+    # nothing is layered over a hero video
+    assert html.count('class="hero__layer"') == (1 if place == "hero" else len(hero.images))
     assert check_site(site_dir) == []
     (site_dir / file).unlink()
     assert check_site(site_dir) == [f"missing file: {file}"]

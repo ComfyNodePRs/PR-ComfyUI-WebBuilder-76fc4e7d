@@ -2,6 +2,11 @@
 
 ## 0.1.0 (unreleased)
 
+### Fixes
+- A hero video was hidden behind the hero's cut-out foreground picture. A hero video now plays alone, the Layout
+  Planner asks for one hero picture (the video's first frame) and the foreground picture is no longer drawn.
+  Rebuilding a run (any palette or effect click) fixes sites made before.
+
 ### Four new templates
 - `soft-organic` (arched hero picture, pebble-shaped photos, soft colour blooms, a wave above the footer),
   `bold-studio` (huge uppercase headlines on colour bars, hard frames with offset shadows, a running ticker under the

@@ -2,6 +2,7 @@
 """LLM calls 1 and 2: brief -> PRD -> layout plan."""
 from pathlib import Path
 
+from ..builder.export import without_slots
 from ..builder.render import bundled_privacy
 from ..schemas.draft import PlanDraft, TranslatedPlanDraft, repair_links, to_plan_body
 from ..schemas.plan import LAYOUTS, Labels, Plan, PlanBody, Privacy, Site, VideoPlan, privacy_problems, section_problems
@@ -72,4 +73,9 @@ def plan_layout(cfg: LLMConfig, brief: dict, prd: Prd) -> Plan:
     site = Site(name=prd.site_name, tagline=prd.tagline, language=brief["language"], template=prd.template, theme=prd.theme)
     video = prd.video and VideoPlan(slot=video_slot(body, prd.video.place), motion=prd.video.motion)
     privacy = None if english or bundled_privacy(brief["language"]) else translate_privacy(cfg, brief["language"])
-    return Plan(site=site, **dict(body, video=video), privacy=privacy)
+    plan = Plan(site=site, **dict(body, video=video), privacy=privacy)
+    if prd.video and prd.video.place == "hero":
+        # the hero video plays alone, so a foreground layer would only be drawn to cover it
+        hero = next(s for s in plan.sections if s.type == "hero_parallax")
+        plan = without_slots(plan, set(hero.images[1:]))
+    return plan

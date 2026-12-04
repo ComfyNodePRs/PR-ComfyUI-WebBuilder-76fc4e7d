@@ -97,12 +97,17 @@ def test_planner_converts_the_draft_and_takes_the_site_from_the_prd(monkeypatch,
 def test_planner_gives_a_requested_video_its_image(monkeypatch, draft_data, prd, place, host):
     brief = {"prompt": "moon parks with a video", "site_type": "auto", "style": "auto", "language": "en", "image_count": 10, "company_name": "", "colors": "", "logo_colors": [], "effects": AUTO}
     fake_server(monkeypatch, [json.dumps(draft_data)])
-    assert plan_layout(CFG, brief, prd).video is None
+    plain = plan_layout(CFG, brief, prd)
+    assert plain.video is None
     prd.video = PrdVideo(place=place, motion="dust drifts")
     fake_server(monkeypatch, [json.dumps(draft_data)])
     result = plan_layout(CFG, brief, prd)
     section = next(s for s in result.sections if s.type == host)
     assert result.video.motion == "dust drifts" and result.slot(result.video.slot).section == section.id
+    # a hero video plays alone, so its foreground layer is never drawn
+    hero, plain_hero = (next(s for s in p.sections if s.type == "hero_parallax") for p in (result, plain))
+    assert hero.images == (plain_hero.images[:1] if place == "hero" else plain_hero.images) and len(plain_hero.images) == 2
+    assert {i.id for i in plain.images} - {i.id for i in result.images} == set(plain_hero.images[1:] if place == "hero" else [])
     assert "- **Video:** " + place + ", dust drifts" in prd.markdown()
 
 
