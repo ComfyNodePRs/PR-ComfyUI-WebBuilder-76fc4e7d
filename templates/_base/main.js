@@ -1,4 +1,4 @@
-/* SiteForge runtime, shared by every template. Plain JS plus the bundled Lenis and Swiper; works from file://. */
+/* SiteForge runtime by Geekatplay Studio - Vladimir Chopine, geekatplay.com. Shared by every template. Plain JS plus the bundled Lenis and Swiper; works from file://. */
 (function () {
   "use strict";
 

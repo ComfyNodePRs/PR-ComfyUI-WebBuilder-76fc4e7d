@@ -1,3 +1,4 @@
+{# SiteForge (ComfyUI-WebBuilder) by Geekatplay Studio - Vladimir Chopine, https://geekatplay.com -#}
 <section id="{{ s.id }}" class="section cta{{ ' cta--image' if s.image }}"{% if s.image %} data-parallax{% endif %}{{ m.labelled(s) }}>
   {% if s.image %}<div class="cta__bg" data-speed="0.14">{{ m.picture(s.image, "cover") }}</div>{% endif %}
   <div class="container">

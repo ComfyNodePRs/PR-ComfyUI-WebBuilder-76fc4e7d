@@ -104,6 +104,8 @@ collector nodes take the images back.
 
 ## Nodes
 
+All nodes are in the node library under **Geekatplay Studio > SiteForge**.
+
 | Node | Does |
 |---|---|
 | SiteForge Ollama Config | Server url, model (installed models in a list, then three uncensored ones that download when picked), temperature, context size, seed, think. Checks the server and model when it runs. |
@@ -276,7 +278,7 @@ The PRD Writer picks one from the brief, or Brief's `style` forces it:
 |---|---|---|
 | `dark-cinematic` | Full-bleed photography, big serif headlines, film grain, image wipes, slideshow gallery | Tourism, travel, film, adventure, nightlife, hotels |
 | `light-editorial` | Paper-white pages, split hero, numbered sections, magazine card grid, sticky about image | Restaurants, magazines, portfolios, consultancies, nonprofits |
-| `sci-fi-glass` | Dark glass panels, glow, starfield | Software, SaaS, AI, gaming, science |
+| `sci-fi-glass` | Dark glass panels, glow, starfield | Software, SaaS, apps, gaming, science |
 | `soft-organic` | Rounded panels, arched hero picture, pebble-shaped photos, soft colour blooms, a wave above the footer | Wellness, spas, beauty, florists, tea houses |
 | `bold-studio` | Huge uppercase headlines on colour bars, hard frames with offset shadows, a running ticker, colour-block stats | Agencies, fashion, music, sport, festivals |
 | `warm-craft` | Paper grain, stamped labels, stitched panels, tilted snapshot photos, hand-drawn underlines | Bakeries, roasters, breweries, farms, makers |
@@ -329,6 +331,9 @@ The tests do not need ComfyUI; `tests/pytest.ini` keeps pytest from importing th
 
 SiteForge is made by Geekatplay Studio - Vladimir Chopine. More ComfyUI node packs, tutorials and courses:
 [geekatplay.com](https://geekatplay.com). Bugs and ideas: [GitHub issues](https://github.com/GeekatplayStudio/ComfyUI-WebBuilder/issues).
+
+Built sites show only your name and logo. SiteForge is named only in code comments, such as the credit at the top of
+`js/main.js`.
 
 ## License
 

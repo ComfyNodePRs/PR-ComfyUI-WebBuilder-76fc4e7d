@@ -2,6 +2,11 @@
 
 ## 0.1.0 (unreleased)
 
+### Branding
+- Every template file carries the Geekatplay Studio credit as a Jinja comment, so it never reaches a page; the
+  site's `js/main.js` keeps a one-line credit comment.
+- README names the node library folder (Geekatplay Studio > SiteForge) and where a built site names SiteForge.
+
 ### Skills and signup sections
 - New section `skills`: chips grouped by kind (software, specialties, languages) and credentials with issuer and year
   (layouts `groups`, `split`), for personal sites, freelancers, artists and agencies.

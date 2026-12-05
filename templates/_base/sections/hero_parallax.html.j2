@@ -1,3 +1,4 @@
+{# SiteForge (ComfyUI-WebBuilder) by Geekatplay Studio - Vladimir Chopine, https://geekatplay.com -#}
 {# a video plays alone: a cut-out layer over it would hide the motion #}
 {% set layers = s.images[:1] if video and video.slot_id == s.images[0] else s.images %}
 <section id="{{ s.id }}" class="hero" data-parallax aria-labelledby="{{ s.id }}-title">
