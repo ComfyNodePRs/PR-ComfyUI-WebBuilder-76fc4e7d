@@ -2,6 +2,10 @@
 
 ## 0.1.0 (unreleased)
 
+### Comfy Registry
+- Publisher id `geekatplay` in `pyproject.toml`, and a GitHub Action that publishes to the Comfy Registry
+  when `pyproject.toml` changes on main (or when run by hand). It needs the repo secret `REGISTRY_ACCESS_TOKEN`.
+
 ### Branding
 - Every template file carries the Geekatplay Studio credit as a Jinja comment, so it never reaches a page; the
   site's `js/main.js` keeps a one-line credit comment.

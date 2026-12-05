@@ -13,6 +13,6 @@ Repository = "https://github.com/GeekatplayStudio/ComfyUI-WebBuilder"
 "Bug Tracker" = "https://github.com/GeekatplayStudio/ComfyUI-WebBuilder/issues"
 
 [tool.comfy]
-PublisherId = ""
+PublisherId = "geekatplay"
 DisplayName = "Geekatplay SiteForge (WebBuilder)"
 Icon = ""
