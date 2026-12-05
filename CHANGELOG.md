@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.0
+## 0.2.0 (2026-12-05)
 
 ### Model downloads
 - Opening a workflow with SiteForge nodes downloads every model file it lists that is missing into the right

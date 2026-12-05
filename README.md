@@ -44,7 +44,8 @@ for it, a looping video. The site downloads as a ZIP that opens straight from di
 - **Video only on request**: say "with a video of waves in the header" and LTX 2.5 (or MiniMax) animates that image
   into a muted loop.
 - **Creative mode**: the LLM redesigns two or three sections with its own markup and CSS, checked before use.
-- **Offline and private**: fonts and libraries ship inside the site; nothing is sent anywhere.
+- **Offline and private**: fonts and libraries ship inside the site; your brief, plan and site never leave your
+  computer. The only downloads are missing model files.
 
 ![The full workflow in ComfyUI](docs/workflow.webp)
 

@@ -165,10 +165,11 @@ If that works, open **SiteForge - one prompt to website** and go on with the
 
 ## Updating and removing
 
-- Update: `cd ComfyUI/custom_nodes/ComfyUI-WebBuilder && git pull`, then install the requirements again and restart
-  ComfyUI.
+- Update: in ComfyUI-Manager, **Update** SiteForge; with git, `cd ComfyUI/custom_nodes/ComfyUI-WebBuilder && git pull`
+  and install the requirements again. Restart ComfyUI either way. New models a workflow needs download the next
+  time you open it.
 - Remove: delete the `ComfyUI/custom_nodes/ComfyUI-WebBuilder` folder. Generated sites stay in
-  `ComfyUI/output/siteforge/` until you delete them.
+  `ComfyUI/output/siteforge/` and models in `ComfyUI/models/` until you delete them.
 
 ## Troubleshooting
 
@@ -178,6 +179,8 @@ If that works, open **SiteForge - one prompt to website** and go on with the
 | The model list in Ollama Config is empty | `ollama pull qwen3:30b`, then reload the page in your browser. |
 | `ModuleNotFoundError: No module named 'pydantic'` (or `jinja2`) | The requirements went into a different Python; use the command for your ComfyUI type in step 1. |
 | The templates do not show ComfyUI-WebBuilder | Restart ComfyUI after installing; the folder must be directly inside `custom_nodes`. |
-| Red "missing model" boxes in the full workflow | Download the files in step 4, or use **Download all** in the missing-models dialog. |
+| Red "missing model" boxes, or files stuck on Missing | Open **Extensions > SiteForge > Models** and click **Download missing**; when it is done the model lists refresh. Or download the files in step 4 by hand. |
+| "needs a Hugging Face login" in the models panel | Accept the licence on the repository it names, run `hf auth login` (or set `HF_TOKEN`), restart ComfyUI and open the workflow again. |
+| A download stopped | Open the workflow again or click **Download missing**: it resumes from the `.part` file in the model folder. |
 | Out of memory | Lower `image_count` in the Brief and `count` in the Logo Prompt List, close other GPU apps, or start ComfyUI with `--lowvram`. |
 | A logo or image has text errors or looks wrong | Click another logo above the preview, or queue again with a new seed in that subgraph. |
