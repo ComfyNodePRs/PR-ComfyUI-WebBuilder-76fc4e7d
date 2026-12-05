@@ -3,7 +3,7 @@ import pytest
 from pydantic import ValidationError
 
 from siteforge.schemas import describe_errors
-from siteforge.schemas.plan import ImageSlot, Plan, contrast, section_problems
+from siteforge.schemas.plan import Credential, ImageSlot, Plan, Session, contrast, section_problems
 
 
 def test_sample_plan_is_valid(plan):
@@ -98,3 +98,12 @@ def test_site_map_check():
     assert section_problems(["about_split", "contact"]) == ["add a hero_parallax section", "add a footer section",
                                                            "the first section must be hero_parallax", "the last section must be footer"]
     assert section_problems(["hero_parallax", "contact", "contact", "footer"]) == ["use only one contact section"]
+
+
+def test_a_session_never_has_more_free_places_than_places():
+    assert Session(title="Class", date="Mon 9:00", spots=8, left=12).left == 8
+
+
+def test_a_year_written_as_the_issuer_becomes_the_year():
+    assert (Credential(title="Expo award", issuer="2020", year="2020").issuer, Credential(title="Lead artist", issuer="2021-2022").year) == ("", "2021-2022")
+    assert Credential(title="Finalist", issuer="Art of 3D", year="2022").issuer == "Art of 3D"

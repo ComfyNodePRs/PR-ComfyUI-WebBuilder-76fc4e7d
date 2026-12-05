@@ -7,9 +7,10 @@ from typing import Annotated, Literal, Union
 from pydantic import Field, create_model
 from pydantic.json_schema import SkipJsonSchema
 
-from .plan import (SIZES, TARGET, AboutSplit, Card, CardGrid, Chapter, Chapters, Contact, CtaBand, Faq, FeatureIcons, Footer,
-                   GalleryMasonry, HeroParallax, Labels, Link, Member, Menu, Model, ParallaxQuote, PlanBody, Pricing, StatsBand,
-                   Steps, Story, Team, Testimonial, Testimonials, Timeline, VideoGallery)
+from .plan import (SIZES, TARGET, AboutSplit, Card, CardGrid, Catalogue, CatalogueItem, Chapter, Chapters, Contact, Credential,
+                   CtaBand, Faq, FeatureIcons, Footer, GalleryMasonry, HeroParallax, Labels, Link, Member, Menu, Model,
+                   ParallaxQuote, PlanBody, Pricing, Session, Signup, SkillGroup, Skills, StatsBand, Steps, Story, Team, Testimonial, Testimonials,
+                   Timeline, VideoGallery)
 
 
 class ImageSpec(Model):
@@ -110,6 +111,41 @@ class ChaptersDraft(Headed, Chapters):
     items: list[ChapterDraft] = Field(min_length=2)
 
 
+class CatalogueItemDraft(CatalogueItem):
+    text: str = Field(description="One short line about the item: material, size, what it is for.")  # required: models skip optional fields
+    image: ImageSpec
+
+
+class CatalogueDraft(Headed, Catalogue):
+    items: list[CatalogueItemDraft] = Field(min_length=6)
+
+
+# Required in the drafts below: a schema-constrained model skips optional fields, and these are what it would skip.
+class CredentialDraft(Credential):
+    issuer: str = Field(description=Credential.model_fields["issuer"].description)
+    year: str = Field(description=Credential.model_fields["year"].description)
+
+
+class SkillGroupDraft(SkillGroup):
+    items: list[str] = Field(min_length=3, description=SkillGroup.model_fields["items"].description)
+
+
+class SkillsDraft(Headed, Skills):
+    groups: list[SkillGroupDraft] = Field(min_length=1)
+    credentials_heading: str = Field(description="Heading over the credentials, such as Awards and certifications; empty without credentials.")
+    credentials: list[CredentialDraft] = Field(description="Awards, certifications, degrees, publications or notable clients the brief gives or the subject has; empty for none.")
+
+
+class SessionDraft(Session):
+    place: str = Field(description="Where it happens; empty when every session is at the same place.")
+    price: str = Field(description="With the currency, such as £65; empty when it is free.")
+
+
+class SignupDraft(Headed, Signup):
+    sessions: list[SessionDraft] = Field(min_length=1)
+    note: str = Field(description=Signup.model_fields["note"].description)
+
+
 class ClipDraft(Model):
     video: str = Field(description="The tag of one of the user's videos, such as @video1.")
     title: str
@@ -131,7 +167,7 @@ class FooterDraft(Footer):
 DraftSection = Annotated[
     Union[HeroDraft, StatsBand, AboutDraft, CardGridDraft, FeatureIconsDraft, QuoteDraft, GalleryDraft,
           TimelineDraft, TestimonialsDraft, PricingDraft, MenuDraft, StepsDraft, TeamDraft, FaqDraft, StoryDraft,
-          ChaptersDraft, VideoGalleryDraft, CtaDraft, ContactDraft, FooterDraft],
+          ChaptersDraft, CatalogueDraft, SkillsDraft, SignupDraft, VideoGalleryDraft, CtaDraft, ContactDraft, FooterDraft],
     Field(discriminator="type"),
 ]
 
@@ -215,11 +251,17 @@ def _removals(sections: list[dict]):
     for s in of("gallery_masonry"):
         for _ in range(len(s["images"]) - 3):
             yield s["images"].pop
+    for s in of("catalogue"):
+        for _ in range(len(s["items"]) - 6):
+            yield s["items"].pop
     for s in of("card_grid"):
         for _ in range(len(s["items"]) - 3):
             yield s["items"].pop
     for s in of("chapters"):
         for _ in range(len(s["items"]) - 2):
+            yield s["items"].pop
+    for s in of("catalogue"):
+        for _ in range(len(s["items"]) - 4):
             yield s["items"].pop
     for s in of("cta_band"):
         if s.get("image"):
@@ -296,10 +338,10 @@ def to_plan_body(draft: PlanDraft, budget: int, references: list[dict] = ()) -> 
             s["images"] = [add(spec, s, "parallax_background" if i == 0 else "parallax_foreground") for i, spec in enumerate(s["images"])]
         elif s["type"] == "gallery_masonry":
             s["images"] = [add(spec, s, "gallery") for spec in s["images"]]
-        elif s["type"] in ("card_grid", "chapters", "testimonials", "team"):
+        elif s["type"] in ("card_grid", "chapters", "catalogue", "testimonials", "team"):
             for item in s["items"]:
                 if item.get("image"):
-                    item["image"] = add(item["image"], s, {"card_grid": "card", "chapters": "banner"}.get(s["type"], "portrait"))
+                    item["image"] = add(item["image"], s, {"card_grid": "card", "catalogue": "card", "chapters": "banner"}.get(s["type"], "portrait"))
         elif isinstance(s.get("image"), dict):
             s["image"] = add(s["image"], s, {"about_split": "card", "parallax_quote": "banner", "cta_band": "banner"}[s["type"]])
 

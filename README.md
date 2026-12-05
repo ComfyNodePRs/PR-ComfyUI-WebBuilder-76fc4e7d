@@ -12,7 +12,8 @@ for it, a looping video. The site downloads as a ZIP that opens straight from di
 
 - **One prompt to a full single-page site**: hero with depth parallax, stats, about, cards, quote, gallery with
   lightbox, testimonials, FAQ, call to action, contact form and footer, plus timeline, pricing, features, a menu,
-  steps, a team, a long-form story or illustrated chapters when the subject calls for them.
+  steps, a team, a long-form story, illustrated chapters, a catalogue with filter chips, skills and credentials, or
+  bookable sessions with the places left, when the subject calls for them.
 - **Your prompt decides what is on the page**: "no contact section" leaves it out, "tell it as a story" builds the
   page around a story. Only the hero and the footer (copyright and privacy link) are always there.
 - **Sections and layouts chosen for the subject**: a tea house gets a menu with prices and a visit in steps, a
@@ -53,7 +54,9 @@ git clone https://github.com/GeekatplayStudio/ComfyUI-WebBuilder
 pip install -r ComfyUI-WebBuilder/requirements.txt   # with the Python that runs ComfyUI
 ```
 
-Then install [Ollama](https://ollama.com/download), run `ollama pull qwen3:30b`, and restart ComfyUI.
+Then install [Ollama](https://ollama.com/download), run `ollama pull qwen3:30b` (and `ollama pull qwen2.5vl:7b` for
+your own pictures in the References workflow), and restart ComfyUI. The model lists also offer uncensored
+(abliterated) Ollama models, which Ollama downloads the first time you run with one picked.
 
 [INSTALL.md](INSTALL.md) has the full guide: the right `pip` command for the Windows portable, venv and Desktop
 builds, ComfyUI-Manager, every model file with its download link and folder, hardware notes and troubleshooting.
@@ -177,7 +180,12 @@ sections you reject are not, and a page you describe ("tell it as a story", "sho
 Otherwise it picks 8 to 12 sections for the subject. Only the hero (first) and the footer (last) are always there.
 `menu` lists items with prices and tags, `steps` a numbered process, `team` people with portraits (or initials),
 `story` long-form text (an author's note, a founder's story) opened by a drop cap, `chapters` a story told in
-numbered, illustrated steps.
+numbered, illustrated steps, `catalogue` a shop's range, an artist's works or a school's courses, which visitors narrow
+down with filter chips (one per category the items are tagged with; without JavaScript every item shows), `skills`
+chips grouped by kind (software, specialties, languages) with credentials beside them (awards, certifications,
+clients, each with issuer and year), `signup` dated sessions with a bar of the places taken ("3 spots left", "Last
+spot", "Fully booked") and a booking form in which full sessions cannot be picked (a demo form, like the contact
+form: it sends nothing).
 
 | Section | Layouts (first is the default) |
 |---|---|
@@ -191,6 +199,9 @@ numbered, illustrated steps.
 | `timeline` | `vertical`, `horizontal` |
 | `story` | `side` (heading and opening line beside the text), `column` (one centred reading column) |
 | `chapters` | `wide` (a wide picture above each chapter), `alternate` (picture and text swapping sides) |
+| `catalogue` | `grid` (picture cards), `rows` (a list with small pictures and the price on the right) |
+| `skills` | `groups` (chip groups in columns, credentials below), `split` (heading and credentials beside the chips) |
+| `signup` | `split` (sessions beside the form), `stacked` (session cards in a row, the form below) |
 | `video_gallery` | `grid`, `feature` (the first video large) |
 
 With reduced motion set, the marquee becomes a plain scrollable row.
@@ -297,7 +308,7 @@ scripts, no dead links) and exits with code 1 if any fail. `examples/` holds thr
 `siteforge/schemas/plan.py` is the contract. Templates only read a validated plan; colours, font names and link
 targets are pattern-checked so model output cannot inject CSS or `javascript:` URLs. Section types: `hero_parallax`,
 `stats_band`, `about_split`, `card_grid`, `feature_icons`, `parallax_quote`, `gallery_masonry`, `timeline`,
-`testimonials`, `pricing`, `faq`, `menu`, `steps`, `team`, `story`, `chapters`, `video_gallery`, `cta_band`, `contact`,
+`testimonials`, `pricing`, `faq`, `menu`, `steps`, `team`, `story`, `chapters`, `catalogue`, `skills`, `signup`, `video_gallery`, `cta_band`, `contact`,
 `footer`. An image slot's `source` shows a reference picture of the run instead of a generated one, its
 `based_on` names the reference picture a generated one is made from, and the `video`'s `source` plays the user's own
 video. A section's optional

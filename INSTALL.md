@@ -12,12 +12,13 @@ and the templates, steps 1 to 3 and the **quick draft** workflow are enough: no 
 | ComfyUI | a current release (0.47 or newer) | the workflows use ComfyUI's own FLUX 3 Klein, Ideogram 4 and LTX 2.5 subgraphs |
 | GPU | NVIDIA, 16 GB VRAM | tested on 24 GB; smaller cards work through ComfyUI's offloading, more slowly |
 | System RAM | 32 GB | 64 GB or more makes model swaps faster |
-| Disk | about 60 GB for all models | 0 GB for the quick draft; the LLM adds about 18 GB |
+| Disk | about 60 GB for all models | 0 GB for the quick draft; the LLM adds about 18 GB, the vision model about 6 GB |
 | [Ollama](https://ollama.com) | 0.40 or newer | runs the planning LLM on the same machine |
 | Python packages | `pydantic`, `jinja2`, `Pillow`, `numpy` | ComfyUI already has `pydantic`, `Pillow` and `numpy`; `jinja2` usually comes with PyTorch |
 
 Everything runs on your computer. SiteForge never sends the brief, the plan or the site anywhere; the only network
-calls are ComfyUI's own model downloads when you click them, and the paid MiniMax node if you choose that workflow.
+calls are ComfyUI's own model downloads when you click them, Ollama downloading an uncensored model the first time
+you run with one picked in a model list, and the paid MiniMax node if you choose that workflow.
 
 ## 1. Install the node pack
 
@@ -70,7 +71,7 @@ image models take turns on the GPU instead of competing for it.
 ## 3. Open a workflow
 
 Restart ComfyUI if it was running, then open **Workflow > Browse Templates** and pick **ComfyUI-WebBuilder** in the
-list on the left. Four workflows are there:
+list on the left. Five workflows are there:
 
 | Workflow | Models it needs |
 |---|---|
@@ -78,6 +79,7 @@ list on the left. Four workflows are there:
 | SiteForge - build from plan (no LLM) | nothing; renders a pasted `plan.json` |
 | SiteForge - one prompt to website | FLUX 3 Klein, Ideogram 4, BiRefNet, and LTX 2.5 for a video |
 | SiteForge - one prompt to website (MiniMax video) | the same without LTX; the video uses the paid MiniMax Hailuo node |
+| SiteForge - website from my images and videos | the full workflow's models, plus an Ollama vision model such as `qwen2.5vl:7b` |
 
 The same files are in [example_workflows/](example_workflows/) if you prefer to drag them onto the canvas.
 

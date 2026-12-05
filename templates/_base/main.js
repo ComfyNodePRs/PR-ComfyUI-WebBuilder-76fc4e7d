@@ -225,6 +225,19 @@
     });
   }
 
+  // Catalogue filters: a chip shows the items of its category, "all" every item.
+  document.querySelectorAll("[data-catalogue]").forEach(function (section) {
+    var chips = section.querySelectorAll("[data-filter]");
+    var items = section.querySelectorAll("[data-tags]");
+    chips.forEach(function (chip) {
+      chip.addEventListener("click", function () {
+        var f = chip.dataset.filter;
+        chips.forEach(function (c) { c.setAttribute("aria-pressed", String(c === chip)); });
+        items.forEach(function (item) { item.hidden = f !== "all" && item.dataset.tags.split(" ").indexOf(f) < 0; });
+      });
+    });
+  });
+
   // Swipeable rows ([data-scroller]): the buttons move the [data-track] one item, wrapping round at the ends.
   document.querySelectorAll("[data-scroller]").forEach(function (box) {
     var track = box.querySelector("[data-track]");

@@ -1,0 +1,28 @@
+{% set lay = plan.layout(s) %}
+{% set filters = s.filters() %}
+<section id="{{ s.id }}" class="section catalogue catalogue--{{ lay }}"{{ m.labelled(s) }} data-catalogue>
+  <div class="container">
+    {{ m.head(s) }}
+    {% if filters | length > 1 %}
+    <div class="catalogue__filters" role="group" aria-label="{{ plan.labels.filter }}" data-reveal>
+      <button class="chip" type="button" data-filter="all" aria-pressed="true">{{ plan.labels.all }}</button>
+      {% for f in filters %}
+      <button class="chip" type="button" data-filter="{{ loop.index0 }}" aria-pressed="false">{{ f }}</button>
+      {% endfor %}
+    </div>
+    {% endif %}
+    <ul class="catalogue__items">
+      {% for it in s.items %}
+      <li class="catalogue__item panel" data-tags="{{ s.filters_of(it) | join(' ') }}" data-reveal style="--i:{{ loop.index0 % 4 }}">
+        <div class="catalogue__media">{{ m.picture(it.image, "cover") }}</div>
+        <div class="catalogue__body">
+          <p class="catalogue__tags">{{ it.tags | join(" · ") }}</p>
+          <h3 class="catalogue__title">{{ it.title }}</h3>
+          {% if it.text %}<p class="catalogue__text">{{ it.text }}</p>{% endif %}
+        </div>
+        {% if it.price %}<p class="catalogue__price">{{ it.price }}</p>{% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>

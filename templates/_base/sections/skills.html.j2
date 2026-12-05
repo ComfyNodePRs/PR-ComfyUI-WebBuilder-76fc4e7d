@@ -1,0 +1,25 @@
+<section id="{{ s.id }}" class="section skills skills--{{ plan.layout(s) }}"{{ m.labelled(s) }}>
+  <div class="container skills__grid">
+    <div class="skills__intro">{{ m.head(s) }}</div>
+    <div class="skills__groups">
+      {% for g in s.groups %}
+      <div class="skills__group" data-reveal style="--i:{{ loop.index0 % 3 }}">
+        <h3 class="skills__title">{{ g.title }}</h3>
+        <ul class="chips">
+          {% for c in g.items %}<li class="chip chip--static">{{ c }}</li>{% endfor %}
+        </ul>
+      </div>
+      {% endfor %}
+    </div>
+    {% if s.credentials %}
+    <div class="skills__creds" data-reveal>
+      {% if s.credentials_heading %}<h3 class="skills__title">{{ s.credentials_heading }}</h3>{% endif %}
+      <ul class="creds">
+        {% for c in s.credentials %}
+        <li class="cred"><span class="cred__year">{{ c.year }}</span><span class="cred__title">{{ c.title }}</span>{% if c.issuer %}<span class="cred__issuer">{{ c.issuer }}</span>{% endif %}</li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+  </div>
+</section>

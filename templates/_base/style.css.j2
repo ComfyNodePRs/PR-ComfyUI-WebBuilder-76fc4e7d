@@ -239,6 +239,53 @@ html:not(.js) .mode-toggle { display: none; }
 .chapter__title { font-size: clamp(1.5rem, 1.1rem + 1.4vw, 2.3rem); }
 .chapter p { margin: 0; color: color-mix(in srgb, var(--text) 85%, var(--muted)); }
 
+/* catalogue: a collection the visitor narrows down with filter chips (main.js) */
+.catalogue__filters { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: clamp(1.5rem, 4vw, 2.5rem); }
+html:not(.js) .catalogue__filters { display: none; }
+.chip { min-height: 2.5rem; padding: .55em 1.15em; border: 1px solid var(--line-strong); border-radius: 999px; background: none; color: var(--text); font: 600 .85rem/1 var(--font-heading); letter-spacing: .03em; cursor: pointer; transition: background .3s var(--ease), color .3s, border-color .3s; }
+.chip:hover { border-color: var(--primary); }
+.chip[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+.catalogue__items { display: grid; gap: clamp(1rem, 2.5vw, 1.75rem); grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); margin: 0; padding: 0; list-style: none; }
+.catalogue__item { overflow: hidden; display: flex; flex-direction: column; }
+.catalogue__item[hidden] { display: none !important; } /* over every layout's and template's display */
+.catalogue__media { position: relative; aspect-ratio: 4 / 3; overflow: hidden; }
+.catalogue__media .cover { transition: transform .8s var(--ease); }
+.catalogue__item:hover .catalogue__media .cover { transform: scale(1.05); }
+.catalogue__body { flex: 1; padding: 1.2rem 1.3rem .5rem; }
+.catalogue__tags { margin-bottom: .45rem; color: var(--accent-ink); font: 600 .72rem/1.3 var(--font-heading); letter-spacing: .12em; text-transform: uppercase; }
+.catalogue__title { margin-bottom: .35rem; font-size: 1.2rem; }
+.catalogue__text { margin: 0; color: var(--muted); font-size: .95rem; }
+.catalogue__price { margin: 0; padding: .5rem 1.3rem 1.3rem; color: var(--primary-ink); font: 700 1.1rem/1.2 var(--font-heading); }
+
+/* skills: chip groups, then credentials with their year */
+.skills__grid { display: grid; gap: clamp(1.75rem, 4vw, 2.75rem); }
+.skills__groups { display: grid; gap: clamp(1rem, 2.5vw, 1.5rem); grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
+.skills__title { margin-bottom: .9rem; color: var(--text); font-size: 1.05rem; }
+.chips { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0; padding: 0; list-style: none; }
+.chip--static { min-height: 0; padding: .45em .95em; background: color-mix(in srgb, var(--primary) 10%, transparent); font-weight: 500; cursor: default; }
+.creds { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+.cred { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr) auto; gap: .35rem 1.25rem; align-items: baseline; padding: .9rem 0; border-bottom: 1px solid var(--line); }
+.cred__year { color: var(--primary-ink); font: 600 .9rem/1.3 var(--font-heading); font-variant-numeric: tabular-nums; }
+.cred__title { font-weight: 600; }
+.cred__issuer { color: var(--muted); font-size: .95rem; text-align: right; }
+@media (max-width: 560px) { .cred { grid-template-columns: minmax(0, 1fr); } .cred__issuer { text-align: left; } .cred__year:empty { display: none; } }
+
+/* signup: sessions with the places still free, and a demo booking form */
+.signup__grid { display: grid; gap: clamp(1.5rem, 4vw, 3rem); align-items: start; }
+.sessions { display: grid; gap: 1rem; margin: 0; padding: 0; list-style: none; }
+.session { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .9rem 1.5rem; align-items: start; padding: 1.25rem 1.5rem; }
+.session__title { margin-bottom: .3rem; font-size: 1.2rem; }
+.session__when { margin: 0; color: var(--muted); }
+.session__price { margin: 0; color: var(--primary-ink); font: 700 1.15rem/1.3 var(--font-heading); }
+.session__spots { grid-column: 1 / -1; display: flex; align-items: center; gap: .9rem; }
+.session__bar { flex: 1; height: 6px; overflow: hidden; border-radius: 999px; background: color-mix(in srgb, var(--text) 12%, transparent); }
+.session__bar span { display: block; width: var(--taken); height: 100%; border-radius: inherit; background: var(--primary); }
+.session__left { color: var(--muted); font-size: .9rem; white-space: nowrap; }
+.session--few .session__left { color: var(--accent-ink); font-weight: 600; }
+.session--full { opacity: .6; }
+.session--full .session__bar span { background: var(--muted); }
+.signup__note { margin: 0; color: var(--muted); font-size: .85rem; }
+
 /* cards */
 .cards { display: grid; gap: clamp(1rem, 2.5vw, 1.75rem); grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
 .card { overflow: hidden; display: flex; flex-direction: column; transition: transform .4s var(--ease), box-shadow .4s var(--ease), border-color .4s; }
@@ -367,12 +414,12 @@ html:not(.js) .mode-toggle { display: none; }
 .form { display: grid; gap: 1.1rem; padding: clamp(1.5rem, 4vw, 2.5rem); }
 .form__field { display: grid; gap: .45rem; }
 .form label { font-weight: 600; font-size: .95rem; }
-.form input, .form textarea, .footer__news input {
+.form input, .form textarea, .form select, .footer__news input {
   width: 100%; padding: .85rem 1rem; border: 1px solid color-mix(in srgb, var(--text) 35%, transparent); border-radius: calc(var(--radius) * .6);
   background: color-mix(in srgb, var(--bg) 60%, transparent); color: var(--text); font: inherit;
   transition: border-color .2s, box-shadow .2s;
 }
-.form input:focus, .form textarea:focus, .footer__news input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 30%, transparent); }
+.form input:focus, .form textarea:focus, .form select:focus, .footer__news input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 30%, transparent); }
 .form textarea { resize: vertical; min-height: 8rem; }
 .form .btn { justify-self: start; }
 .form__status { margin: 0; min-height: 1.5em; color: var(--primary-ink); font-size: .95rem; }
@@ -525,6 +572,27 @@ html:not(.js) .mode-toggle { display: none; }
 {% include "theme.css.j2" %}
 
 /* section layouts (plan.layout), after the template's CSS so a chosen layout wins over the template's default look */
+.skills--split .skills__grid { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); grid-template-areas: "intro groups" "creds groups"; align-items: start; column-gap: clamp(2rem, 6vw, 5rem); }
+.skills--split .skills__intro { grid-area: intro; }
+.skills--split .skills__groups { grid-area: groups; grid-template-columns: minmax(0, 1fr); }
+.skills--split .skills__creds { grid-area: creds; }
+.skills--split .cred { grid-template-columns: 5rem minmax(0, 1fr); }
+.skills--split .cred__issuer { grid-column: 2; text-align: left; }
+.signup--split .signup__grid { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
+.signup--stacked .sessions { grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
+.signup--stacked .form { width: min(100%, 38rem); margin-inline: auto; }
+@media (max-width: 860px) {
+  .skills--split .skills__grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "intro" "groups" "creds"; }
+  .signup--split .signup__grid { grid-template-columns: minmax(0, 1fr); }
+}
+.catalogue--rows .catalogue__items { grid-template-columns: minmax(0, 1fr); gap: 0; }
+.catalogue--rows .catalogue__item { display: grid; grid-template-columns: clamp(5.5rem, 14vw, 9rem) minmax(0, 1fr) auto; align-items: center; gap: clamp(1rem, 3vw, 2rem); padding: 1.1rem 0; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; overflow: visible; }
+.catalogue--rows .catalogue__media { border-radius: calc(var(--radius) * .6); }
+.catalogue--rows .catalogue__body, .catalogue--rows .catalogue__price { padding: 0; }
+@media (max-width: 560px) {
+  .catalogue--rows .catalogue__item { grid-template-columns: 5rem minmax(0, 1fr); }
+  .catalogue--rows .catalogue__price { grid-column: 2; }
+}
 @media (min-width: 761px) {
   .clips--feature { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .clips--feature .clip:first-child { grid-column: span 2; grid-row: span 2; }

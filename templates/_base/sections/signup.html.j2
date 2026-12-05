@@ -1,0 +1,41 @@
+<section id="{{ s.id }}" class="section signup signup--{{ plan.layout(s) }}"{{ m.labelled(s) }}>
+  <div class="container">
+    {{ m.head(s) }}
+    <div class="signup__grid">
+      <ul class="sessions">
+        {% for x in s.sessions %}
+        <li class="session panel{{ ' session--full' if not x.left }}{{ ' session--few' if 0 < x.left <= 3 }}" data-reveal style="--i:{{ loop.index0 % 3 }}">
+          <div>
+            <h3 class="session__title">{{ x.title }}</h3>
+            <p class="session__when">{{ x.date }}{% if x.place %} · {{ x.place }}{% endif %}</p>
+          </div>
+          {% if x.price %}<p class="session__price">{{ x.price }}</p>{% endif %}
+          <div class="session__spots">
+            <span class="session__bar" aria-hidden="true"><span style="--taken:{{ ((x.spots - x.left) * 100 / x.spots) | round(1) }}%"></span></span>
+            <span class="session__left">{% if x.left > 1 %}<strong>{{ x.left }}</strong> {{ plan.labels.spots_left }}{% elif x.left == 1 %}{{ plan.labels.last_spot }}{% else %}{{ plan.labels.full }}{% endif %}</span>
+          </div>
+        </li>
+        {% endfor %}
+      </ul>
+      <form class="form panel" data-demo-form="{{ plan.labels.form_sent }}" data-reveal>
+        <div class="form__field">
+          <label for="{{ s.id }}-session">{{ plan.labels.session }}</label>
+          <select id="{{ s.id }}-session" name="session" required>
+            {% for x in s.sessions %}<option{% if not x.left %} disabled{% endif %}>{{ x.title }} · {{ x.date }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="form__field">
+          <label for="{{ s.id }}-name">{{ plan.labels.name }}</label>
+          <input id="{{ s.id }}-name" name="name" type="text" autocomplete="name" required>
+        </div>
+        <div class="form__field">
+          <label for="{{ s.id }}-email">{{ plan.labels.email }}</label>
+          <input id="{{ s.id }}-email" name="email" type="email" autocomplete="email" required>
+        </div>
+        <button class="btn btn--primary" type="submit">{{ plan.labels.reserve }}</button>
+        <p class="form__status" role="status" aria-live="polite"></p>
+        {% if s.note %}<p class="signup__note">{{ s.note }}</p>{% endif %}
+      </form>
+    </div>
+  </div>
+</section>

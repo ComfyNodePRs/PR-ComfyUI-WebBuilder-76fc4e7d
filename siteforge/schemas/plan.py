@@ -21,6 +21,7 @@ def _check_target(value: str) -> str:
 # A section id (a leading # is dropped), or an absolute http(s)/mailto/tel URL. Nothing else reaches an href.
 Target = Annotated[str, BeforeValidator(lambda v: v.removeprefix("#") if isinstance(v, str) else v), AfterValidator(_check_target)]
 
+YEARS = re.compile(r"\d{4}(\s*[-–]\s*(\d{2,4}|present|now))?", re.IGNORECASE)
 LANGUAGE = re.compile(r"[a-z]{2,3}(-[A-Za-z]{2,4})?")
 # The user's reference files: in the run folder as copied by the Brief, and the videos as copied into the site.
 REFERENCE_FILE = r"^references/(image|video)\d{1,3}\.(png|jpe?g|webp)$"
@@ -47,6 +48,9 @@ LAYOUTS = {
     "timeline": ("vertical", "horizontal"),
     "story": ("side", "column"),
     "chapters": ("wide", "alternate"),
+    "catalogue": ("grid", "rows"),
+    "skills": ("groups", "split"),
+    "signup": ("split", "stacked"),
     "video_gallery": ("grid", "feature"),
 }
 TEMPLATE_LAYOUTS = {
@@ -396,6 +400,77 @@ class VideoGallery(SectionBase):
     items: list[Clip] = Field(min_length=1)
 
 
+class CatalogueItem(Model):
+    title: str
+    text: str = ""
+    price: str = Field("", description="With the currency, such as €45 or from $120; empty when there is none.")
+    tags: list[str] = Field(min_length=1, max_length=2, description="1 or 2 categories the visitor filters by, such as Rings or "
+                                                                    "Earrings; the same 3 to 5 categories recur across the items.")
+    image: Slug
+
+
+class Catalogue(SectionBase):
+    type: Literal["catalogue"]
+    items: list[CatalogueItem] = Field(min_length=1)
+
+    def filters(self) -> list[str]:
+        """The items' tags as filter chips: each once (case ignored), in order of first use."""
+        seen = {}
+        for item in self.items:
+            for t in item.tags:
+                seen.setdefault(t.strip().casefold(), t.strip())
+        return list(seen.values())
+
+    def filters_of(self, item: CatalogueItem) -> list[int]:
+        keys = [f.casefold() for f in self.filters()]
+        return [keys.index(t.strip().casefold()) for t in item.tags]
+
+
+class SkillGroup(Model):
+    title: str = Field(description="What the chips are, such as Software, Specialties or Languages.")
+    items: list[str] = Field(min_length=1, description="Short chips, one to three words each.")
+
+
+class Credential(Model):
+    title: str = Field(description="An award, certification, degree, publication, exhibition or notable client.")
+    issuer: str = Field("", description="The organisation, event or publisher that gave it, never a year; empty when the title says it all.")
+    year: str = Field("", description="Such as 2021 or 2018-2023; empty when unknown.")
+
+    @model_validator(mode="after")
+    def _year_in_issuer(self):
+        # local models put the year in issuer as well, or only there
+        if YEARS.fullmatch(self.issuer.strip()):
+            self.year, self.issuer = self.year or self.issuer.strip(), ""
+        return self
+
+
+class Skills(SectionBase):
+    type: Literal["skills"]
+    groups: list[SkillGroup] = Field(min_length=1)
+    credentials_heading: str = ""
+    credentials: list[Credential] = []
+
+
+class Session(Model):
+    title: str
+    date: str = Field(description="As visitors read it, with weekday and time, such as Sat 14 March, 10:00-13:00.")
+    place: str = ""
+    price: str = ""
+    spots: int = Field(ge=1, le=10000, description="How many places the session has.")
+    left: int = Field(ge=0, le=10000, description="How many are still free; 0 for a full session.")
+
+    @model_validator(mode="after")
+    def _fit(self):
+        self.left = min(self.left, self.spots)  # never more free places than places
+        return self
+
+
+class Signup(SectionBase):
+    type: Literal["signup"]
+    sessions: list[Session] = Field(min_length=1)
+    note: str = Field("", description="Small print under the form, such as how payment or cancelling works.")
+
+
 class CtaBand(SectionBase):
     type: Literal["cta_band"]
     text: str = ""
@@ -428,7 +503,7 @@ class Footer(SectionBase):
 
 Section = Annotated[
     Union[HeroParallax, StatsBand, AboutSplit, CardGrid, FeatureIcons, ParallaxQuote, GalleryMasonry,
-          Timeline, Testimonials, Pricing, Menu, Steps, Team, Faq, Story, Chapters, VideoGallery, CtaBand, Contact, Footer],
+          Timeline, Testimonials, Pricing, Menu, Steps, Team, Faq, Story, Chapters, Catalogue, Skills, Signup, VideoGallery, CtaBand, Contact, Footer],
     Field(discriminator="type"),
 ]
 SECTION_TYPES = tuple(get_args(c.model_fields["type"].annotation)[0] for c in get_args(get_args(Section)[0]))
@@ -484,6 +559,13 @@ class Labels(Model):
     previous: str = "Previous image"
     next: str = "Next image"
     previous_item: str = "Previous"
+    filter: str = "Filter"
+    all: str = "All"
+    spots_left: str = "spots left"
+    last_spot: str = "Last spot"
+    full: str = "Fully booked"
+    session: str = "Session"
+    reserve: str = "Reserve my spot"
     next_item: str = "Next"
     address: str = "Address"
     email: str = "Email"

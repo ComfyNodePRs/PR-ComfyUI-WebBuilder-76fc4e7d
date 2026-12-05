@@ -12,7 +12,8 @@ from siteforge.schemas.plan import LAYOUTS, TEMPLATES, Plan
 # the class each layout puts on the page
 MARK = {"about_split": "about--{}", "card_grid": "cards--{}", "feature_icons": "features--{}", "gallery_masonry": "gallery--{}",
         "testimonials": "testimonials--{}", "stats_band": "stats__grid--{}", "timeline": "timeline--{}", "story": "story--{}",
-        "chapters": "chapters--{}", "video_gallery": "clips--{}"}
+        "chapters": "chapters--{}", "catalogue": "catalogue--{}", "skills": "skills--{}", "signup": "signup--{}",
+        "video_gallery": "clips--{}"}
 TEA = [
     {"type": "menu", "id": "menu", "heading": "Tea and sweets", "groups": [
         {"title": "Matcha", "items": [{"name": "Usucha", "price": "1,200 yen", "description": "Thin whisked matcha", "tag": "Seasonal"},
@@ -33,9 +34,21 @@ def with_sections(plan_data, template, layout_of=lambda t: None):
               "text": ["Grandmother opened the door in 1994.", "The garden came later."], "signature": "Aiko"},
              {"type": "chapters", "id": "the-making", "heading": "From leaf to cup",
               "items": [{"title": "Picking", "text": "By hand, at dawn.", "image": slots[0]}, {"title": "Grinding", "text": "On stone.", "image": slots[1]}]}]
+    shop = [{"type": "catalogue", "id": "shop", "heading": "Take some home",
+             "items": [{"title": "Sencha tin", "price": "1,800 yen", "tags": ["Tea"], "image": slots[0]},
+                       {"title": "Kyusu", "text": "Tokoname clay.", "tags": ["Teaware", "gifts"], "image": slots[1]},
+                       {"title": "Gift box", "price": "4,500 yen", "tags": [" Gifts", "tea"], "image": slots[0]}]}]
+    people = [{"type": "skills", "id": "craft", "heading": "What we know",
+               "groups": [{"title": "Tea", "items": ["Matcha", "Sencha"]}, {"title": "Languages", "items": ["Japanese", "English"]}],
+               "credentials_heading": "Recognition", "credentials": [{"title": "Tea master licence", "issuer": "Urasenke", "year": "2009"},
+                                                                     {"title": "Best tea house, Kyoto"}]},
+              {"type": "signup", "id": "book", "heading": "Join a ceremony", "note": "Pay on the day.",
+               "sessions": [{"title": "Morning ceremony", "date": "Sat 14 March, 10:00", "price": "3,000 yen", "spots": 8, "left": 5},
+                            {"title": "Night ceremony", "date": "Sat 14 March, 19:00", "spots": 6, "left": 1},
+                            {"title": "Spring special", "date": "Sun 22 March, 14:00", "place": "Garden", "spots": 10, "left": 0}]}]
     clips = [{"type": "video_gallery", "id": "videos", "heading": "In motion",
               "items": [{"video": "videos/video1.mp4", "poster": "videos/video1.webp", "width": 1280, "height": 720, "title": "Pouring"}]}]
-    data["sections"][-1:-1] = TEA + story + clips
+    data["sections"][-1:-1] = TEA + story + shop + people + clips
     for s in data["sections"]:
         s["layout"] = layout_of(s["type"])
     return Plan.model_validate(data)
@@ -57,6 +70,13 @@ def test_every_layout_renders_in_every_template(plan_data, tmp_path, template, p
     assert '<span class="member__portrait member__initials" aria-hidden="true">AT</span>' in html
     assert '<p class="story__lede" data-reveal>It began with one kettle.</p>' in html and '<p class="story__sign" data-reveal>Aiko</p>' in html
     assert '<span class="chapter__num" aria-hidden="true">02</span>' in html
+    # one chip per category, whatever its case or spacing; each item lists the chips that show it
+    assert [c.split(">")[1] for c in html.split('<button class="chip" type="button" data-filter=')[1:]] == ["All</button", "Tea</button", "Teaware</button", "gifts</button"]
+    assert 'data-tags="0"' in html and 'data-tags="1 2"' in html and 'data-tags="2 0"' in html
+    assert '<p class="catalogue__price">4,500 yen</p>' in html
+    assert '<li class="chip chip--static">Sencha</li>' in html and '<span class="cred__issuer">Urasenke</span>' in html
+    assert '<strong>5</strong> spots left' in html and "Last spot" in html and "Fully booked" in html
+    assert '<option disabled>Spring special · Sun 22 March, 14:00</option>' in html and 'style="--taken:37.5%"' in html
     assert check_site(tmp_path) == []
 
 

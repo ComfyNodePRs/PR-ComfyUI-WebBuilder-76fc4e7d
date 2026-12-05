@@ -52,6 +52,18 @@ def test_chapters_get_banner_images_and_keep_two_under_a_tight_budget(draft_data
     assert [i.title for i in body.sections[1].items] == ["Picking", "Rolling"]
 
 
+def test_a_catalogue_shrinks_to_six_then_four_items_under_a_tight_budget(draft_data):
+    spec = {"prompt": "a silver ring on linen", "alt": "A ring", "reference": "", "based_on": ""}
+    draft_data["sections"].insert(1, {"type": "catalogue", "id": "shop", "heading": "The range", "items": [
+        {"title": f"Piece {n}", "text": "Sterling silver.", "price": "€40", "tags": ["Rings"], "image": spec} for n in range(1, 10)]})
+    draft = PlanDraft.model_validate(draft_data)
+    body = to_plan_body(draft, budget=99)
+    assert [body.slot(i.image).role for i in body.sections[1].items] == ["card"] * 9
+    sizes = [len(to_plan_body(draft, budget=b).sections[1].items) for b in range(len(body.images), 0, -1)]
+    # down to six early, then it waits for the other sections to give way before going down to four
+    assert sizes[0] == 9 and sizes.count(6) > 1 and min(sizes) == 4
+
+
 REFS = [{"tag": "@image1", "kind": "image", "file": "references/image1.jpg", "width": 600, "height": 900, "description": "A potter at her wheel"},
         {"tag": "@image2", "kind": "image", "file": "references/image2.png", "width": 600, "height": 800, "description": "A blue vase"},
         {"tag": "@video1", "kind": "video", "file": "references/video1.mp4", "poster": "references/video1.webp", "width": 1280,

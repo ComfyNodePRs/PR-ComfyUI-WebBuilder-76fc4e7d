@@ -2,6 +2,21 @@
 
 ## 0.1.0 (unreleased)
 
+### Skills and signup sections
+- New section `skills`: chips grouped by kind (software, specialties, languages) and credentials with issuer and year
+  (layouts `groups`, `split`), for personal sites, freelancers, artists and agencies.
+- New section `signup`: dated sessions with price, place and a bar of the places taken ("3 spots left", "Last spot",
+  "Fully booked"), and a demo booking form whose session list skips full ones (layouts `split`, `stacked`), for
+  workshops, classes, retreats and events.
+- New labels `spots_left`, `last_spot`, `full`, `session`, `reserve`.
+- INSTALL.md lists the fifth workflow and the vision model.
+
+### Catalogue section
+- New section `catalogue`: a shop's range, an artist's works or a school's courses, each item with a picture, a price
+  and one or two categories; visitors narrow it down with filter chips (layouts `grid`, `rows`). The PRD Writer picks
+  it for shops, makers and many-item portfolios. Under a tight image budget it shrinks to six items, later to four.
+- New labels `filter` and `all` (translated with the others).
+
 ### Uncensored models
 - SiteForge Ollama Config's `model` list ends with three uncensored (abliterated) Ollama models:
   `huihui_ai/qwen3-coder-abliterated:30b`, `huihui_ai/qwen3-abliterated:30b`, `huihui_ai/dolphin3-abliterated:8b`. One
