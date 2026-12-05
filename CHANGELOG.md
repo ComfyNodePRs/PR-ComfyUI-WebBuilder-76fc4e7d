@@ -6,6 +6,9 @@
 - SiteForge Ollama Config's `model` list ends with three uncensored (abliterated) Ollama models:
   `huihui_ai/qwen3-coder-abliterated:30b`, `huihui_ai/qwen3-abliterated:30b`, `huihui_ai/dolphin3-abliterated:8b`. One
   that is not installed is downloaded by Ollama when the node runs, with progress on the node.
+- SiteForge References' `vision_model` is now a list: the installed Ollama models that take pictures, then the
+  uncensored `huihui_ai/qwen2.5-vl-abliterated:7b`, downloaded the same way.
+- The workflows' Models notes and INSTALL.md list the vision model and the uncensored models.
 
 ### Your own pictures and videos
 - New node SiteForge References: a grid of your pictures and videos (drop, browse, drag to reorder, remove), tagged

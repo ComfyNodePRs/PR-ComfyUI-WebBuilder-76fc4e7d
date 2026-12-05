@@ -86,6 +86,20 @@ def test_unreachable_server_has_a_clear_error():
         ollama_client.list_models("http://127.0.0.1:9", timeout=1)
 
 
+def test_the_vision_list_has_only_models_that_take_pictures(monkeypatch):
+    capabilities = {"qwen2.5vl:7b": ["completion", "vision"], "qwen3:30b": ["completion", "tools"]}
+
+    def request(url, path, body=None, timeout=900):
+        if path == "/api/tags":
+            return {"models": [{"name": m} for m in ("qwen3:30b", "gpt-oss:20b", "qwen2.5vl:7b")]}
+        if body["model"] not in capabilities:
+            raise OllamaError("Ollama answered 500: read GGUF metadata")
+        return {"capabilities": capabilities[body["model"]]}
+
+    monkeypatch.setattr(ollama_client, "_request", request)
+    assert ollama_client.vision_models(CFG.url) == ["qwen2.5vl:7b"]
+
+
 @pytest.mark.parametrize("last", [{"status": "success"}, {"error": "pull model manifest: file does not exist"}])
 def test_a_model_download_reports_progress_and_its_error(last):
     lines = [{"status": "pulling manifest"}, {"status": "pulling 1a2b", "total": 100, "completed": 40},

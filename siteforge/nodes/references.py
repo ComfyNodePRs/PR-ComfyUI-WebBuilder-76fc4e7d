@@ -12,6 +12,7 @@ from PIL import Image, ImageOps
 
 from ..llm.ollama_client import describe_images
 from . import LLM, References, free_vram
+from .ollama_config import VISION_DEFAULT, pull_if_missing, vision_options
 
 IMAGES = (".png", ".jpg", ".jpeg", ".webp")
 VIDEOS = (".mp4", ".webm", ".mov", ".mkv")
@@ -56,6 +57,7 @@ def save_references(references: list[dict], run_dir: Path) -> list[dict]:
 class SiteForgeReferences(io.ComfyNode):
     @classmethod
     def define_schema(cls):
+        models = vision_options()
         return io.Schema(
             node_id="SiteForgeReferences",
             display_name="SiteForge References",
@@ -69,14 +71,22 @@ class SiteForgeReferences(io.ComfyNode):
                 LLM.Input("llm", optional=True,
                           tooltip="Settings from SiteForge Ollama Config. With it, a vision model describes each reference, "
                                   "so the planners know what it shows."),
-                io.String.Input("vision_model", default="qwen2.5vl:7b", optional=True,
-                                tooltip="An Ollama vision model, such as qwen2.5vl:7b or gemma3:12b."),
+                io.Combo.Input("vision_model", options=models, default=VISION_DEFAULT if VISION_DEFAULT in models else models[0],
+                               optional=True,
+                               tooltip="Installed Ollama model that takes pictures. huihui_ai/qwen2.5-vl-abliterated:7b at the end "
+                                       "is an uncensored build: when it is not installed yet, Ollama downloads it (about 6 GB) "
+                                       "on the first run."),
             ],
             outputs=[References.Output(display_name="references")],
         )
 
     @classmethod
-    def execute(cls, files, llm=None, vision_model="qwen2.5vl:7b") -> io.NodeOutput:
+    def validate_inputs(cls, vision_model=None):
+        # The list comes from the server; a model it lacks is reported by Ollama when the node runs.
+        return True
+
+    @classmethod
+    def execute(cls, files, llm=None, vision_model=VISION_DEFAULT) -> io.NodeOutput:
         root = Path(folder_paths.get_input_directory()).resolve()
         refs, stills, counts = [], [], {"image": 0, "video": 0}
         for name in json.loads(files):
@@ -98,6 +108,7 @@ class SiteForgeReferences(io.ComfyNode):
                          "height": still.height, "description": "", "poster": still if kind == "video" else None})
         if llm is not None and refs:
             free_vram()
+            pull_if_missing(llm.url, vision_model)
             for r, text in zip(refs, describe_images(dataclasses.replace(llm, model=vision_model), [_jpeg(s) for s in stills])):
                 r["description"] = text
         return io.NodeOutput(refs)

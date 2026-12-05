@@ -2,13 +2,15 @@
 import comfy.utils
 from comfy_api.latest import io
 
-from ..llm.ollama_client import LLMConfig, OllamaError, check, list_models, pull
+from ..llm.ollama_client import LLMConfig, OllamaError, check, list_models, pull, vision_models
 from . import LLM
 
 DEFAULT_URL = "http://127.0.0.1:11434"
 PREFERRED = ("qwen3-coder:30b", "qwen3:30b", "qwen3.8:27b", "qwen3.8:latest", "qwen2.5-coder:32b")
+VISION_DEFAULT = "qwen2.5vl:7b"
 # Abliterated (refusals removed) builds from the Ollama library, offered even when not installed: picking one downloads it.
 UNCENSORED = ("huihui_ai/qwen3-coder-abliterated:30b", "huihui_ai/qwen3-abliterated:30b", "huihui_ai/dolphin3-abliterated:8b")
+UNCENSORED_VISION = ("huihui_ai/qwen2.5-vl-abliterated:7b",)
 
 
 def model_options() -> list[str]:
@@ -17,6 +19,21 @@ def model_options() -> list[str]:
     except OllamaError:
         installed = list(PREFERRED)
     return installed + [m for m in UNCENSORED if m not in installed]
+
+
+def vision_options() -> list[str]:
+    try:
+        installed = vision_models(DEFAULT_URL, timeout=1) or [VISION_DEFAULT]
+    except OllamaError:
+        installed = [VISION_DEFAULT]
+    return installed + [m for m in UNCENSORED_VISION if m not in installed]
+
+
+def pull_if_missing(url: str, model: str):
+    """Download an offered uncensored model the first time it is used, with progress on the node."""
+    if model in UNCENSORED + UNCENSORED_VISION and model not in list_models(url, timeout=5):
+        bar = comfy.utils.ProgressBar(1)
+        pull(url, model, lambda done, total: bar.update_absolute(done, total))
 
 
 class SiteForgeOllamaConfig(io.ComfyNode):
@@ -53,8 +70,6 @@ class SiteForgeOllamaConfig(io.ComfyNode):
     @classmethod
     def execute(cls, url, model, temperature, num_ctx, seed, think) -> io.NodeOutput:
         cfg = LLMConfig(url=url, model=model, temperature=temperature, num_ctx=num_ctx, seed=seed, think=think)
-        if model in UNCENSORED and model not in list_models(url, timeout=5):
-            bar = comfy.utils.ProgressBar(1)
-            pull(url, model, lambda done, total: bar.update_absolute(done, total))
+        pull_if_missing(url, model)
         check(cfg)
         return io.NodeOutput(cfg)

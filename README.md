@@ -228,8 +228,9 @@ in grid order, as shown on each tile.
 ![The References grid and the video gallery it made](docs/references.webp)
 
 Name them in the prompt: "@image2 is me at my workbench, use it in the about section", "show @image1 large",
-"play @video1 behind the headline". With the llm connected, a vision model (`vision_model`, default `qwen2.5vl:7b`)
-describes each reference first, so the planners know what it shows even when the prompt does not say. The Brief
+"play @video1 behind the headline". With the llm connected, a vision model (`vision_model`: your installed models that
+take pictures, default `qwen2.5vl:7b`, then the uncensored `huihui_ai/qwen2.5-vl-abliterated:7b`, which downloads on
+the first run) describes each reference first, so the planners know what it shows even when the prompt does not say. The Brief
 copies them into the run's `references/` folder; videos become H.264 MP4 so every browser plays them.
 
 - Pictures are shown as they are, cropped to their place, and cost nothing from the image budget. One the planner

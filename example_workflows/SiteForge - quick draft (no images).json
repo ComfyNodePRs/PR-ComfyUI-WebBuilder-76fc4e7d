@@ -521,7 +521,7 @@
    "outputs": [],
    "properties": {},
    "widgets_values": [
-    "**SiteForge by [Geekatplay Studio](https://geekatplay.com) - Vladimir Chopine**\n\n## Model Links\n\n**Ollama (plans the site; runs outside ComfyUI)**\n\n- Install [Ollama](https://ollama.com/download), then in a terminal: `ollama pull qwen3:30b`\n- Less than 24 GB of VRAM: `ollama pull qwen3:14b` and pick it in Ollama Config.\n\n## Help\n\n- Install guide: [INSTALL.md](https://github.com/GeekatplayStudio/ComfyUI-WebBuilder/blob/main/INSTALL.md)\n- Bugs and ideas: [GitHub issues](https://github.com/GeekatplayStudio/ComfyUI-WebBuilder/issues)\n- Tutorials and more packs: [geekatplay.com](https://geekatplay.com)"
+    "**SiteForge by [Geekatplay Studio](https://geekatplay.com) - Vladimir Chopine**\n\n## Model Links\n\n**Ollama (plans the site; runs outside ComfyUI)**\n\n- Install [Ollama](https://ollama.com/download), then in a terminal: `ollama pull qwen3:30b`\n- Less than 24 GB of VRAM: `ollama pull qwen3:14b` and pick it in Ollama Config.\n- Uncensored: pick `huihui_ai/qwen3-abliterated:30b`, `huihui_ai/qwen3-coder-abliterated:30b` or `huihui_ai/dolphin3-abliterated:8b` in Ollama Config; it downloads on the first run (or `ollama pull` it).\n\n## Help\n\n- Install guide: [INSTALL.md](https://github.com/GeekatplayStudio/ComfyUI-WebBuilder/blob/main/INSTALL.md)\n- Bugs and ideas: [GitHub issues](https://github.com/GeekatplayStudio/ComfyUI-WebBuilder/issues)\n- Tutorials and more packs: [geekatplay.com](https://geekatplay.com)"
    ],
    "color": "#222",
    "bgcolor": "#000"

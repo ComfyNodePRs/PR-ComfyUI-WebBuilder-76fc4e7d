@@ -57,6 +57,18 @@ def list_models(url: str, timeout: float = 2) -> list[str]:
     return sorted(m["name"] for m in _request(url, "/api/tags", timeout=timeout)["models"])
 
 
+def vision_models(url: str, timeout: float = 2) -> list[str]:
+    """Installed models that take pictures; one Ollama cannot read (it answers 500) is left out."""
+    found = []
+    for m in list_models(url, timeout):
+        try:
+            if "vision" in _request(url, "/api/show", {"model": m}, timeout).get("capabilities", []):
+                found.append(m)
+        except OllamaError:
+            pass
+    return found
+
+
 def pull(url: str, model: str, progress: Callable[[int, int], None]):
     """Have the Ollama server download `model` from the Ollama library; progress(completed, total) per file."""
     def on_line(status):

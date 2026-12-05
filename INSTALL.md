@@ -58,6 +58,11 @@ are under **Geekatplay Studio > SiteForge**.
    ```
 
    On a GPU with less than 24 GB, a smaller model such as `qwen3:14b` also works, with simpler copy.
+3. For your own pictures (SiteForge References), pull a vision model: `ollama pull qwen2.5vl:7b`.
+4. Uncensored (abliterated) models are listed at the end of the menus: `huihui_ai/qwen3-abliterated:30b`,
+   `huihui_ai/qwen3-coder-abliterated:30b` and `huihui_ai/dolphin3-abliterated:8b` in Ollama Config, and
+   `huihui_ai/qwen2.5-vl-abliterated:7b` in References' `vision_model`. Pick one and Ollama downloads it on the first
+   run, or `ollama pull` it beforehand.
 
 SiteForge loads the model for each LLM call and has Ollama unload it right after (`keep_alive: 0`), so the LLM and the
 image models take turns on the GPU instead of competing for it.
