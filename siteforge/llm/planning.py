@@ -4,8 +4,8 @@ from pathlib import Path
 
 from ..builder.export import without_slots
 from ..builder.render import bundled_privacy
-from ..schemas.draft import PlanDraft, TranslatedPlanDraft, in_site, repair_links, tag, to_plan_body
-from ..schemas.plan import LAYOUTS, Labels, Plan, PlanBody, Privacy, Site, VideoPlan, privacy_problems, section_problems
+from ..schemas.draft import PlanDraft, TranslatedPlanDraft, in_site, repair_links, site_map_draft, tag, to_plan_body
+from ..schemas.plan import LAYOUTS, Labels, Plan, PlanBody, Privacy, Site, VideoPlan, privacy_problems
 from ..schemas.prd import VIDEO_HOSTS, Prd, PrdReply, PrdSection, prd_problems
 from .ollama_client import LLMConfig, chat_json
 
@@ -75,17 +75,12 @@ def plan_layout(cfg: LLMConfig, brief: dict, prd: Prd) -> Plan:
     english = brief["language"].split("-")[0] == "en"
 
     def problems(draft: PlanDraft) -> list[str]:
-        types = [s.type for s in draft.sections]
-        found = section_problems(types)
-        if prd.video and VIDEO_HOSTS[prd.video.place] not in types:
-            found.append(f"keep the site map's {VIDEO_HOSTS[prd.video.place]} section: the video plays there")
-        if "video_gallery" in types and not any(r["kind"] == "video" for r in brief["references"]):
-            found.append("remove the video_gallery section: the user gave no videos")
         if not english and draft.labels.model_dump() == Labels().model_dump():
-            found.append(f"translate every value in labels into {brief['language']}")
-        return found
+            return [f"translate every value in labels into {brief['language']}"]
+        return []
 
-    draft = chat_json(cfg, system, user, PlanDraft if english else TranslatedPlanDraft, problems, repair_links)
+    schema = site_map_draft(PlanDraft if english else TranslatedPlanDraft, [s.type for s in prd.sections])
+    draft = chat_json(cfg, system, user, schema, problems, repair_links)
     # the logo prototype becomes the logo, never a picture on the page
     body = to_plan_body(draft, brief["image_count"], [r for r in brief["references"] if r["tag"] != prd.logo_reference])
     # the site map's layouts; one that does not suit the section's type leaves the template's default

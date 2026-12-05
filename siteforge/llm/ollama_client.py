@@ -81,7 +81,7 @@ def pull(url: str, model: str, progress: Callable[[int, int], None]):
 
 def check(cfg: LLMConfig):
     """Fail early with a clear message if the server is down or the model is not installed."""
-    models = list_models(cfg.url, timeout=5)
+    models = list_models(cfg.url, timeout=30)  # slow while Ollama is downloading a model
     if cfg.model not in models and f"{cfg.model}:latest" not in models:
         raise OllamaError(f"Model {cfg.model} is not installed in Ollama at {cfg.url}. Run: ollama pull {cfg.model}")
 

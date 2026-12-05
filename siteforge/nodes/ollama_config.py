@@ -31,7 +31,7 @@ def vision_options() -> list[str]:
 
 def pull_if_missing(url: str, model: str):
     """Download an offered uncensored model the first time it is used, with progress on the node."""
-    if model in UNCENSORED + UNCENSORED_VISION and model not in list_models(url, timeout=5):
+    if model in UNCENSORED + UNCENSORED_VISION and model not in list_models(url, timeout=30):
         bar = comfy.utils.ProgressBar(1)
         pull(url, model, lambda done, total: bar.update_absolute(done, total))
 

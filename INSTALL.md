@@ -12,13 +12,14 @@ and the templates, steps 1 to 3 and the **quick draft** workflow are enough: no 
 | ComfyUI | a current release (0.47 or newer) | the workflows use ComfyUI's own FLUX 3 Klein, Ideogram 4 and LTX 2.5 subgraphs |
 | GPU | NVIDIA, 16 GB VRAM | tested on 24 GB; smaller cards work through ComfyUI's offloading, more slowly |
 | System RAM | 32 GB | 64 GB or more makes model swaps faster |
-| Disk | about 60 GB for all models | 0 GB for the quick draft; the LLM adds about 18 GB, the vision model about 6 GB |
+| Disk | about 60 GB for all models | 0 GB for the quick draft; the LLM adds about 18 GB, the vision model about 6 GB, the uncensored workflow about 50 GB more |
 | [Ollama](https://ollama.com) | 0.40 or newer | runs the planning LLM on the same machine |
 | Python packages | `pydantic`, `jinja2`, `Pillow`, `numpy` | ComfyUI already has `pydantic`, `Pillow` and `numpy`; `jinja2` usually comes with PyTorch |
 
 Everything runs on your computer. SiteForge never sends the brief, the plan or the site anywhere; the only network
-calls are ComfyUI's own model downloads when you click them, Ollama downloading an uncensored model the first time
-you run with one picked in a model list, and the paid MiniMax node if you choose that workflow.
+calls are the download of missing model files from Hugging Face when you open a workflow (only the files that
+workflow lists), Ollama downloading a model the first time you run with one picked in a model list, and the paid
+MiniMax node if you choose that workflow.
 
 ## 1. Install the node pack
 
@@ -39,10 +40,11 @@ Then install the requirements into **the Python that runs ComfyUI**:
 | Manual install with a venv or conda | activate it, then `pip install -r ComfyUI/custom_nodes/ComfyUI-WebBuilder/requirements.txt` |
 | ComfyUI Desktop | open the Desktop terminal (bottom panel), then `pip install -r custom_nodes/ComfyUI-WebBuilder/requirements.txt` |
 
-### Option B: ComfyUI-Manager
+### Option B: ComfyUI-Manager or comfy-cli (Comfy Registry)
 
-In ComfyUI-Manager choose **Install via Git URL** and paste `https://github.com/GeekatplayStudio/ComfyUI-WebBuilder`.
-The Manager installs `requirements.txt` for you.
+SiteForge is on the [Comfy Registry](https://registry.comfy.org/nodes/comfyui-webbuilder). In ComfyUI-Manager open
+**Custom Nodes Manager**, search for **SiteForge** and click **Install**. With comfy-cli:
+`comfy node install comfyui-webbuilder`. Both install `requirements.txt` for you.
 
 Restart ComfyUI. In the console you should see the pack load without errors, and the node search (double-click the
 canvas) should list **SiteForge Brief**, **SiteForge Site Builder** and the other SiteForge nodes. In the node library they
@@ -71,7 +73,7 @@ image models take turns on the GPU instead of competing for it.
 ## 3. Open a workflow
 
 Restart ComfyUI if it was running, then open **Workflow > Browse Templates** and pick **ComfyUI-WebBuilder** in the
-list on the left. Five workflows are there:
+list on the left. Six workflows are there:
 
 | Workflow | Models it needs |
 |---|---|
@@ -80,16 +82,26 @@ list on the left. Five workflows are there:
 | SiteForge - one prompt to website | FLUX 3 Klein, Ideogram 4, BiRefNet, and LTX 2.5 for a video |
 | SiteForge - one prompt to website (MiniMax video) | the same without LTX; the video uses the paid MiniMax Hailuo node |
 | SiteForge - website from my images and videos | the full workflow's models, plus an Ollama vision model such as `qwen2.5vl:7b` |
+| SiteForge - one prompt to website (uncensored) | models without content filtering: `huihui_ai/qwen3-abliterated:30b` (Ollama), Chroma1-HD, Ideogram 4, BiRefNet, and an uncensored LTX 2.5 for a video; no Hugging Face login needed |
 
 The same files are in [example_workflows/](example_workflows/) if you prefer to drag them onto the canvas.
 
 ## 4. Download the image models
 
-When you open a full workflow, ComfyUI lists the model files it cannot find and offers **Download all**. That is
-the easiest way. The same list, with links and the folder tree, is in the black **Models** note at the left of the
-workflow. The black-forest-labs and Lightricks files are gated: sign in to Hugging Face and accept the licence on the
-repository page once before downloading. To download them yourself, put each file in the folder shown under
-`ComfyUI/models/`:
+You don't have to do anything here: when you open a SiteForge workflow, every model file it lists that is missing
+downloads into the right `ComfyUI/models/` folder, one after another. The **SiteForge models** panel (bottom right)
+shows the progress; reopen it from **Extensions > SiteForge > Models**. **Cancel** stops it, and the next time you
+open the workflow it resumes where it stopped (a dropped connection resumes by itself). The full workflow lists the
+video models too (about 35 GB); cancel once the image and logo models are in if you never want a video.
+
+The black-forest-labs and Lightricks files are gated. Once: sign in to Hugging Face, accept the licence on
+[flux-3-image-klein-comfy](https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy) and
+[LTX-2.5](https://huggingface.co/Lightricks/LTX-2.5), create a read token under
+[Settings > Access Tokens](https://huggingface.co/settings/tokens), and run `hf auth login` (or set `HF_TOKEN`)
+before you start ComfyUI. Without it those files show "needs a Hugging Face login" in the panel.
+
+The same list, with links and the folder tree, is in the black **Models** note at the left of the workflow. To
+download them yourself, put each file in the folder shown under `ComfyUI/models/`:
 
 **Images (FLUX 3 Klein)**
 
@@ -120,6 +132,24 @@ repository page once before downloading. To download them yourself, put each fil
 | [ltx-2.5-video-vae-bf16.safetensors](https://huggingface.co/Lightricks/LTX-2.5/resolve/main/vae/ltx-2.5-video-vae-bf16.safetensors) | `vae` |
 | [ltx-2.5-audio-vae-bf16.safetensors](https://huggingface.co/Lightricks/LTX-2.5/resolve/main/vae/ltx-2.5-audio-vae-bf16.safetensors) | `vae` |
 | [ltx-2.5-latent-spatial-upscaler-x2-bf16-1.0.safetensors](https://huggingface.co/Lightricks/LTX-2.5/resolve/main/latent_upscale_models/ltx-2.5-latent-spatial-upscaler-x2-bf16-1.0.safetensors) | `latent_upscale_models` |
+
+**Uncensored workflow.** *SiteForge - one prompt to website (uncensored)* draws with
+[Chroma1-HD](https://huggingface.co/Comfy-Org/Chroma1-HD) (Apache 2.0, published uncensored) instead of FLUX 3 Klein,
+whose training leaves such content out, and animates with
+[LTX-2.5-uncensored-v1.1](https://huggingface.co/ChrisColeTech/LTX-2.5-uncensored-v1.1-FP8), a community fine-tune with
+an uncensored Gemma encoder (about 32 GB; it states no licence of its own and derives from LTX 2.5, so check the LTX-2
+Community License before commercial use). Its files download by themselves like the others, from open repositories:
+
+| File | Folder |
+|---|---|
+| [Chroma1-HD-fp8mixed.safetensors](https://huggingface.co/Comfy-Org/Chroma1-HD/resolve/main/split_files/diffusion_models/Chroma1-HD-fp8mixed.safetensors) | `diffusion_models` |
+| [t5xxl_fp8_e4m3fn_scaled.safetensors](https://huggingface.co/comfyanonymous/flux_text_encoders/resolve/main/t5xxl_fp8_e4m3fn_scaled.safetensors) | `text_encoders` |
+| [ae.safetensors](https://huggingface.co/Comfy-Org/Lumina_Image_2.0_Repackaged/resolve/main/split_files/vae/ae.safetensors) | `vae` |
+| [ltx25_uncensored_v1.1-int8.safetensors](https://huggingface.co/ChrisColeTech/LTX-2.5-uncensored-v1.1-FP8/resolve/main/split/diffusion_models/ltx25_uncensored_v1.1-int8.safetensors) | `diffusion_models` |
+| [gemma4_12b_ltx25_uncensored-int8.safetensors](https://huggingface.co/ChrisColeTech/LTX-2.5-uncensored-v1.1-FP8/resolve/main/split/text_encoders/gemma4_12b_ltx25_uncensored-int8.safetensors) | `text_encoders` |
+
+The LTX VAEs and upscaler in that repository are byte-identical to Lightricks' files; the downloader saves them under
+the official names, and also falls back to them for the main workflow when you have no Hugging Face login.
 
 Any of these can be swapped: feed another text-to-image model the Image Prompt List's prompts, widths and heights,
 and send its images to the Image Collector. Logos and video work the same way.

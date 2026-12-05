@@ -1,5 +1,8 @@
 # SiteForge (ComfyUI-WebBuilder) by Geekatplay Studio - Vladimir Chopine, https://geekatplay.com
-from siteforge.schemas.draft import PlanDraft, repair_links, to_plan_body
+import pytest
+from pydantic import ValidationError
+
+from siteforge.schemas.draft import PlanDraft, repair_links, site_map_draft, to_plan_body
 
 
 def roles(body):
@@ -110,3 +113,13 @@ def test_video_tags_become_clips_and_every_video_is_shown(draft_data):
     clips = next(s for s in body.sections if s.type == "video_gallery").items
     assert [(c.video, c.poster, c.width, c.title, c.caption) for c in clips] == [
         ("videos/video2.mp4", "videos/video2.webp", 720, "Glazing", "Blue on white"), ("videos/video1.mp4", "videos/video1.webp", 1280, "", "")]
+
+
+def test_site_map_draft_holds_the_site_maps_types_and_order(draft_data):
+    types = [s["type"] for s in draft_data["sections"]]
+    schema = site_map_draft(PlanDraft, types)
+    assert [s.type for s in schema.model_validate(draft_data).sections] == types
+    sections = schema.model_json_schema()["properties"]["sections"]
+    assert len(sections["prefixItems"]) == sections["minItems"] == sections["maxItems"] == len(types)
+    with pytest.raises(ValidationError):  # all footers, as an abliterated model wrote them
+        schema.model_validate({**draft_data, "sections": [draft_data["sections"][-1]] * len(types)})

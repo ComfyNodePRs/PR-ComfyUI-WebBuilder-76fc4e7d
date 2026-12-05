@@ -2,7 +2,7 @@
 """What the Layout Planner LLM writes: a plan body with every image described inline where a section uses it.
 Local models get id cross-references wrong, so code assigns image ids and roles, trims to the image budget and
 repairs link targets instead of sending the plan back."""
-from typing import Annotated, Literal, Union
+from typing import Annotated, Literal, Union, get_args
 
 from pydantic import Field, create_model
 from pydantic.json_schema import SkipJsonSchema
@@ -192,6 +192,15 @@ RequiredLabels = create_model("RequiredLabels", __base__=Model, **{name: (str, .
 
 class TranslatedPlanDraft(PlanDraft):
     labels: RequiredLabels
+
+
+DRAFTS = {get_args(c.model_fields["type"].annotation)[0]: c for c in get_args(get_args(DraftSection)[0])}
+
+
+def site_map_draft(base: type[PlanDraft], types: list[str]) -> type[PlanDraft]:
+    """`base` with exactly one section per site-map entry, each of its type, so the JSON grammar keeps the site map's
+    types and order; abliterated models lose them otherwise (every section became a footer)."""
+    return create_model(base.__name__, __base__=base, sections=(tuple[tuple(DRAFTS[t] for t in types)], ...))
 
 
 def _is_link(obj) -> bool:

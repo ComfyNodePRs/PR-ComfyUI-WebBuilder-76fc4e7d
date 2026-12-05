@@ -1,7 +1,7 @@
 [project]
 name = "comfyui-webbuilder"
 description = "SiteForge by Geekatplay Studio: turn one sentence into a finished website inside ComfyUI, fully local. A local LLM plans brand, palette, copy and layout; ComfyUI draws the images, logos and an optional video."
-version = "0.1.0"
+version = "0.2.0"
 license = { file = "LICENSE" }
 authors = [{ name = "Geekatplay Studio - Vladimir Chopine" }]
 requires-python = ">=3.10"

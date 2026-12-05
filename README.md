@@ -37,6 +37,10 @@ for it, a looping video. The site downloads as a ZIP that opens straight from di
   at my workbench, use it in the about section", "play @video1 behind the headline". A vision model reads each one, your
   pictures are used as they are or new ones are made from them ("me as a craftsman, based on @image1"), a logo sketch
   becomes polished logos, and your videos play in a video gallery (click to watch).
+- **Models download themselves**: opening a workflow fetches every missing model file into the right
+  `ComfyUI/models/` folder, with progress, cancel and resume.
+- **Uncensored option**: a workflow with no content filtering in any model: an abliterated Ollama model plans,
+  Chroma1-HD draws, an uncensored LTX 2.5 animates. The model menus also list uncensored Ollama models.
 - **Video only on request**: say "with a video of waves in the header" and LTX 2.5 (or MiniMax) animates that image
   into a muted loop.
 - **Creative mode**: the LLM redesigns two or three sections with its own markup and CSS, checked before use.
@@ -46,7 +50,8 @@ for it, a looping video. The site downloads as a ZIP that opens straight from di
 
 ## Installation
 
-Short version, for a git install:
+In ComfyUI-Manager, open **Custom Nodes Manager**, search for **SiteForge** and click **Install** (it is on the
+[Comfy Registry](https://registry.comfy.org/nodes/comfyui-webbuilder) as `comfyui-webbuilder`). Or with git:
 
 ```
 cd ComfyUI/custom_nodes
@@ -65,7 +70,9 @@ builds, ComfyUI-Manager, every model file with its download link and folder, har
 
 1. **Start Ollama.** It runs in the background after installation; `ollama list` should show your model.
 2. **Open the workflow.** In ComfyUI, choose **Workflow > Browse Templates > ComfyUI-WebBuilder > SiteForge - one
-   prompt to website**. If ComfyUI reports missing models, click **Download all** (see [INSTALL.md](INSTALL.md#4-download-the-image-models)).
+   prompt to website**. Missing models download by themselves into the right folders, with progress in the
+   **SiteForge models** panel; the gated FLUX 3 and LTX files need a Hugging Face login once (see
+   [INSTALL.md](INSTALL.md#4-download-the-image-models)).
 3. **Pick the LLM.** In **SiteForge Ollama Config**, choose your model in `model`. The last entries,
    `huihui_ai/qwen3-coder-abliterated:30b`, `huihui_ai/qwen3-abliterated:30b` and `huihui_ai/dolphin3-abliterated:8b`,
    are uncensored (abliterated) builds; one that is not installed yet is downloaded by Ollama on the first run.
@@ -96,11 +103,28 @@ They show up under **Workflow > Browse Templates > ComfyUI-WebBuilder** and are 
 | SiteForge - one prompt to website | The full chain: Ollama planning, FLUX 3 Klein images, Ideogram 4 logos, LTX 2.5 video on request. |
 | SiteForge - one prompt to website (MiniMax video) | The same with the MiniMax Hailuo partner node for the video (paid, needs a Comfy account, only called when the prompt asks for a video). |
 | SiteForge - website from my images and videos | The full chain plus a References grid: your pictures and videos, named @image1 ... and @video1 ... in the prompt. |
+| SiteForge - one prompt to website (uncensored) | The full chain with models that have no content filtering: `huihui_ai/qwen3-abliterated:30b` plans, Chroma1-HD (Apache 2.0) draws, an uncensored LTX 2.5 fine-tune animates. No Hugging Face login needed. |
 | SiteForge - quick draft (no images) | LLM planning only, with placeholder art: a site in about a minute, for trying prompts. |
 | SiteForge - build from plan (no LLM) | Renders a pasted `plan.json`, for hand edits. |
 
 Any model can replace the ones in the workflows: the prompt-list nodes output prompts, widths and heights, and the
 collector nodes take the images back.
+
+## Uncensored sites
+
+FLUX 3 Klein does not filter anything at run time, but its training leaves nudity and adult content out, so it
+cannot draw them, whatever the prompt says. The uncensored workflow swaps in models published without that
+filtering:
+
+- planning: `huihui_ai/qwen3-abliterated:30b` (pick another uncensored one in Ollama Config if you like);
+- pictures: [Chroma1-HD](https://huggingface.co/Comfy-Org/Chroma1-HD), Apache 2.0, at about 1 megapixel and 26 steps
+  (slower than Klein; the collector scales each picture to its slot);
+- video: [LTX-2.5-uncensored-v1.1](https://huggingface.co/ChrisColeTech/LTX-2.5-uncensored-v1.1-FP8) with its
+  uncensored Gemma encoder, prompt enhancer off. It states no licence of its own and derives from LTX 2.5; check the
+  LTX-2 Community License before commercial use.
+
+Logos still come from Ideogram 4. You are responsible for what you generate and publish: keep to the law where you
+publish and to each model's licence.
 
 ## Nodes
 

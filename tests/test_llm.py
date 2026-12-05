@@ -9,7 +9,7 @@ import pytest
 from siteforge.llm import ollama_client
 from siteforge.llm.ollama_client import LLMConfig, OllamaError, chat_json
 from siteforge.llm.planning import plan_layout, write_prd
-from siteforge.schemas.draft import PlanDraft, TranslatedPlanDraft
+from siteforge.schemas.draft import PlanDraft, TranslatedPlanDraft, site_map_draft
 from siteforge.builder.render import bundled_privacy
 from siteforge.schemas.plan import Labels, PlanBody, contrast
 from siteforge.schemas.prd import Prd, PrdReply, PrdVideo, ThemeReply, _close, prd_problems
@@ -134,7 +134,7 @@ def test_planner_converts_the_draft_and_takes_the_site_from_the_prd(monkeypatch,
     draft_data["nav_cta"]["target"] = "#nowhere"
     bodies = fake_server(monkeypatch, [json.dumps(draft_data)])
     result = plan_layout(CFG, brief, prd)
-    assert len(bodies) == 1 and bodies[0]["format"] == PlanDraft.model_json_schema()
+    assert len(bodies) == 1 and bodies[0]["format"] == site_map_draft(PlanDraft, [s.type for s in prd.sections]).model_json_schema()
     assert result.site.theme == prd.theme and result.site.name == prd.site_name
     assert len(result.images) == 10 and result.nav_cta.target == "contact"
 
@@ -162,13 +162,6 @@ def test_a_video_without_its_section_plays_in_the_hero(monkeypatch, draft_data, 
     data = json.loads(prd_reply(prd)) | {"video": {"place": "about", "motion": "dust drifts", "reference": ""}}
     data["sections"] = [s for s in data["sections"] if s["type"] != "about_split"]
     assert PrdReply.model_validate(data).to_prd().video.place == "hero"
-    # the layout keeps the section the video plays in
-    brief = {"prompt": "moon parks with a video", "site_type": "auto", "style": "auto", "language": "en", "image_count": 10, "company_name": "", "colors": "", "logo_colors": [], "effects": AUTO, "references": []}
-    prd.video = PrdVideo(place="about", motion="dust drifts")
-    dropped = {**draft_data, "sections": [s for s in draft_data["sections"] if s["type"] != "about_split"]}
-    bodies = fake_server(monkeypatch, [json.dumps(dropped), json.dumps(draft_data)])
-    assert plan_layout(CFG, brief, prd).video.motion == "dust drifts"
-    assert "keep the site map's about_split section: the video plays there" in bodies[1]["messages"][-1]["content"]
 
 VIDEO_REFS = [{"tag": f"@video{n}", "kind": "video", "file": f"references/video{n}.mp4", "poster": f"references/video{n}.webp",
                "width": 1280, "height": 720, "description": what} for n, what in ((1, "Hands shaping clay"), (2, "A kiln at night"))]
@@ -183,7 +176,8 @@ def test_user_videos_get_a_gallery_and_one_can_play_in_the_hero(monkeypatch, dra
     assert "- @video1 (video, 1280x720): Hands shaping clay" in bodies[0]["messages"][1]["content"]
     assert (result.video.reference, result.video.place) == ("@video2", "hero")
     assert [s.type for s in result.sections][-2:] == ["video_gallery", "footer"]
-    fake_server(monkeypatch, [json.dumps(draft_data)])
+    gallery = {"type": "video_gallery", "id": "videos", "heading": "Clips", "items": [{"video": "@video1", "title": "Clay"}]}
+    fake_server(monkeypatch, [json.dumps({**draft_data, "sections": draft_data["sections"][:-1] + [gallery, draft_data["sections"][-1]]})])
     plan = plan_layout(CFG, brief, result)
     assert plan.video.source == "videos/video2.mp4" and plan.slot(plan.video.slot).source == "references/video2.webp"
     # without videos the site map has no video gallery
@@ -215,7 +209,7 @@ def test_planner_asks_for_translated_labels(monkeypatch, draft_data, prd):
     english = {**draft_data, "labels": Labels().model_dump()}
     bodies = fake_server(monkeypatch, [json.dumps(english), json.dumps(translated)])
     result = plan_layout(CFG, brief, prd)
-    assert bodies[0]["format"] == TranslatedPlanDraft.model_json_schema()
+    assert bodies[0]["format"] == site_map_draft(TranslatedPlanDraft, [s.type for s in prd.sections]).model_json_schema()
     assert set(bodies[0]["format"]["$defs"]["RequiredLabels"]["required"]) == set(Labels.model_fields)
     assert "translate every value in labels into de" in bodies[1]["messages"][-1]["content"]
     assert result.labels.skip == "Zum Inhalt" and result.site.language == "de"

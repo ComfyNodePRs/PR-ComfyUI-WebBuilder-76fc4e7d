@@ -1,12 +1,13 @@
 # SiteForge (ComfyUI-WebBuilder) by Geekatplay Studio - Vladimir Chopine, https://geekatplay.com
 """GET /siteforge/preview/{run_id}/{path}, GET /siteforge/zip/{run_id} and GET/POST /siteforge/style/{run_id}, confined
-to output/siteforge/."""
+to output/siteforge/, and GET /siteforge/models with POST /siteforge/models/download and /siteforge/models/cancel."""
 from aiohttp import web
 from pydantic import ValidationError
 from server import PromptServer
 
 from ..builder.export import RUN_ID, read_manifest, site_file, zip_path
 from ..builder.render import restyle
+from . import downloads
 from ..nodes import out_root
 from ..schemas.plan import BACKGROUNDS, CURSORS, IMAGE_EFFECTS, TEXT_EFFECTS, Effects, Plan, Theme
 
@@ -80,3 +81,24 @@ async def choose_style(request: web.Request):
             raise web.HTTPBadRequest(text=f"effects: {e}")
     restyle(run_dir, body.get("logo"), body.get("palette"), body.get("start"), effects)
     return await style_choices(request)
+
+
+@routes.get("/siteforge/models")
+async def models(request: web.Request):
+    return web.json_response(downloads.listing())
+
+
+@routes.post("/siteforge/models/download")
+async def download_models(request: web.Request):
+    """Body: {"names": [file names from GET /siteforge/models]}; others are ignored."""
+    names = (await request.json()).get("names")
+    if not isinstance(names, list):
+        raise web.HTTPBadRequest(text="names must be a list of model file names")
+    downloads.queue([n for n in names if isinstance(n, str)])
+    return web.json_response(downloads.listing())
+
+
+@routes.post("/siteforge/models/cancel")
+async def cancel_models(request: web.Request):
+    downloads.cancel()
+    return web.json_response(downloads.listing())

@@ -1,10 +1,32 @@
 # Changelog
 
-## 0.1.0 (unreleased)
+## 0.2.0
+
+### Model downloads
+- Opening a workflow with SiteForge nodes downloads every model file it lists that is missing into the right
+  `ComfyUI/models/` folder, one at a time, with progress in the SiteForge models panel (Extensions > SiteForge >
+  Models). Cancel keeps the partial file, a dropped connection resumes, gated Hugging Face repos use the
+  `hf auth login` token or `HF_TOKEN`, and a gated file with an identical open copy falls back to it. Only files the
+  shipped workflows list can be fetched.
+
+### Layout Planner
+- The Layout Planner's JSON schema now has one section slot per site-map entry, each fixed to its type, so the
+  model can no longer change the site map's sections or their order. An abliterated model used to write every section
+  as a footer and fail all three tries; it now plans on the first. The retry checks for those cases are gone.
+- Ollama's model check before a run waits up to 30 s: while Ollama downloads a model it answers slowly.
+
+### Uncensored workflow
+- New example workflow *SiteForge - one prompt to website (uncensored)*: `huihui_ai/qwen3-abliterated:30b` plans,
+  Chroma1-HD (Apache 2.0) draws the pictures at about 1 MP, and LTX-2.5-uncensored-v1.1 with its uncensored Gemma
+  encoder animates the video (prompt enhancer off). Every file comes from an open repository.
+
+## 0.1.0 (2026-12-05, first Comfy Registry release)
 
 ### Comfy Registry
 - Publisher id `geekatplay` in `pyproject.toml`, and a GitHub Action that publishes to the Comfy Registry
   when `pyproject.toml` changes on main (or when run by hand). It needs the repo secret `REGISTRY_ACCESS_TOKEN`.
+- Published to the Comfy Registry as `comfyui-webbuilder` (publisher `geekatplay`); README and INSTALL.md show the
+  ComfyUI-Manager and comfy-cli installs.
 
 ### Branding
 - Every template file carries the Geekatplay Studio credit as a Jinja comment, so it never reaches a page; the
