@@ -4,10 +4,11 @@ import shutil
 from pathlib import Path
 
 from comfy_api.latest import io
+from PIL import Image
 from pydantic import ValidationError
 
 from ..builder.checks import check_site
-from ..builder.export import complete_images, read_manifest, write_manifest
+from ..builder.export import complete_images, copy_videos, read_manifest, write_manifest
 from ..builder.creative import check_creative
 from ..builder.render import render_site
 from ..llm.creative import write_creative
@@ -59,6 +60,10 @@ class SiteForgeSiteBuilder(io.ComfyNode):
         video = ManifestVideo.model_validate(project["video"]) if project["video"] else None
         if video is None:
             shutil.rmtree(site_dir / "media", ignore_errors=True)
+        copy_videos(plan, run_dir)
+        if plan.video and plan.video.source:
+            with Image.open(run_dir / plan.slot(plan.video.slot).source) as poster:
+                video = ManifestVideo(slot_id=plan.video.slot, file=plan.video.source, width=poster.width, height=poster.height)
         logos = [ManifestLogo.model_validate(m) for m in project["logos"]]
         logo = ManifestLogo.model_validate(project["logo"]) if project["logo"] else None
         if (picked := read_manifest(run_dir).logo) in logos:

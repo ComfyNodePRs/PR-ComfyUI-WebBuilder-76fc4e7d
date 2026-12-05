@@ -9,8 +9,9 @@ from ..builder.export import brief_slug, new_run_dir
 from ..builder.logo import cut_out, logo_colors, save_logo
 from ..schemas.plan import BACKGROUNDS, CURSORS, IMAGE_EFFECTS, LANGUAGE, TEXT_EFFECTS
 from ..schemas.prd import SITE_TYPES, STYLES
-from . import Project, out_root
+from . import Project, References, out_root
 from .images import to_pil
+from .references import save_references
 
 
 class SiteForgeBrief(io.ComfyNode):
@@ -50,19 +51,22 @@ class SiteForgeBrief(io.ComfyNode):
                 io.Mask.Input("logo_mask", optional=True,
                               tooltip="The MASK output of Load Image, so a PNG logo keeps its transparency. Without one, "
                                       "a plain background around the logo is cut away."),
+                References.Input("references", optional=True,
+                                 tooltip="Your pictures and videos from SiteForge References; the prompt names them @image1, @video1 ..."),
             ],
             outputs=[Project.Output(display_name="project")],
         )
 
     @classmethod
     def execute(cls, prompt, site_type, style, language, image_count, company_name="", colors="", background_effect="auto",
-                mouse_effect="auto", image_effect="auto", text_effect="auto", logo=None, logo_mask=None) -> io.NodeOutput:
+                mouse_effect="auto", image_effect="auto", text_effect="auto", logo=None, logo_mask=None, references=None) -> io.NodeOutput:
         if not LANGUAGE.fullmatch(language):
             raise ValueError(f"language must be a code such as en, de, ja or pt-BR, not {language!r}.")
         brief = {"prompt": prompt, "site_type": site_type, "style": style, "language": language, "image_count": image_count,
                  "company_name": company_name.strip(), "colors": colors.strip(), "logo_colors": [],
                  "effects": {"background": background_effect, "cursor": mouse_effect, "images": image_effect, "text": text_effect}}
         run_dir = new_run_dir(out_root(), brief_slug(company_name or prompt))
+        brief["references"] = save_references(references or [], run_dir)
         entry = None
         if logo is not None:
             img = to_pil(logo[0])

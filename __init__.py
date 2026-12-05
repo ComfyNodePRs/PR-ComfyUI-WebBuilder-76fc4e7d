@@ -8,6 +8,7 @@ from .siteforge.nodes.logos import SiteForgeLogoCollector, SiteForgeLogoPromptLi
 from .siteforge.nodes.ollama_config import SiteForgeOllamaConfig
 from .siteforge.nodes.prd_writer import SiteForgePrdWriter
 from .siteforge.nodes.preview_export import SiteForgePreviewExport
+from .siteforge.nodes.references import SiteForgeReferences
 from .siteforge.nodes.site_builder import SiteForgeSiteBuilder
 from .siteforge.nodes.video import SiteForgeVideoSource, SiteForgeVideoCollector
 from .siteforge.server import routes  # noqa: F401  registers the /siteforge/* routes
@@ -17,7 +18,7 @@ WEB_DIRECTORY = "./web"
 
 class SiteForgeExtension(ComfyExtension):
     async def get_node_list(self) -> list[type[io.ComfyNode]]:
-        return [SiteForgeOllamaConfig, SiteForgeBrief, SiteForgePrdWriter, SiteForgeLayoutPlanner,
+        return [SiteForgeOllamaConfig, SiteForgeReferences, SiteForgeBrief, SiteForgePrdWriter, SiteForgeLayoutPlanner,
                 SiteForgeImagePromptList, SiteForgeImageCollector, SiteForgeLogoPromptList, SiteForgeLogoCollector,
                 SiteForgeVideoSource, SiteForgeVideoCollector,
                 SiteForgeSiteBuilder, SiteForgePreviewExport]

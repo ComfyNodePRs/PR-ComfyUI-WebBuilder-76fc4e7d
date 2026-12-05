@@ -1,0 +1,22 @@
+<section id="{{ s.id }}" class="section" data-videos{{ m.labelled(s) }}>
+  <div class="container">
+    {{ m.head(s) }}
+    <ul class="clips clips--{{ plan.layout(s) }}">
+      {% for c in s.items %}
+      <li class="clip" data-reveal style="--i:{{ loop.index0 % 3 }}">
+        <button class="clip__btn" type="button" data-video="{{ c.video }}" data-title="{{ c.title }}" aria-label="{{ plan.labels.play }}{{ ': ' ~ c.title if c.title }}">
+          <img class="clip__poster" src="{{ c.poster }}" alt="{{ c.title or plan.labels.play }}" width="{{ c.width }}" height="{{ c.height }}" loading="lazy" decoding="async">
+          <span class="clip__play" aria-hidden="true"></span>
+        </button>
+        {% if c.title %}<h3 class="clip__title">{{ c.title }}</h3>{% endif %}
+        {% if c.caption %}<p class="clip__caption">{{ c.caption }}</p>{% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+  <dialog class="lightbox player" data-lenis-prevent aria-label="{{ plan.labels.video_viewer }}">
+    <video class="player__video" src="{{ s.items[0].video }}" controls playsinline preload="none"></video>
+    <p class="lightbox__caption"></p>
+    <button class="lightbox__btn lightbox__close" type="button" aria-label="{{ plan.labels.close }}">&times;</button>
+  </dialog>
+</section>

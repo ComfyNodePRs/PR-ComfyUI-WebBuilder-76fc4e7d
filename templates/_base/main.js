@@ -187,6 +187,27 @@
     });
   });
 
+  // Video galleries: a click plays the clip large; closing the player stops it.
+  document.querySelectorAll("[data-videos]").forEach(function (section) {
+    var dialog = section.querySelector(".player");
+    var player = dialog.querySelector(".player__video");
+    var caption = dialog.querySelector(".lightbox__caption");
+    section.querySelectorAll(".clip__btn").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        player.src = btn.dataset.video;
+        caption.textContent = btn.dataset.title;
+        caption.hidden = !btn.dataset.title;
+        dialog.showModal();
+        player.play().catch(function () {});
+      });
+    });
+    dialog.querySelector(".lightbox__close").addEventListener("click", function () { dialog.close(); });
+    dialog.addEventListener("click", function (e) {
+      if (e.target === dialog) dialog.close();
+    });
+    dialog.addEventListener("close", function () { player.pause(); });
+  });
+
   // Slideshows (Swiper): cross-fade, autoplay unless reduced motion, keyboard and button control.
   if (window.Swiper) {
     document.querySelectorAll("[data-slideshow]").forEach(function (el) {

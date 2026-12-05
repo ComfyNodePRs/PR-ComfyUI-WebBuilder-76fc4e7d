@@ -84,7 +84,7 @@ def test_unreachable_server_has_a_clear_error():
 
 
 def test_planner_converts_the_draft_and_takes_the_site_from_the_prd(monkeypatch, draft_data, prd):
-    brief = {"prompt": "moon parks", "site_type": "auto", "style": "auto", "language": "en", "image_count": 10, "company_name": "", "colors": "", "logo_colors": [], "effects": AUTO}
+    brief = {"prompt": "moon parks", "site_type": "auto", "style": "auto", "language": "en", "image_count": 10, "company_name": "", "colors": "", "logo_colors": [], "effects": AUTO, "references": []}
     draft_data["nav_cta"]["target"] = "#nowhere"
     bodies = fake_server(monkeypatch, [json.dumps(draft_data)])
     result = plan_layout(CFG, brief, prd)
@@ -95,7 +95,7 @@ def test_planner_converts_the_draft_and_takes_the_site_from_the_prd(monkeypatch,
 
 @pytest.mark.parametrize("place, host", [("hero", "hero_parallax"), ("about", "about_split"), ("quote", "parallax_quote")])
 def test_planner_gives_a_requested_video_its_image(monkeypatch, draft_data, prd, place, host):
-    brief = {"prompt": "moon parks with a video", "site_type": "auto", "style": "auto", "language": "en", "image_count": 10, "company_name": "", "colors": "", "logo_colors": [], "effects": AUTO}
+    brief = {"prompt": "moon parks with a video", "site_type": "auto", "style": "auto", "language": "en", "image_count": 10, "company_name": "", "colors": "", "logo_colors": [], "effects": AUTO, "references": []}
     fake_server(monkeypatch, [json.dumps(draft_data)])
     plain = plan_layout(CFG, brief, prd)
     assert plain.video is None
@@ -113,19 +113,42 @@ def test_planner_gives_a_requested_video_its_image(monkeypatch, draft_data, prd,
 
 
 def test_a_video_without_its_section_plays_in_the_hero(monkeypatch, draft_data, prd):
-    data = json.loads(prd_reply(prd)) | {"video": {"place": "about", "motion": "dust drifts"}}
+    data = json.loads(prd_reply(prd)) | {"video": {"place": "about", "motion": "dust drifts", "reference": ""}}
     data["sections"] = [s for s in data["sections"] if s["type"] != "about_split"]
     assert PrdReply.model_validate(data).to_prd().video.place == "hero"
     # the layout keeps the section the video plays in
-    brief = {"prompt": "moon parks with a video", "site_type": "auto", "style": "auto", "language": "en", "image_count": 10, "company_name": "", "colors": "", "logo_colors": [], "effects": AUTO}
+    brief = {"prompt": "moon parks with a video", "site_type": "auto", "style": "auto", "language": "en", "image_count": 10, "company_name": "", "colors": "", "logo_colors": [], "effects": AUTO, "references": []}
     prd.video = PrdVideo(place="about", motion="dust drifts")
     dropped = {**draft_data, "sections": [s for s in draft_data["sections"] if s["type"] != "about_split"]}
     bodies = fake_server(monkeypatch, [json.dumps(dropped), json.dumps(draft_data)])
     assert plan_layout(CFG, brief, prd).video.motion == "dust drifts"
     assert "keep the site map's about_split section: the video plays there" in bodies[1]["messages"][-1]["content"]
 
+VIDEO_REFS = [{"tag": f"@video{n}", "kind": "video", "file": f"references/video{n}.mp4", "poster": f"references/video{n}.webp",
+               "width": 1280, "height": 720, "description": what} for n, what in ((1, "Hands shaping clay"), (2, "A kiln at night"))]
+
+
+def test_user_videos_get_a_gallery_and_one_can_play_in_the_hero(monkeypatch, draft_data, prd):
+    brief = {"prompt": "my pottery, @video2 behind the headline", "site_type": "auto", "style": "auto", "language": "en", "image_count": 10,
+             "company_name": "", "colors": "", "logo_colors": [], "effects": AUTO, "references": VIDEO_REFS}
+    reply = json.loads(prd_reply(prd)) | {"video": {"place": "about", "motion": "", "reference": "video2"}}
+    bodies = fake_server(monkeypatch, [json.dumps(reply)])
+    result = write_prd(CFG, brief)
+    assert "- @video1 (video, 1280x720): Hands shaping clay" in bodies[0]["messages"][1]["content"]
+    assert (result.video.reference, result.video.place) == ("@video2", "hero")
+    assert [s.type for s in result.sections][-2:] == ["video_gallery", "footer"]
+    fake_server(monkeypatch, [json.dumps(draft_data)])
+    plan = plan_layout(CFG, brief, result)
+    assert plan.video.source == "videos/video2.mp4" and plan.slot(plan.video.slot).source == "references/video2.webp"
+    # without videos the site map has no video gallery
+    reply["sections"].insert(1, {"id": "clips", "type": "video_gallery", "purpose": "p", "content": "c", "layout": "grid"})
+    fake_server(monkeypatch, [json.dumps(reply)])
+    result = write_prd(CFG, brief | {"references": []})
+    assert "video_gallery" not in [s.type for s in result.sections] and result.video.reference == ""
+
+
 def test_planner_asks_for_translated_labels(monkeypatch, draft_data, prd):
-    brief = {"prompt": "moon parks", "site_type": "auto", "style": "auto", "language": "de", "image_count": 16, "company_name": "", "colors": "", "logo_colors": [], "effects": AUTO}
+    brief = {"prompt": "moon parks", "site_type": "auto", "style": "auto", "language": "de", "image_count": 16, "company_name": "", "colors": "", "logo_colors": [], "effects": AUTO, "references": []}
     translated = {**draft_data, "labels": Labels(skip="Zum Inhalt").model_dump()}
     english = {**draft_data, "labels": Labels().model_dump()}
     bodies = fake_server(monkeypatch, [json.dumps(english), json.dumps(translated)])
@@ -137,7 +160,7 @@ def test_planner_asks_for_translated_labels(monkeypatch, draft_data, prd):
 
 
 def test_draft_requires_headings_where_the_template_shows_one(monkeypatch, draft_data, prd):
-    brief = {"prompt": "moon parks", "site_type": "auto", "style": "auto", "language": "en", "image_count": 10, "company_name": "", "colors": "", "logo_colors": [], "effects": AUTO}
+    brief = {"prompt": "moon parks", "site_type": "auto", "style": "auto", "language": "en", "image_count": 10, "company_name": "", "colors": "", "logo_colors": [], "effects": AUTO, "references": []}
     headless = json.loads(json.dumps(draft_data))
     next(s for s in headless["sections"] if s["type"] == "faq")["heading"] = ""
     bodies = fake_server(monkeypatch, [json.dumps(headless), json.dumps(draft_data)])
@@ -192,7 +215,7 @@ def test_repeated_primaries_and_accents_are_turned_apart(prd):
 def test_company_name_and_logo_colours_reach_the_prd(monkeypatch, prd):
     brief = {"prompt": "moon parks", "site_type": "auto", "style": "warm craft", "language": "en", "image_count": 10,
              "company_name": "Selene Trails", "colors": "silver and midnight blue", "logo_colors": ["#7cc4ff", "#05070d"],
-             "effects": AUTO | {"background": "snow"}}
+             "effects": AUTO | {"background": "snow"}, "references": []}
     bodies = fake_server(monkeypatch, [prd_reply(prd, symbols=["a crescent moon"]), prd_reply(prd)])
     result = write_prd(CFG, brief)
     assert "logo_symbols" in bodies[0]["format"]["required"] and "logo_symbols" in bodies[1]["messages"][-1]["content"]
@@ -210,7 +233,7 @@ def test_company_name_and_logo_colours_reach_the_prd(monkeypatch, prd):
 
 
 def test_planner_translates_the_privacy_page_only_without_a_bundled_one(monkeypatch, draft_data, prd):
-    brief = {"prompt": "moon parks", "site_type": "auto", "style": "auto", "language": "sw", "image_count": 10, "company_name": "", "colors": "", "logo_colors": [], "effects": AUTO}
+    brief = {"prompt": "moon parks", "site_type": "auto", "style": "auto", "language": "sw", "image_count": 10, "company_name": "", "colors": "", "logo_colors": [], "effects": AUTO, "references": []}
     translated = {**draft_data, "labels": Labels(skip="Ruka hadi maudhui").model_dump()}
     english = bundled_privacy("en")
     swahili = english.model_copy(update={"contact": "Wasiliana nasi", "updated": "Imesasishwa: {day} {month} {year}"})
@@ -233,7 +256,7 @@ def test_the_site_maps_layouts_reach_the_plan(monkeypatch, draft_data, prd):
     assert "layout" in PrdReply.model_json_schema()["$defs"]["PrdSectionReply"]["required"]
     assert "(card_grid, carousel): " in prd.markdown() and "(gallery_masonry): " in prd.markdown()
     brief = {"prompt": "moon parks", "site_type": "auto", "style": "auto", "language": "en", "image_count": 10,
-             "company_name": "", "colors": "", "logo_colors": [], "effects": AUTO}
+             "company_name": "", "colors": "", "logo_colors": [], "effects": AUTO, "references": []}
     fake_server(monkeypatch, [json.dumps(draft_data)])
     layouts = {s.type: s.layout for s in plan_layout(CFG, brief, prd).sections}
     assert layouts["card_grid"] == "carousel" and layouts["faq"] == "side" and layouts["gallery_masonry"] is None

@@ -35,7 +35,7 @@ class _Scan(HTMLParser):
                 self.problems.append(f"<img src=\"{a.get('src')}\"> has no alt text")
             self.files.append(a.get("src") or "")
         elif tag == "video":
-            self.files += [a.get("src") or "", a.get("poster") or ""]
+            self.files += [a.get("src") or ""] + ([a["poster"]] if "poster" in a else [])
         elif tag == "source" and "srcset" in a:
             self.files.append(a["srcset"])
         elif tag == "script" and a.get("src"):

@@ -11,6 +11,7 @@ Sections:
 - steps: 3 to 5 steps, each title a short action. team: 3 or 4 people with a name, a role, one line about them and a portrait image.
 - story: lede is the opening line, one or two sentences that pull the reader in; text has 3 to 7 full paragraphs of real narrative (here paragraphs run longer than one to three sentences); signature is an optional sign-off such as a name. chapters: 2 to 5 chapters in order, each with a short title (no number or "Chapter": the page numbers them), two to four sentences and its own image.
 - Links: a target is one of the section ids given, or a full https://, mailto: or tel: URL. Never link to a section that does not exist; the newsletter is a field of the footer, not a section. nav lists 4 to 6 links to key sections; nav_cta is the main call to action.
+- video_gallery: one item per user video the product brief lists for it, in order: video is its tag (such as @video1), a short title and an optional one-line caption.
 - contact: a plausible address, email, phone and hours. footer: 2 or 3 columns of links to sections of this page, and a newsletter prompt. No legal, privacy or terms links: the copyright line and the privacy policy link are added for you.
 
 Images:
@@ -20,5 +21,6 @@ Images:
 - alt describes the image for screen readers in the site language, in one sentence.
 - When the product brief has a video, the image at its place (hero: its one image; about: the about image; quote: the quote backdrop) becomes the video's first frame: show the scene its motion describes, with the moving subject in frame.
 - Leave aspect out, except "2:3" for a portrait-format gallery image.
+- reference: empty for an image to generate. Where the product brief puts one of the user's pictures, its tag (such as @image1): that picture is shown as it is, so write its alt from its description and keep prompt short. Show each user picture once; never in the hero's foreground.
 
 Fill seo with a title under 60 characters and a description under 160. If the site language is not English, translate every value in labels into it.

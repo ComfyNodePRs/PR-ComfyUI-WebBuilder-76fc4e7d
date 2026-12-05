@@ -46,9 +46,9 @@ h1, h2, h3 { font-weight: 400; letter-spacing: -.01em; }
 .cards--grid .card:hover { rotate: 0deg; }
 .cards--grid .card__body { padding: 1.1rem .4rem 1.4rem; }
 .card__media { border-radius: 2px; }
-.gallery__btn { padding: var(--snap) var(--snap) 2rem; border: 0; border-radius: 3px; box-shadow: var(--glow); rotate: -1deg; transition: rotate .4s var(--ease); }
-.gallery__item:nth-child(even) .gallery__btn { rotate: 1.4deg; }
-.gallery__btn:hover { rotate: 0deg; }
+.gallery__btn, .clip__btn { padding: var(--snap) var(--snap) 2rem; border: 0; border-radius: 3px; box-shadow: var(--glow); rotate: -1deg; transition: rotate .4s var(--ease); }
+.gallery__item:nth-child(even) .gallery__btn, .clip:nth-child(even) .clip__btn { rotate: 1.4deg; }
+.gallery__btn:hover, .clip__btn:hover { rotate: 0deg; }
 .member__portrait { border: .45rem solid var(--surface); box-shadow: var(--glow); }
 .testimonial__portrait { border: 3px solid var(--surface); box-shadow: var(--glow); }
 

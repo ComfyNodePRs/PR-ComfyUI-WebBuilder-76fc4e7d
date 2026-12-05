@@ -43,10 +43,41 @@ def test_repair_links(draft_data):
 
 
 def test_chapters_get_banner_images_and_keep_two_under_a_tight_budget(draft_data):
-    spec = {"prompt": "a kettle on a fire", "alt": "A kettle"}
+    spec = {"prompt": "a kettle on a fire", "alt": "A kettle", "reference": ""}
     draft_data["sections"].insert(1, {"type": "chapters", "id": "the-making", "heading": "From leaf to cup",
                                       "items": [{"title": t, "text": "Then this.", "image": spec} for t in ("Picking", "Rolling", "Firing")]})
     body = to_plan_body(PlanDraft.model_validate(draft_data), budget=99)
     assert [body.slot(i.image).role for i in body.sections[1].items] == ["banner"] * 3
     body = to_plan_body(PlanDraft.model_validate(draft_data), budget=6)
     assert [i.title for i in body.sections[1].items] == ["Picking", "Rolling"]
+
+
+REFS = [{"tag": "@image1", "kind": "image", "file": "references/image1.jpg", "width": 600, "height": 900, "description": "A potter at her wheel"},
+        {"tag": "@image2", "kind": "image", "file": "references/image2.png", "width": 600, "height": 800, "description": "A blue vase"},
+        {"tag": "@video1", "kind": "video", "file": "references/video1.mp4", "poster": "references/video1.webp", "width": 1280,
+         "height": 720, "description": "Hands shaping clay"},
+        {"tag": "@video2", "kind": "video", "file": "references/video2.mp4", "poster": "references/video2.webp", "width": 720,
+         "height": 1280, "description": "Glaze poured over a bowl"}]
+
+
+def test_reference_pictures_are_shown_as_they_are_and_cost_no_budget(draft_data):
+    about = next(s for s in draft_data["sections"] if s["type"] == "about_split")
+    about["image"]["reference"] = "image1"  # as a model may write the tag
+    body = to_plan_body(PlanDraft.model_validate(draft_data), budget=99, references=REFS)
+    slot = body.slot(next(s for s in body.sections if s.type == "about_split").image)
+    assert (slot.source, slot.prompt, slot.role) == ("references/image1.jpg", "A potter at her wheel", "card")
+    # placed nowhere, so it joins the gallery, in portrait format like the picture
+    extra = body.slot(next(s for s in body.sections if s.type == "gallery_masonry").images[-1])
+    assert (extra.source, extra.aspect, extra.alt) == ("references/image2.png", "2:3", "A blue vase")
+    tight = to_plan_body(PlanDraft.model_validate(draft_data), budget=6, references=REFS)
+    assert sum(1 for i in tight.images if i.source is None) == 6
+    assert {i.source for i in tight.images} >= {"references/image1.jpg", "references/image2.png"}
+
+
+def test_video_tags_become_clips_and_every_video_is_shown(draft_data):
+    draft_data["sections"].insert(-1, {"type": "video_gallery", "id": "videos", "heading": "In motion", "items": [
+        {"video": "@video2", "title": "Glazing", "caption": "Blue on white"}, {"video": "@video9", "title": "Not a video"}]})
+    body = to_plan_body(PlanDraft.model_validate(draft_data), budget=99, references=REFS)
+    clips = next(s for s in body.sections if s.type == "video_gallery").items
+    assert [(c.video, c.poster, c.width, c.title, c.caption) for c in clips] == [
+        ("videos/video2.mp4", "videos/video2.webp", 720, "Glazing", "Blue on white"), ("videos/video1.mp4", "videos/video1.webp", 1280, "", "")]

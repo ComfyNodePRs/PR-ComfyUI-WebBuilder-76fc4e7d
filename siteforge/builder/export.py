@@ -3,6 +3,7 @@
 import math
 import random
 import re
+import shutil
 import zipfile
 from datetime import datetime
 from pathlib import Path
@@ -133,13 +134,39 @@ def save_slot_image(img: Image.Image, slot: ImageSlot, site_dir: Path, model: st
     return ManifestImage(slot_id=slot.id, file=rel, width=slot.width, height=slot.height, prompt=slot.prompt, model=model, has_alpha=alpha)
 
 
+def save_reference_image(slot: ImageSlot, site_dir: Path) -> ManifestImage:
+    """The slot's reference picture (a file of the run folder, which holds site_dir), fitted like a generated image."""
+    with Image.open(site_dir.parent / slot.source) as im:
+        img = ImageOps.exif_transpose(im)
+    return save_slot_image(img.convert("RGBA" if "A" in img.getbands() else "RGB"), slot, site_dir, "reference")
+
+
+def copy_videos(plan: Plan, run_dir: Path):
+    """Copy the user's videos and posters the plan shows from the run's references/ into site/videos/, and delete the
+    ones it no longer shows."""
+    wanted = {f for s in plan.sections if s.type == "video_gallery" for c in s.items for f in (c.video, c.poster)}
+    if plan.video and plan.video.source:
+        wanted.add(plan.video.source)
+    folder = run_dir / "site" / "videos"
+    if folder.is_dir():
+        for path in folder.iterdir():
+            if f"videos/{path.name}" not in wanted:
+                path.unlink()
+    for rel in wanted:
+        if not (run_dir / "site" / rel).is_file():
+            folder.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(run_dir / "references" / Path(rel).name, run_dir / "site" / rel)
+
+
 def complete_images(plan: Plan, images: list[ManifestImage], site_dir: Path) -> list[ManifestImage]:
-    """One manifest entry per plan slot, in plan order: keep the given images, draw placeholders for the
-    slots that have none, and delete files in images/ that no slot uses (left over from an earlier plan)."""
+    """One manifest entry per plan slot, in plan order: keep the given images, show the reference pictures and draw
+    placeholders for the slots that have neither, and delete files in images/ that no slot uses (left over from an
+    earlier plan)."""
     images_dir = site_dir / "images"
     images_dir.mkdir(parents=True, exist_ok=True)
     have = {m.slot_id: m for m in images}
-    out = [have.get(slot.id) or save_slot_image(placeholder_image(slot, plan.site.theme.colors), slot, site_dir, "placeholder")
+    out = [have.get(slot.id) or (save_reference_image(slot, site_dir) if slot.source else
+                                 save_slot_image(placeholder_image(slot, plan.site.theme.colors), slot, site_dir, "placeholder"))
            for slot in plan.images]
     used = {m.file for m in out}
     for path in images_dir.iterdir():

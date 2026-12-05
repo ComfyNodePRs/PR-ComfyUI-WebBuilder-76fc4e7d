@@ -22,6 +22,9 @@ def _check_target(value: str) -> str:
 Target = Annotated[str, BeforeValidator(lambda v: v.removeprefix("#") if isinstance(v, str) else v), AfterValidator(_check_target)]
 
 LANGUAGE = re.compile(r"[a-z]{2,3}(-[A-Za-z]{2,4})?")
+# The user's reference files: in the run folder as copied by the Brief, and the videos as copied into the site.
+REFERENCE_FILE = r"^references/(image|video)\d{1,3}\.(png|jpe?g|webp)$"
+SITE_VIDEO = r"^videos/video\d{1,3}\.mp4$"
 TEMPLATES = ("sci-fi-glass", "dark-cinematic", "light-editorial", "soft-organic", "bold-studio", "warm-craft", "minimal-luxe")
 ICONS = ("rocket", "shield", "map", "clock", "compass", "star", "camera", "globe", "users", "spark", "heart", "leaf")
 # Open-licence (OFL) families that templates bundle as WOFF2, so a plan can never ask for a font the site lacks.
@@ -44,6 +47,7 @@ LAYOUTS = {
     "timeline": ("vertical", "horizontal"),
     "story": ("side", "column"),
     "chapters": ("wide", "alternate"),
+    "video_gallery": ("grid", "feature"),
 }
 TEMPLATE_LAYOUTS = {
     "dark-cinematic": {"gallery_masonry": "slideshow"},
@@ -378,6 +382,20 @@ class Chapters(SectionBase):
     items: list[Chapter] = Field(min_length=1)
 
 
+class Clip(Model):
+    video: str = Field(pattern=SITE_VIDEO)
+    poster: str = Field(pattern=r"^videos/video\d{1,3}\.webp$")
+    width: int = Field(gt=0)
+    height: int = Field(gt=0)
+    title: str
+    caption: str = ""
+
+
+class VideoGallery(SectionBase):
+    type: Literal["video_gallery"]
+    items: list[Clip] = Field(min_length=1)
+
+
 class CtaBand(SectionBase):
     type: Literal["cta_band"]
     text: str = ""
@@ -410,7 +428,7 @@ class Footer(SectionBase):
 
 Section = Annotated[
     Union[HeroParallax, StatsBand, AboutSplit, CardGrid, FeatureIcons, ParallaxQuote, GalleryMasonry,
-          Timeline, Testimonials, Pricing, Menu, Steps, Team, Faq, Story, Chapters, CtaBand, Contact, Footer],
+          Timeline, Testimonials, Pricing, Menu, Steps, Team, Faq, Story, Chapters, VideoGallery, CtaBand, Contact, Footer],
     Field(discriminator="type"),
 ]
 SECTION_TYPES = tuple(get_args(c.model_fields["type"].annotation)[0] for c in get_args(get_args(Section)[0]))
@@ -439,6 +457,7 @@ class ImageSlot(Model):
     prompt: str
     negative: str = ""
     alt: str = Field(min_length=1)
+    source: str | None = Field(None, pattern=REFERENCE_FILE, description="A reference file of the run shown here instead of a generated image.")
 
     @model_validator(mode="after")
     def _fill_size(self):
@@ -457,6 +476,8 @@ class Labels(Model):
     highlights: str = "Highlights"
     quote: str = "Quote"
     image_viewer: str = "Image viewer"
+    video_viewer: str = "Video player"
+    play: str = "Play video"
     close: str = "Close"
     previous: str = "Previous image"
     next: str = "Next image"
@@ -488,6 +509,7 @@ class Seo(Model):
 class VideoPlan(Model):
     slot: Slug = Field(description="The image slot the clip animates; that image is its first frame and poster.")
     motion: str = Field(description="What moves in the clip, for the image-to-video prompt.")
+    source: str | None = Field(None, pattern=SITE_VIDEO, description="The user's own video, played instead of generating one.")
 
 
 PLACEHOLDER = re.compile(r"\{[a-z]+\}")

@@ -2,6 +2,16 @@
 
 ## 0.1.0 (unreleased)
 
+### Your own pictures and videos
+- New node SiteForge References: a grid of your pictures and videos (drop, browse, drag to reorder, remove), tagged
+  `@image1` ... and `@video1` ... in grid order for the Brief's prompt. With an llm, a vision model (default
+  `qwen2.5vl:7b`) describes each one for the planners. The Brief has a new optional `references` input.
+- Reference pictures fill the image slots the planners give them, as they are, outside the image budget; unplaced
+  ones join the gallery. The Image Prompt List skips them.
+- New section `video_gallery` (layouts `grid`, `feature`): your videos as posters, a click plays one in a player.
+  A video asked for in the header can be one of yours; then no image-to-video node runs.
+- New workflow "SiteForge - website from my images and videos".
+
 ### Your prompt decides the sections
 - Only the hero and the footer are required now. Sections the brief asks for are in the site map, sections it
   rejects are left out ("no contact section"), and a page it describes ("tell it as a story") gets that shape.

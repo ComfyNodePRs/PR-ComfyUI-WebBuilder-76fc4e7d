@@ -7,6 +7,7 @@ from siteforge.builder.export import (brief_slug, complete_images, new_run_dir, 
                                       save_slot_image, site_file, slot_prompt, slugify, without_slots, write_manifest,
                                       zip_path, zip_site)
 from siteforge.schemas.manifest import Manifest, ManifestImage
+from siteforge.schemas.plan import Plan
 
 
 def test_placeholders_match_slot_sizes(plan, built_site):
@@ -104,3 +105,19 @@ def test_animated_webp_is_thinned_and_scaled(tmp_path):
 
 def hero_section(plan):
     return next(s for s in plan.sections if s.type == "hero_parallax")
+
+
+def test_reference_pictures_are_turned_upright_and_fitted(plan_data, tmp_path):
+    slot = next(i for i in plan_data["images"] if i["role"] == "card")
+    slot["source"] = "references/image1.jpg"
+    (tmp_path / "references").mkdir()
+    photo = Image.new("RGB", (400, 200), "#ff0000")
+    photo.paste((0, 0, 255), (200, 0, 400, 200))
+    exif = photo.getexif()
+    exif[0x0112] = 6  # a phone photo taken upright: shown turned 90 degrees clockwise
+    photo.save(tmp_path / "references" / "image1.jpg", exif=exif)
+    entry = next(m for m in complete_images(Plan.model_validate(plan_data), [], tmp_path / "site") if m.slot_id == slot["id"])
+    with Image.open(tmp_path / "site" / entry.file) as im:
+        assert entry.model == "reference" and im.size == (entry.width, entry.height)
+        top, bottom = im.convert("RGB").getpixel((im.width // 2, 4)), im.convert("RGB").getpixel((im.width // 2, im.height - 4))
+    assert top[0] > 200 > top[2] and bottom[2] > 200 > bottom[0]

@@ -9,7 +9,7 @@ from pydantic.json_schema import SkipJsonSchema
 
 from .plan import (SIZES, TARGET, AboutSplit, Card, CardGrid, Chapter, Chapters, Contact, CtaBand, Faq, FeatureIcons, Footer,
                    GalleryMasonry, HeroParallax, Labels, Link, Member, Menu, Model, ParallaxQuote, PlanBody, Pricing, StatsBand,
-                   Steps, Story, Team, Testimonial, Testimonials, Timeline)
+                   Steps, Story, Team, Testimonial, Testimonials, Timeline, VideoGallery)
 
 
 class ImageSpec(Model):
@@ -17,6 +17,7 @@ class ImageSpec(Model):
     alt: str = Field(min_length=1, description="One sentence for screen readers, in the site language.")
     negative: str = "text, watermark, logo"
     aspect: Literal[tuple(SIZES)] | None = Field(None, description="Leave out, except 2:3 for a portrait-format gallery image.")
+    reference: str = Field(description="The tag of the user's reference image to show here as it is, such as @image1; empty to generate the image.")
 
 
 class Headed(Model):
@@ -106,6 +107,16 @@ class ChaptersDraft(Headed, Chapters):
     items: list[ChapterDraft] = Field(min_length=2)
 
 
+class ClipDraft(Model):
+    video: str = Field(description="The tag of one of the user's videos, such as @video1.")
+    title: str
+    caption: str = ""
+
+
+class VideoGalleryDraft(Headed, VideoGallery):
+    items: list[ClipDraft] = Field(min_length=1)
+
+
 class ContactDraft(Headed, Contact):
     pass
 
@@ -117,7 +128,7 @@ class FooterDraft(Footer):
 DraftSection = Annotated[
     Union[HeroDraft, StatsBand, AboutDraft, CardGridDraft, FeatureIconsDraft, QuoteDraft, GalleryDraft,
           TimelineDraft, TestimonialsDraft, PricingDraft, MenuDraft, StepsDraft, TeamDraft, FaqDraft, StoryDraft,
-          ChaptersDraft, CtaDraft, ContactDraft, FooterDraft],
+          ChaptersDraft, VideoGalleryDraft, CtaDraft, ContactDraft, FooterDraft],
     Field(discriminator="type"),
 ]
 
@@ -181,6 +192,16 @@ def repair_links(data: dict) -> dict:
     return data
 
 
+def in_site(file: str) -> str:
+    """Where the Site Builder copies a run's references/<name> video or poster: videos/<name>."""
+    return "videos/" + file.removeprefix("references/")
+
+
+def _clip(ref: dict, title: str, caption: str) -> dict:
+    return {"video": in_site(ref["file"]), "poster": in_site(ref["poster"]), "width": ref["width"], "height": ref["height"],
+            "title": title, "caption": caption}
+
+
 def _removals(sections: list[dict]):
     """Image removals, cheapest loss first; each call drops one image. Lazy, so counts are read after earlier removals."""
     of = lambda t: [s for s in sections if s["type"] == t]  # noqa: E731
@@ -208,27 +229,60 @@ def _removals(sections: list[dict]):
             yield s["images"].pop
 
 
-def to_plan_body(draft: PlanDraft, budget: int) -> PlanBody:
-    """Give every inline image an id and a role, trim to `budget` images, and fill thin galleries with other images."""
+def tag(text: str) -> str:
+    """A reference tag as the Brief writes it, from what a model wrote: image1, @Image1 and @image1 are all @image1."""
+    return "@" + text.strip().lstrip("@").lower()
+
+
+def _specs(s: dict):
+    """Every inline image of a raw draft section."""
+    if s["type"] in ("hero_parallax", "gallery_masonry"):
+        yield from s["images"]
+    yield from (i["image"] for i in s.get("items", []) if isinstance(i, dict) and isinstance(i.get("image"), dict))
+    if isinstance(s.get("image"), dict):
+        yield s["image"]
+
+
+def to_plan_body(draft: PlanDraft, budget: int, references: list[dict] = ()) -> PlanBody:
+    """Give every inline image an id and a role, trim to `budget` generated images, show reference images as they are
+    (those placed nowhere join the gallery), turn video tags into clips (unplaced videos join the video gallery), and
+    fill thin galleries with other images."""
     data = draft.model_dump(mode="json")
     sections = data["sections"]
+    refs = {r["tag"]: r for r in references}
 
-    def count() -> int:
-        n = 0
-        for s in sections:
-            n += len(s.get("images") or []) if s["type"] in ("hero_parallax", "gallery_masonry") else 0
-            n += sum(1 for i in s.get("items", []) if isinstance(i, dict) and i.get("image"))
-            n += 1 if isinstance(s.get("image"), dict) else 0
-        return n
+    def ref_of(spec: dict) -> dict | None:
+        r = refs.get(tag(spec["reference"]))
+        return r if r and r["kind"] == "image" else None
 
     removals = _removals(sections)
-    while count() > budget and (step := next(removals, None)):
+    while sum(1 for s in sections for spec in _specs(s) if not ref_of(spec)) > budget and (step := next(removals, None)):
         step()
+
+    placed = {ref_of(spec)["tag"] for s in sections for spec in _specs(s) if ref_of(spec)}
+    gallery = next((s for s in sections if s["type"] == "gallery_masonry"), None)
+    if gallery is not None:
+        gallery["images"] += [{"prompt": r["description"], "alt": r["description"] or r["tag"], "reference": r["tag"]}
+                              for r in references if r["kind"] == "image" and r["tag"] not in placed]
+
+    clips = [s for s in sections if s["type"] == "video_gallery"]
+    for s in clips:
+        s["items"] = [_clip(refs[tag(c["video"])], c["title"], c["caption"]) for c in s["items"]
+                      if refs.get(tag(c["video"]), {}).get("kind") == "video"]
+    if clips:
+        shown = {c["video"] for s in clips for c in s["items"]}
+        clips[0]["items"] += [c for c in (_clip(r, "", "") for r in references if r["kind"] == "video") if c["video"] not in shown]
 
     slots = []
 
     def add(spec: dict, section: dict, role: str) -> str:
         slot_id = f"{section['id'][:40]}-{sum(1 for x in slots if x['section'] == section['id']) + 1}"
+        spec, r = dict(spec), ref_of(spec)
+        del spec["reference"]
+        if r:
+            spec |= {"prompt": r["description"] or r["tag"], "source": r["file"]}
+            if role == "gallery" and r["height"] > r["width"]:
+                spec["aspect"] = "2:3"
         slots.append({"id": slot_id, "section": section["id"], "role": role, **spec})
         return slot_id
 

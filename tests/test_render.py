@@ -1,8 +1,9 @@
 # SiteForge (ComfyUI-WebBuilder) by Geekatplay Studio - Vladimir Chopine, https://geekatplay.com
 import pytest
+from PIL import Image
 
 from siteforge.builder.checks import check_site
-from siteforge.builder.export import complete_images
+from siteforge.builder.export import complete_images, copy_videos
 from siteforge.builder.render import ink, render_site
 from siteforge.llm.planning import video_slot
 from siteforge.schemas.manifest import ManifestVideo
@@ -93,3 +94,43 @@ def test_footer_skips_columns_whose_links_were_all_dropped(plan_data, tmp_path):
     plan = Plan.model_validate(plan_data)
     html = render_site(plan, complete_images(plan, [], tmp_path), tmp_path)
     assert 'aria-label="Legal"' not in html and f'aria-label="{footer["columns"][0]["title"]}"' in html
+
+
+def _references(run, names):
+    (run / "references").mkdir(parents=True)
+    for name in names:
+        (run / "references" / f"{name}.mp4").write_bytes(b"clip")
+        Image.new("RGB", (640, 360), "#335").save(run / "references" / f"{name}.webp")
+
+
+def test_video_gallery_plays_the_users_clips(plan_data, tmp_path):
+    plan_data["sections"].insert(-1, {"type": "video_gallery", "id": "videos", "heading": "In motion", "layout": "feature", "items": [
+        {"video": "videos/video1.mp4", "poster": "videos/video1.webp", "width": 1280, "height": 720, "title": "Throwing"},
+        {"video": "videos/video2.mp4", "poster": "videos/video2.webp", "width": 720, "height": 1280, "title": ""}]})
+    plan = Plan.model_validate(plan_data)
+    site = tmp_path / "site"
+    _references(tmp_path, ("video1", "video2", "video3"))
+    (site / "videos").mkdir(parents=True)
+    (site / "videos" / "video3.mp4").write_bytes(b"from an earlier plan")
+    copy_videos(plan, tmp_path)
+    assert sorted(p.name for p in (site / "videos").iterdir()) == ["video1.mp4", "video1.webp", "video2.mp4", "video2.webp"]
+    html = render_site(plan, complete_images(plan, [], site), site)
+    assert '<ul class="clips clips--feature">' in html and 'data-video="videos/video2.mp4"' in html
+    assert '<video class="player__video" src="videos/video1.mp4" controls playsinline preload="none"></video>' in html
+    assert 'aria-label="Play video: Throwing"' in html and 'aria-label="Play video"' in html
+    assert check_site(site) == []
+
+
+def test_the_users_own_video_plays_in_the_hero(plan_data, tmp_path):
+    slot = next(s for s in plan_data["sections"] if s["type"] == "hero_parallax")["images"][0]
+    next(i for i in plan_data["images"] if i["id"] == slot)["source"] = "references/video1.webp"
+    plan_data["video"] = {"slot": slot, "motion": "", "source": "videos/video1.mp4"}
+    plan = Plan.model_validate(plan_data)
+    site = tmp_path / "site"
+    _references(tmp_path, ("video1",))
+    copy_videos(plan, tmp_path)
+    images = complete_images(plan, [], site)
+    assert next(m for m in images if m.slot_id == slot).model == "reference"
+    html = render_site(plan, images, site, ManifestVideo(slot_id=slot, file="videos/video1.mp4", width=640, height=360))
+    assert f'<video class="hero__img" src="videos/video1.mp4" poster="images/{slot}.webp"' in html
+    assert check_site(site) == []

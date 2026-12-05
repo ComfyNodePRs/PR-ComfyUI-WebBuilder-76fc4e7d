@@ -1,6 +1,7 @@
 # SiteForge (ComfyUI-WebBuilder) by Geekatplay Studio - Vladimir Chopine, https://geekatplay.com
-"""The only way SiteForge talks to an LLM: Ollama /api/chat with a JSON-schema `format` and keep_alive 0, so the
-model unloads before ComfyUI samples images."""
+"""The only way SiteForge talks to an LLM: Ollama /api/chat, with a JSON-schema `format` for the planners and with
+pictures for the vision model, and keep_alive 0, so the model unloads before ComfyUI samples images."""
+import base64
 import json
 import time
 import urllib.error
@@ -102,3 +103,23 @@ def chat_json(cfg: LLMConfig, system: str, user: str, model: type[BaseModel],
         messages += [{"role": "assistant", "content": content},
                      {"role": "user", "content": f"That JSON has these problems:\n{errors}\nReturn the whole corrected JSON."}]
     raise OllamaError(f"Model returned invalid JSON after {RETRIES + 1} tries:\n{errors}")
+
+
+DESCRIBE = ("Describe this picture for a web designer in at most two sentences: what it shows (people, objects, place or "
+            "artwork) and its style, colours and mood. Say so when it is a logo, a portrait, a product shot or a screenshot.")
+
+
+def describe_images(cfg: LLMConfig, images: list[bytes]) -> list[str]:
+    """One short description per picture (JPEG or PNG bytes) from a vision model, which stays loaded until the last."""
+    descriptions = []
+    for i, data in enumerate(images):
+        reply = _request(cfg.url, "/api/chat", {
+            "model": cfg.model,
+            "messages": [{"role": "user", "content": DESCRIBE, "images": [base64.b64encode(data).decode()]}],
+            "stream": False,
+            "keep_alive": 0 if i == len(images) - 1 else "5m",
+            "options": {"temperature": 0, "seed": cfg.seed, "num_ctx": 4096},
+        })
+        descriptions.append(reply["message"]["content"].strip())
+    _wait_unloaded(cfg)
+    return descriptions

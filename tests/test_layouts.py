@@ -12,7 +12,7 @@ from siteforge.schemas.plan import LAYOUTS, TEMPLATES, Plan
 # the class each layout puts on the page
 MARK = {"about_split": "about--{}", "card_grid": "cards--{}", "feature_icons": "features--{}", "gallery_masonry": "gallery--{}",
         "testimonials": "testimonials--{}", "stats_band": "stats__grid--{}", "timeline": "timeline--{}", "story": "story--{}",
-        "chapters": "chapters--{}"}
+        "chapters": "chapters--{}", "video_gallery": "clips--{}"}
 TEA = [
     {"type": "menu", "id": "menu", "heading": "Tea and sweets", "groups": [
         {"title": "Matcha", "items": [{"name": "Usucha", "price": "1,200 yen", "description": "Thin whisked matcha", "tag": "Seasonal"},
@@ -33,7 +33,9 @@ def with_sections(plan_data, template, layout_of=lambda t: None):
               "text": ["Grandmother opened the door in 1994.", "The garden came later."], "signature": "Aiko"},
              {"type": "chapters", "id": "the-making", "heading": "From leaf to cup",
               "items": [{"title": "Picking", "text": "By hand, at dawn.", "image": slots[0]}, {"title": "Grinding", "text": "On stone.", "image": slots[1]}]}]
-    data["sections"][-1:-1] = TEA + story
+    clips = [{"type": "video_gallery", "id": "videos", "heading": "In motion",
+              "items": [{"video": "videos/video1.mp4", "poster": "videos/video1.webp", "width": 1280, "height": 720, "title": "Pouring"}]}]
+    data["sections"][-1:-1] = TEA + story + clips
     for s in data["sections"]:
         s["layout"] = layout_of(s["type"])
     return Plan.model_validate(data)
@@ -43,6 +45,9 @@ def with_sections(plan_data, template, layout_of=lambda t: None):
 @pytest.mark.parametrize("pick", [0, 1, 2, 3])
 def test_every_layout_renders_in_every_template(plan_data, tmp_path, template, pick):
     plan = with_sections(plan_data, template, lambda t: LAYOUTS[t][pick % len(LAYOUTS[t])] if t in LAYOUTS else None)
+    (tmp_path / "videos").mkdir()
+    for name in ("video1.mp4", "video1.webp"):
+        (tmp_path / "videos" / name).write_bytes(b"x")
     html = render_site(plan, complete_images(plan, [], tmp_path), tmp_path)
     for s in plan.sections:
         if s.type in MARK:

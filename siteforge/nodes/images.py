@@ -5,7 +5,7 @@ import torch
 from comfy_api.latest import io
 from PIL import Image
 
-from ..builder.export import save_slot_image, slot_prompt, without_slots
+from ..builder.export import save_reference_image, save_slot_image, slot_prompt, without_slots
 from ..schemas.plan import Plan
 from . import Project
 
@@ -28,7 +28,8 @@ class SiteForgeImagePromptList(io.ComfyNode):
             node_id="SiteForgeImagePromptList",
             display_name="SiteForge Image Prompt List",
             category="Geekatplay Studio/SiteForge",
-            description="One list item per image slot in the plan, so the text-to-image chain after it runs once per image.",
+            description="One list item per image slot in the plan, so the text-to-image chain after it runs once per image. "
+                        "Slots that show one of your reference pictures are left out.",
             inputs=[
                 Project.Input("project", tooltip="The project from the Layout Planner."),
                 io.String.Input("style_suffix", multiline=True, default="",
@@ -49,7 +50,7 @@ class SiteForgeImagePromptList(io.ComfyNode):
     def execute(cls, project, style_suffix) -> io.NodeOutput:
         plan = project_plan(project)
         style = " ".join(s.strip() for s in ((project["prd"] or {}).get("image_style", ""), style_suffix) if s.strip())
-        slots = plan.images
+        slots = [s for s in plan.images if s.source is None]
         return io.NodeOutput([slot_prompt(s, style) for s in slots], [s.negative for s in slots],
                              [s.width for s in slots], [s.height for s in slots], [s.id for s in slots])
 
@@ -91,6 +92,7 @@ class SiteForgeImageCollector(io.ComfyNode):
                     continue
                 image = torch.cat((image, bg_model.encode_image(image).unsqueeze(-1).to(image)), dim=-1)
             entries.append(save_slot_image(to_pil(image[0]), slot, site_dir, "comfyui").model_dump())
+        entries += [save_reference_image(slot, site_dir).model_dump() for slot in plan.images if slot.source]
         if dropped:
             plan = without_slots(plan, dropped)
         return io.NodeOutput({**project, "plan": plan.model_dump(mode="json"), "images": entries})

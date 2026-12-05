@@ -27,6 +27,7 @@ VIDEO_HOSTS = {"hero": "hero_parallax", "about": "about_split", "quote": "parall
 class PrdVideo(Model):
     place: Literal["hero", "about", "quote"] = Field(description="hero: behind the headline; about: in the about section's picture frame; quote: behind the quote.")
     motion: str = Field(description="What moves in the shot, in one sentence, for an image-to-video model.")
+    reference: str = Field("", description="The tag of the user's video to play here, such as @video1; empty to generate one.")
 
 
 class Prd(Model):
@@ -55,7 +56,7 @@ class Prd(Model):
         if self.logo_symbols:
             lines.append(f"- **Logo symbols:** {'; '.join(self.logo_symbols)}")
         if self.video:
-            lines.append(f"- **Video:** {self.video.place}, {self.video.motion}")
+            lines.append(f"- **Video:** {self.video.place}, {self.video.reference or self.video.motion}")
         lines += ["", "## Site map", ""]
         for i, s in enumerate(self.sections, 1):
             shape = f", {s.layout}" if s.layout in LAYOUTS.get(s.type, ()) else ""
@@ -72,14 +73,20 @@ class ThemeReply(Model):
     effects: Effects
 
 
+class PrdVideoReply(PrdVideo):
+    reference: str = Field(description=PrdVideo.model_fields["reference"].description)
+
+
 class PrdSectionReply(PrdSection):
     layout: Literal[LAYOUT_NAMES] = Field(description=PrdSection.model_fields["layout"].description)
 
 
 class PrdReply(Prd):
     """What the PRD Writer's LLM must write: Ollama's schema-constrained output skips optional fields, so here the
-    logo symbols, palettes, effects and layouts are required (a pasted prd.json from before them still loads as a Prd)."""
+    logo symbols, palettes, effects, layouts and a video's reference are required (a pasted prd.json from before them
+    still loads as a Prd)."""
     theme: ThemeReply
+    video: PrdVideoReply | None = Field(None, description=Prd.model_fields["video"].description)
     sections: list[PrdSectionReply] = Field(min_length=3, description=Prd.model_fields["sections"].description)
     logo_symbols: list[str] = Field(min_length=3, max_length=3, description=Prd.model_fields["logo_symbols"].description)
 

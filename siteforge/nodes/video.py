@@ -34,7 +34,8 @@ class SiteForgeVideoSource(io.ComfyNode):
             display_name="SiteForge Video Source",
             category="Geekatplay Studio/SiteForge",
             description="The image the plan's video animates and a motion prompt, for any image-to-video chain (LTX, MiniMax "
-                        "and others). When the brief asked for no video it stops the chain, so nothing after it runs.",
+                        "and others). When the brief asked for no video, or the site plays one of your own, it stops the chain, "
+                        "so nothing after it runs.",
             inputs=[
                 Project.Input("project", tooltip="The project from the Image Collector."),
                 io.String.Input("motion", multiline=True, default=MOTION,
@@ -53,7 +54,7 @@ class SiteForgeVideoSource(io.ComfyNode):
     @classmethod
     def execute(cls, project, motion, width) -> io.NodeOutput:
         video = project_plan(project).video
-        if video is None:
+        if video is None or video.source:
             return io.NodeOutput(*[ExecutionBlocker(None)] * 4)
         entry = video_entry(project)
         with Image.open(Path(project["run_dir"]) / "site" / entry["file"]) as im:
@@ -85,11 +86,13 @@ class SiteForgeVideoCollector(io.ComfyNode):
 
     @classmethod
     def check_lazy_status(cls, project, format, boomerang, video=None):
-        return ["video"] if video is None and project_plan(project).video else []
+        plan_video = project_plan(project).video
+        return ["video"] if video is None and plan_video and not plan_video.source else []
 
     @classmethod
     def execute(cls, project, format, boomerang, video=None) -> io.NodeOutput:
-        if project_plan(project).video is None:
+        plan_video = project_plan(project).video
+        if plan_video is None or plan_video.source:  # the Site Builder places the user's own video
             return io.NodeOutput({**project, "video": None})
         entry = video_entry(project)
         parts = video.get_components()

@@ -32,6 +32,9 @@ for it, a looping video. The site downloads as a ZIP that opens straight from di
 - **Your company name**, used exactly as written on the site and in the logos.
 - **Standard parts on every site**: a privacy policy page and a copyright line. They come
   from fixed templates, so the LLM cannot get the legal text, the year or the name wrong.
+- **Your own pictures and videos**: drop them on the SiteForge References grid and name them in the prompt: "@image1 is me
+  at my workbench, use it in the about section", "play @video1 behind the headline". A vision model reads each one, your
+  pictures are used as they are, and your videos play in a video gallery (click to watch).
 - **Video only on request**: say "with a video of waves in the header" and LTX 2.5 (or MiniMax) animates that image
   into a muted loop.
 - **Creative mode**: the LLM redesigns two or three sections with its own markup and CSS, checked before use.
@@ -86,6 +89,7 @@ They show up under **Workflow > Browse Templates > ComfyUI-WebBuilder** and are 
 |---|---|
 | SiteForge - one prompt to website | The full chain: Ollama planning, FLUX 3 Klein images, Ideogram 4 logos, LTX 2.5 video on request. |
 | SiteForge - one prompt to website (MiniMax video) | The same with the MiniMax Hailuo partner node for the video (paid, needs a Comfy account, only called when the prompt asks for a video). |
+| SiteForge - website from my images and videos | The full chain plus a References grid: your pictures and videos, named @image1 ... and @video1 ... in the prompt. |
 | SiteForge - quick draft (no images) | LLM planning only, with placeholder art: a site in about a minute, for trying prompts. |
 | SiteForge - build from plan (no LLM) | Renders a pasted `plan.json`, for hand edits. |
 
@@ -97,10 +101,11 @@ collector nodes take the images back.
 | Node | Does |
 |---|---|
 | SiteForge Ollama Config | Server url, model (installed models in a list), temperature, context size, seed, think. Checks the server and model when it runs. |
-| SiteForge Brief | Prompt, site type, style, language, image count, company name, colour wishes, effects, and your own logo (optional). Creates the run folder. |
+| SiteForge References | A grid of your pictures and videos: drop or browse to add, drag to reorder, x to remove. Tags them @image1 ... and @video1 ... in grid order; with an llm, a vision model describes each. |
+| SiteForge Brief | Prompt, site type, style, language, image count, company name, colour wishes, effects, your own logo and references (optional). Creates the run folder. |
 | SiteForge PRD Writer | LLM call 1: brand, audience, tone, template, four palettes, effects, fonts, image style, logo symbol ideas, site map and the video decision. Saves `prd.json` and `prd.md`. |
 | SiteForge Layout Planner | LLM call 2: every section's copy, navigation, SEO, translated UI labels and one prompt per image. Saves `plan.json`. |
-| SiteForge Image Prompt List | One list item per image slot: prompt, negative, width, height, slot id. |
+| SiteForge Image Prompt List | One list item per image slot to generate: prompt, negative, width, height, slot id. |
 | SiteForge Image Collector | Saves each image as WebP at its slot's size. With a background-removal model it cuts out the hero foreground for parallax. |
 | SiteForge Logo Prompt List | One Ideogram 4 JSON caption per logo design: side by side, stacked, lettering, badge, monogram, line art. Stops when the Brief has your logo. |
 | SiteForge Logo Collector | Cuts each logo out of its flat background into a transparent PNG; the site shows the first until you pick another. |
@@ -182,6 +187,7 @@ numbered, illustrated steps.
 | `timeline` | `vertical`, `horizontal` |
 | `story` | `side` (heading and opening line beside the text), `column` (one centred reading column) |
 | `chapters` | `wide` (a wide picture above each chapter), `alternate` (picture and text swapping sides) |
+| `video_gallery` | `grid`, `feature` (the first video large) |
 
 With reduced motion set, the marquee becomes a plain scrollable row.
 
@@ -207,6 +213,26 @@ video of waves in the header", "drone footage", "a clip of the roasting in the a
 decides where it plays (`hero`, `about` or `quote`) and what moves in the shot; the Layout Planner writes that image as
 the clip's first frame. Without a request, no image-to-video node runs at all. The clip replaces its image in place:
 muted, looping, with the still as poster; reduced motion shows the still.
+
+## Your pictures and videos
+
+Add SiteForge References and connect it to the Brief's `references`. Drop pictures (PNG, JPEG, WebP) and videos
+(MP4, WebM, MOV, MKV) on its grid, or click Browse; they are uploaded to ComfyUI's `input/siteforge/`. Drag a tile to
+reorder and click x to remove one. Pictures are tagged `@image1`, `@image2` ... and videos `@video1`, `@video2` ...
+in grid order, as shown on each tile.
+
+![The References grid and the video gallery it made](docs/references.webp)
+
+Name them in the prompt: "@image2 is me at my workbench, use it in the about section", "show @image1 large",
+"play @video1 behind the headline". With the llm connected, a vision model (`vision_model`, default `qwen2.5vl:7b`)
+describes each reference first, so the planners know what it shows even when the prompt does not say. The Brief
+copies them into the run's `references/` folder; videos become H.264 MP4 so every browser plays them.
+
+- Pictures are shown as they are, cropped to their place, and cost nothing from the image budget. One the planner
+  places nowhere joins the gallery.
+- Every video is shown in a `video_gallery` section: posters in a grid (`grid`, or `feature` with the first one
+  large); a click plays the clip with sound in a player. A video named for the header plays there instead of a
+  generated one, muted and looping, and no image-to-video node runs.
 
 ## Creative mode
 
@@ -259,7 +285,9 @@ scripts, no dead links) and exits with code 1 if any fail. `examples/` holds thr
 `siteforge/schemas/plan.py` is the contract. Templates only read a validated plan; colours, font names and link
 targets are pattern-checked so model output cannot inject CSS or `javascript:` URLs. Section types: `hero_parallax`,
 `stats_band`, `about_split`, `card_grid`, `feature_icons`, `parallax_quote`, `gallery_masonry`, `timeline`,
-`testimonials`, `pricing`, `faq`, `menu`, `steps`, `team`, `story`, `chapters`, `cta_band`, `contact`, `footer`. A section's optional
+`testimonials`, `pricing`, `faq`, `menu`, `steps`, `team`, `story`, `chapters`, `video_gallery`, `cta_band`, `contact`,
+`footer`. An image slot's `source` shows a reference picture of the run instead of a generated one, and the
+`video`'s `source` plays the user's own video. A section's optional
 `layout` must be one of its type's layouts. `theme.palettes` lists the palette options and
 `theme.start` the start mode (`system`, `light`, `dark`), `theme.effects` the four effects; plans without them still build. The optional `privacy` field holds the privacy
 policy text when the site language has no bundled translation.
