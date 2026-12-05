@@ -40,6 +40,7 @@ class Prd(Model):
     theme: Theme
     image_style: str = Field(description="One shared style phrase appended to every image prompt, so all images match.")
     logo_symbols: list[str] = Field([], description="Three simple symbol ideas for the logo mark, each one flat shape drawn from the subject.")
+    logo_reference: str = Field("", description="The tag of the user's picture to redraw as the logo (a sketch, draft or old logo), such as @image3; empty for none.")
     sections: list[PrdSection] = Field(min_length=3, description="The site map, top to bottom.")
     video: PrdVideo | None = Field(None, description="A video clip, only when the brief asks for one; otherwise null.")
 
@@ -55,6 +56,8 @@ class Prd(Model):
                  f"- **Image style:** {self.image_style}"]
         if self.logo_symbols:
             lines.append(f"- **Logo symbols:** {'; '.join(self.logo_symbols)}")
+        if self.logo_reference:
+            lines.append(f"- **Logo prototype:** {self.logo_reference}")
         if self.video:
             lines.append(f"- **Video:** {self.video.place}, {self.video.reference or self.video.motion}")
         lines += ["", "## Site map", ""]
@@ -83,12 +86,13 @@ class PrdSectionReply(PrdSection):
 
 class PrdReply(Prd):
     """What the PRD Writer's LLM must write: Ollama's schema-constrained output skips optional fields, so here the
-    logo symbols, palettes, effects, layouts and a video's reference are required (a pasted prd.json from before them
+    logo symbols, logo reference, palettes, effects, layouts and a video's reference are required (a pasted prd.json from before them
     still loads as a Prd)."""
     theme: ThemeReply
     video: PrdVideoReply | None = Field(None, description=Prd.model_fields["video"].description)
     sections: list[PrdSectionReply] = Field(min_length=3, description=Prd.model_fields["sections"].description)
     logo_symbols: list[str] = Field(min_length=3, max_length=3, description=Prd.model_fields["logo_symbols"].description)
+    logo_reference: str = Field(description=Prd.model_fields["logo_reference"].description)
 
     def to_prd(self) -> Prd:
         data = self.model_dump()

@@ -7,7 +7,7 @@ from PIL import Image, ImageDraw
 
 from siteforge.builder.checks import check_site
 from siteforge.builder.export import complete_images, read_manifest, write_manifest, zip_path
-from siteforge.builder.logo import VARIANTS, cut_out, lines, logo_colors, logo_prompts, save_logo
+from siteforge.builder.logo import VARIANTS, cut_out, lines, logo_colors, logo_prompts, prototype_prompts, save_logo, save_logos
 from siteforge.builder.render import PRIVACY_DIR, bundled_privacy, render_site, restyle
 from siteforge.schemas.draft import PlanDraft
 from siteforge.schemas.manifest import ManifestLogo
@@ -28,6 +28,24 @@ def test_captions_are_ideogram_json_in_the_brand(plan):
         assert "geometric sans-serif" in text["desc"] and " or " not in caption
     assert "ringed planet" in prompts[3][0] and "'LP'" in prompts[5][0]
     assert "first letter of the name" in logo_prompts("Nova", [], c, "Fraunces", 4)[0][0]
+
+
+def test_a_logo_sketch_is_redrawn_in_the_brand_on_the_site_background(plan, tmp_path):
+    c = plan.site.theme.colors
+    prompts = prototype_prompts("Lunar Parks Service", c, "Fraunces", (1600, 600))
+    assert [(w, h) for _, w, h in prompts] == [(1024, 512), (1024, 512), (1024, 1024), (1024, 512)]
+    assert [(w, h) for _, w, h in prototype_prompts("Nova", c, "Fraunces", (800, 800))][::3] == [(1024, 1024)] * 2
+    for text, *_ in prompts:
+        assert text.startswith("Redraw this logo sketch") and "'Lunar Parks Service'" in text and "serif" in text
+        assert all(color in text for color in (c.bg, c.primary, c.accent, c.text))
+    assert len({text for text, *_ in prompts}) == 4  # one seed runs them all, so each needs its own words
+    (tmp_path / "logos").mkdir()
+    (tmp_path / "logos" / "logo-6.png").write_bytes(b"old")
+    sketch = Image.new("RGB", (400, 200), c.bg)
+    ImageDraw.Draw(sketch).ellipse((40, 40, 160, 160), fill="#7cc4ff")
+    saved = save_logos([sketch, sketch], tmp_path)
+    assert [s["file"] for s in saved] == ["logos/logo-1.png", "logos/logo-2.png"]
+    assert sorted(f.name for f in (tmp_path / "logos").iterdir()) == ["logo-1.png", "logo-2.png"]
 
 
 def test_long_names_break_at_the_middle_word():

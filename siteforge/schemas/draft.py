@@ -17,7 +17,10 @@ class ImageSpec(Model):
     alt: str = Field(min_length=1, description="One sentence for screen readers, in the site language.")
     negative: str = "text, watermark, logo"
     aspect: Literal[tuple(SIZES)] | None = Field(None, description="Leave out, except 2:3 for a portrait-format gallery image.")
-    reference: str = Field(description="The tag of the user's reference image to show here as it is, such as @image1; empty to generate the image.")
+    based_on: str = Field(description="The tag of the user's picture a new image is made from (\"based on @image1\"), keeping its person, "
+                                      "product or place; empty for none. The prompt says what is new.")
+    reference: str = Field(description="The tag of the user's picture to show here unchanged, exactly as the user took it, such as @image1; "
+                                       "empty to generate the image (also when it is based on one).")
 
 
 class Headed(Model):
@@ -245,24 +248,24 @@ def _specs(s: dict):
 
 def to_plan_body(draft: PlanDraft, budget: int, references: list[dict] = ()) -> PlanBody:
     """Give every inline image an id and a role, trim to `budget` generated images, show reference images as they are
-    (those placed nowhere join the gallery), turn video tags into clips (unplaced videos join the video gallery), and
+    or make new images from them (those used nowhere join the gallery), turn video tags into clips (unplaced videos join the video gallery), and
     fill thin galleries with other images."""
     data = draft.model_dump(mode="json")
     sections = data["sections"]
     refs = {r["tag"]: r for r in references}
 
-    def ref_of(spec: dict) -> dict | None:
-        r = refs.get(tag(spec["reference"]))
+    def ref_of(spec: dict, key: str = "reference") -> dict | None:
+        r = refs.get(tag(spec[key]))
         return r if r and r["kind"] == "image" else None
 
     removals = _removals(sections)
     while sum(1 for s in sections for spec in _specs(s) if not ref_of(spec)) > budget and (step := next(removals, None)):
         step()
 
-    placed = {ref_of(spec)["tag"] for s in sections for spec in _specs(s) if ref_of(spec)}
+    placed = {r["tag"] for s in sections for spec in _specs(s) for r in (ref_of(spec), ref_of(spec, "based_on")) if r}
     gallery = next((s for s in sections if s["type"] == "gallery_masonry"), None)
     if gallery is not None:
-        gallery["images"] += [{"prompt": r["description"], "alt": r["description"] or r["tag"], "reference": r["tag"]}
+        gallery["images"] += [{"prompt": r["description"], "alt": r["description"] or r["tag"], "reference": r["tag"], "based_on": ""}
                               for r in references if r["kind"] == "image" and r["tag"] not in placed]
 
     clips = [s for s in sections if s["type"] == "video_gallery"]
@@ -277,12 +280,14 @@ def to_plan_body(draft: PlanDraft, budget: int, references: list[dict] = ()) -> 
 
     def add(spec: dict, section: dict, role: str) -> str:
         slot_id = f"{section['id'][:40]}-{sum(1 for x in slots if x['section'] == section['id']) + 1}"
-        spec, r = dict(spec), ref_of(spec)
-        del spec["reference"]
+        spec, r, base = dict(spec), ref_of(spec), ref_of(spec, "based_on")
+        del spec["reference"], spec["based_on"]
         if r:
             spec |= {"prompt": r["description"] or r["tag"], "source": r["file"]}
             if role == "gallery" and r["height"] > r["width"]:
                 spec["aspect"] = "2:3"
+        elif base:
+            spec["based_on"] = base["file"]
         slots.append({"id": slot_id, "section": section["id"], "role": role, **spec})
         return slot_id
 

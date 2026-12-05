@@ -11,6 +11,14 @@
 - New section `video_gallery` (layouts `grid`, `feature`): your videos as posters, a click plays one in a player.
   A video asked for in the header can be one of yours; then no image-to-video node runs.
 - New workflow "SiteForge - website from my images and videos".
+- New pictures made from yours: "me as a craftsman, based on @image1" gives the image slot `based_on`, and FLUX 3 Klein
+  edits your picture into the new scene through the new SiteForge Reference Latent node. The Image Prompt List has a
+  new `references` output for it.
+- A logo sketch becomes logos: "@image2 is my logo sketch" sets the PRD's `logo_reference`; Klein redraws it as four
+  candidates in the site's colours, collected by the Image Collector, and the Ideogram logo chain stops.
+
+### Fixes
+- "SiteForge - website from my images and videos" loaded as an empty canvas (saved with null fields); rebuilt.
 
 ### Your prompt decides the sections
 - Only the hero and the footer are required now. Sections the brief asks for are in the site map, sections it

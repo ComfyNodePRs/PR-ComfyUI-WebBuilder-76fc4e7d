@@ -21,6 +21,7 @@ Images:
 - alt describes the image for screen readers in the site language, in one sentence.
 - When the product brief has a video, the image at its place (hero: its one image; about: the about image; quote: the quote backdrop) becomes the video's first frame: show the scene its motion describes, with the moving subject in frame.
 - Leave aspect out, except "2:3" for a portrait-format gallery image.
-- reference: empty for an image to generate. Where the product brief puts one of the user's pictures, its tag (such as @image1): that picture is shown as it is, so write its alt from its description and keep prompt short. Show each user picture once; never in the hero's foreground.
+- based_on: empty, except where the brief or the product brief wants a new picture made from one of the user's pictures ("a new photo of me as a craftsman, based on @image1"): its tag goes in based_on, never in reference, and reference stays empty, and prompt describes the new picture and names what stays from the user's picture, for example "the same man as in the picture, now a blacksmith at a glowing forge".
+- reference: empty for an image to generate. Where the product brief shows one of the user's pictures as it is, its tag (such as @image1): that picture is shown as it is, so write its alt from its description and keep prompt short. Show each user picture once; never in the hero's foreground. Never show the product brief's logo_reference.
 
 Fill seo with a title under 60 characters and a description under 160. If the site language is not English, translate every value in labels into it.

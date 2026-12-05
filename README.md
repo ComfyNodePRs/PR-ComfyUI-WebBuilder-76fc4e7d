@@ -34,7 +34,8 @@ for it, a looping video. The site downloads as a ZIP that opens straight from di
   from fixed templates, so the LLM cannot get the legal text, the year or the name wrong.
 - **Your own pictures and videos**: drop them on the SiteForge References grid and name them in the prompt: "@image1 is me
   at my workbench, use it in the about section", "play @video1 behind the headline". A vision model reads each one, your
-  pictures are used as they are, and your videos play in a video gallery (click to watch).
+  pictures are used as they are or new ones are made from them ("me as a craftsman, based on @image1"), a logo sketch
+  becomes polished logos, and your videos play in a video gallery (click to watch).
 - **Video only on request**: say "with a video of waves in the header" and LTX 2.5 (or MiniMax) animates that image
   into a muted loop.
 - **Creative mode**: the LLM redesigns two or three sections with its own markup and CSS, checked before use.
@@ -105,9 +106,10 @@ collector nodes take the images back.
 | SiteForge Brief | Prompt, site type, style, language, image count, company name, colour wishes, effects, your own logo and references (optional). Creates the run folder. |
 | SiteForge PRD Writer | LLM call 1: brand, audience, tone, template, four palettes, effects, fonts, image style, logo symbol ideas, site map and the video decision. Saves `prd.json` and `prd.md`. |
 | SiteForge Layout Planner | LLM call 2: every section's copy, navigation, SEO, translated UI labels and one prompt per image. Saves `plan.json`. |
-| SiteForge Image Prompt List | One list item per image slot to generate: prompt, negative, width, height, slot id. |
-| SiteForge Image Collector | Saves each image as WebP at its slot's size. With a background-removal model it cuts out the hero foreground for parallax. |
-| SiteForge Logo Prompt List | One Ideogram 4 JSON caption per logo design: side by side, stacked, lettering, badge, monogram, line art. Stops when the Brief has your logo. |
+| SiteForge Image Prompt List | One list item per image slot to generate: prompt, negative, width, height, slot id, and the reference picture it is made from (or none). Logo candidates from your sketch follow the slots. |
+| SiteForge Reference Latent | Before the sampler: hands FLUX 3 Klein the picture an image is made from (encoded at about 1 MP). Images made from nothing pass through. |
+| SiteForge Image Collector | Saves each image as WebP at its slot's size. With a background-removal model it cuts out the hero foreground for parallax. Logo candidates from your sketch become the site's logos. |
+| SiteForge Logo Prompt List | One Ideogram 4 JSON caption per logo design: side by side, stacked, lettering, badge, monogram, line art. Stops when the Brief has your logo or the PRD a logo sketch. |
 | SiteForge Logo Collector | Cuts each logo out of its flat background into a transparent PNG; the site shows the first until you pick another. |
 | SiteForge Video Source | The image the plan's video animates, a motion prompt and a size, for LTX, MiniMax or any image-to-video chain. Stops the chain when the plan has no video. |
 | SiteForge Video Collector | Saves the clip as `media/<slot>.mp4` (muted, looping) or an animated WebP. Only asks for the video when the plan has one. |
@@ -230,6 +232,13 @@ copies them into the run's `references/` folder; videos become H.264 MP4 so ever
 
 - Pictures are shown as they are, cropped to their place, and cost nothing from the image budget. One the planner
   places nowhere joins the gallery.
+- "Make me a craftsman at a market stall, based on @image1": the planner gives that image slot `based_on`, and FLUX 3
+  Klein edits your picture into the new scene (SiteForge Reference Latent in the Klein subgraph). It counts toward the
+  image budget, and the picture it was made from does not join the gallery.
+- "@image2 is my logo sketch, use it as the logo prototype": the PRD's `logo_reference` names it, and the Image Prompt
+  List adds four logo candidates that Klein redraws from it, in the site's colours and heading type, on the page
+  background. The Image Collector cuts them out like the Ideogram logos (pick another one in Preview & Export); the
+  Ideogram logo chain does not run, and the sketch is never shown on the page.
 - Every video is shown in a `video_gallery` section: posters in a grid (`grid`, or `feature` with the first one
   large); a click plays the clip with sound in a player. A video named for the header plays there instead of a
   generated one, muted and looping, and no image-to-video node runs.
@@ -286,8 +295,9 @@ scripts, no dead links) and exits with code 1 if any fail. `examples/` holds thr
 targets are pattern-checked so model output cannot inject CSS or `javascript:` URLs. Section types: `hero_parallax`,
 `stats_band`, `about_split`, `card_grid`, `feature_icons`, `parallax_quote`, `gallery_masonry`, `timeline`,
 `testimonials`, `pricing`, `faq`, `menu`, `steps`, `team`, `story`, `chapters`, `video_gallery`, `cta_band`, `contact`,
-`footer`. An image slot's `source` shows a reference picture of the run instead of a generated one, and the
-`video`'s `source` plays the user's own video. A section's optional
+`footer`. An image slot's `source` shows a reference picture of the run instead of a generated one, its
+`based_on` names the reference picture a generated one is made from, and the `video`'s `source` plays the user's own
+video. A section's optional
 `layout` must be one of its type's layouts. `theme.palettes` lists the palette options and
 `theme.start` the start mode (`system`, `light`, `dark`), `theme.effects` the four effects; plans without them still build. The optional `privacy` field holds the privacy
 policy text when the site language has no bundled translation.

@@ -43,7 +43,7 @@ def test_repair_links(draft_data):
 
 
 def test_chapters_get_banner_images_and_keep_two_under_a_tight_budget(draft_data):
-    spec = {"prompt": "a kettle on a fire", "alt": "A kettle", "reference": ""}
+    spec = {"prompt": "a kettle on a fire", "alt": "A kettle", "reference": "", "based_on": ""}
     draft_data["sections"].insert(1, {"type": "chapters", "id": "the-making", "heading": "From leaf to cup",
                                       "items": [{"title": t, "text": "Then this.", "image": spec} for t in ("Picking", "Rolling", "Firing")]})
     body = to_plan_body(PlanDraft.model_validate(draft_data), budget=99)
@@ -72,6 +72,23 @@ def test_reference_pictures_are_shown_as_they_are_and_cost_no_budget(draft_data)
     tight = to_plan_body(PlanDraft.model_validate(draft_data), budget=6, references=REFS)
     assert sum(1 for i in tight.images if i.source is None) == 6
     assert {i.source for i in tight.images} >= {"references/image1.jpg", "references/image2.png"}
+
+
+def test_images_made_from_a_reference_cost_budget_and_keep_it_out_of_the_gallery(draft_data):
+    about = next(s for s in draft_data["sections"] if s["type"] == "about_split")
+    about["image"] |= {"prompt": "the same woman as in the picture, now firing a kiln", "based_on": "@Image1"}
+    body = to_plan_body(PlanDraft.model_validate(draft_data), budget=99, references=REFS)
+    slot = body.slot(next(s for s in body.sections if s.type == "about_split").image)
+    assert (slot.based_on, slot.source, slot.prompt) == ("references/image1.jpg", None, "the same woman as in the picture, now firing a kiln")
+    gallery = [body.slot(i).source for i in next(s for s in body.sections if s.type == "gallery_masonry").images]
+    assert "references/image1.jpg" not in gallery and "references/image2.png" in gallery
+    tight = to_plan_body(PlanDraft.model_validate(draft_data), budget=6, references=REFS)
+    assert sum(1 for i in tight.images if i.source is None) == 6
+    # shown as it is wins over made from; a video or unknown tag is no picture to start from
+    about["image"]["reference"] = "@image2"
+    assert to_plan_body(PlanDraft.model_validate(draft_data), budget=99, references=REFS).slot(slot.id).based_on is None
+    about["image"] |= {"reference": "", "based_on": "@video1"}
+    assert to_plan_body(PlanDraft.model_validate(draft_data), budget=99, references=REFS).slot(slot.id).based_on is None
 
 
 def test_video_tags_become_clips_and_every_video_is_shown(draft_data):

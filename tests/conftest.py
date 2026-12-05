@@ -33,7 +33,7 @@ def built_site(plan, tmp_path):
 def draft_data(plan):
     """The sample plan as the Layout Planner would write it: images inline, no images[] or og_image."""
     data = plan.model_dump(mode="json", exclude={"site", "images", "video", "privacy"})
-    slots = {s.id: {"prompt": s.prompt, "alt": s.alt, "reference": ""} for s in plan.images}
+    slots = {s.id: {"prompt": s.prompt, "alt": s.alt, "reference": "", "based_on": ""} for s in plan.images}
     for s in data["sections"]:
         if "images" in s:
             s["images"] = [slots[i] for i in s["images"]]

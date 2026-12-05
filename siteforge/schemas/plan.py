@@ -458,6 +458,8 @@ class ImageSlot(Model):
     negative: str = ""
     alt: str = Field(min_length=1)
     source: str | None = Field(None, pattern=REFERENCE_FILE, description="A reference file of the run shown here instead of a generated image.")
+    based_on: str | None = Field(None, pattern=REFERENCE_FILE, description="A reference picture of the run the generated image is made from, "
+                                 "by an edit model that keeps its person, product or place.")
 
     @model_validator(mode="after")
     def _fill_size(self):

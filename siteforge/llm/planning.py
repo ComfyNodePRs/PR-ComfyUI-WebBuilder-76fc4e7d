@@ -36,6 +36,8 @@ def write_prd(cfg: LLMConfig, brief: dict) -> Prd:
         prd.template = brief["style"].replace(" ", "-")
     chosen = {k: v for k, v in brief["effects"].items() if v != "auto"}
     prd.theme.effects = prd.theme.effects.model_copy(update=chosen)
+    pictures = [r["tag"] for r in brief["references"] if r["kind"] == "image"]
+    prd.logo_reference = tag(prd.logo_reference) if tag(prd.logo_reference) in pictures else ""
     videos = [r["tag"] for r in brief["references"] if r["kind"] == "video"]
     if prd.video:
         prd.video.reference = tag(prd.video.reference) if tag(prd.video.reference) in videos else ""
@@ -84,7 +86,8 @@ def plan_layout(cfg: LLMConfig, brief: dict, prd: Prd) -> Plan:
         return found
 
     draft = chat_json(cfg, system, user, PlanDraft if english else TranslatedPlanDraft, problems, repair_links)
-    body = to_plan_body(draft, brief["image_count"], brief["references"])
+    # the logo prototype becomes the logo, never a picture on the page
+    body = to_plan_body(draft, brief["image_count"], [r for r in brief["references"] if r["tag"] != prd.logo_reference])
     # the site map's layouts; one that does not suit the section's type leaves the template's default
     layouts = {s.id: s.layout for s in prd.sections}
     for s in body.sections:

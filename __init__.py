@@ -2,7 +2,7 @@
 from comfy_api.latest import ComfyExtension, io
 
 from .siteforge.nodes.brief import SiteForgeBrief
-from .siteforge.nodes.images import SiteForgeImageCollector, SiteForgeImagePromptList
+from .siteforge.nodes.images import SiteForgeImageCollector, SiteForgeImagePromptList, SiteForgeReferenceLatent
 from .siteforge.nodes.layout_planner import SiteForgeLayoutPlanner
 from .siteforge.nodes.logos import SiteForgeLogoCollector, SiteForgeLogoPromptList
 from .siteforge.nodes.ollama_config import SiteForgeOllamaConfig
@@ -19,7 +19,7 @@ WEB_DIRECTORY = "./web"
 class SiteForgeExtension(ComfyExtension):
     async def get_node_list(self) -> list[type[io.ComfyNode]]:
         return [SiteForgeOllamaConfig, SiteForgeReferences, SiteForgeBrief, SiteForgePrdWriter, SiteForgeLayoutPlanner,
-                SiteForgeImagePromptList, SiteForgeImageCollector, SiteForgeLogoPromptList, SiteForgeLogoCollector,
+                SiteForgeImagePromptList, SiteForgeReferenceLatent, SiteForgeImageCollector, SiteForgeLogoPromptList, SiteForgeLogoCollector,
                 SiteForgeVideoSource, SiteForgeVideoCollector,
                 SiteForgeSiteBuilder, SiteForgePreviewExport]
 

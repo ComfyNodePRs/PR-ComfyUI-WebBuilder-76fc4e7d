@@ -17,6 +17,9 @@ VARIANTS = (("horizontal", 0, (1024, 512)), ("stacked", 0, (1024, 1024)), ("word
             ("badge", 1, (1024, 1024)), ("horizontal", 1, (1024, 512)), ("monogram", None, (1024, 1024)),
             ("stacked", 2, (1024, 1024)), ("line", 2, (1024, 512)))
 FALLBACK_SYMBOL = "a simple abstract geometric mark built from the first letter of the name"
+# How each candidate redraws the user's logo sketch; the first and last keep the sketch's shape, the others a header-friendly one.
+PROTOTYPE_VARIANTS = (("keeping its symbol, lettering and arrangement", None), ("with the symbol on the left and the name to its right", (1024, 512)),
+                      ("with the symbol centred above the name", (1024, 1024)), ("as minimal single-weight line art with rounded stroke ends", None))
 
 
 def typeface(family: str) -> str:
@@ -87,6 +90,24 @@ def logo_prompts(name: str, symbols: list[str], colors: Colors, heading_font: st
     symbols = symbols or [FALLBACK_SYMBOL]
     return [(logo_caption(name, FALLBACK_SYMBOL if i is None else symbols[i % len(symbols)], colors, heading_font, layout, size), *size)
             for layout, i, size in VARIANTS[:count]]
+
+
+def prototype_prompts(name: str, colors: Colors, heading_font: str, sketch: tuple[int, int]) -> list[tuple[str, int, int]]:
+    """(instruction, width, height) for an edit model that redraws the user's logo sketch, one per variant, on a flat
+    field of the site's bg colour like logo_caption."""
+    c, face = colors, typeface(heading_font)
+    own = (1024, 512) if sketch[0] > 1.3 * sketch[1] else (1024, 1024)
+    return [(f"Redraw this logo sketch as a polished, professional flat vector logo for '{name}', {how}. The symbol in solid {c.primary} "
+             f"with one small detail in {c.accent}, the name '{name}' in {face} typography in solid {c.text}. Clean geometric edges, "
+             f"no gradients, shadows or textures, centred on a plain, perfectly flat, solid {c.bg} background.", *(size or own))
+            for how, size in PROTOTYPE_VARIANTS]
+
+
+def save_logos(images: list[Image.Image], site_dir: Path) -> list[dict]:
+    """Cut out logo candidates and save them as logos/logo-1.png ..., replacing an earlier run's."""
+    for old in (site_dir / "logos").glob("logo-*.png"):
+        old.unlink()
+    return [save_logo(cut_out(img), site_dir, f"logos/logo-{i + 1}.png", wordmark=True).model_dump() for i, img in enumerate(images)]
 
 
 def cut_out(img: Image.Image, floor: float = 0.03) -> Image.Image:

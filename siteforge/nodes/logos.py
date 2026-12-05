@@ -4,7 +4,7 @@ from pathlib import Path
 from comfy_api.latest import io
 from comfy_execution.graph_utils import ExecutionBlocker
 
-from ..builder.logo import VARIANTS, cut_out, logo_prompts, save_logo
+from ..builder.logo import VARIANTS, logo_prompts, save_logos
 from ..schemas.prd import Prd
 from . import Project
 from .images import to_pil
@@ -24,7 +24,8 @@ class SiteForgeLogoPromptList(io.ComfyNode):
             display_name="SiteForge Logo Prompt List",
             category="Geekatplay Studio/SiteForge",
             description="One Ideogram 4 JSON caption per logo design (side by side, stacked, lettering, badge, monogram, line art), "
-                        "in the brand's name, palette and type, on the site's background colour. Stops the chain when the Brief has your own logo.",
+                        "in the brand's name, palette and type, on the site's background colour. Stops the chain when the Brief has your own logo "
+                        "or the PRD a logo prototype (the Image Prompt List has the image model redraw it).",
             inputs=[
                 Project.Input("project", tooltip="The project from the PRD Writer or any later node."),
                 io.Int.Input("count", default=6, min=4, max=len(VARIANTS), tooltip="How many logos to draw; each one is a sampler run."),
@@ -42,6 +43,8 @@ class SiteForgeLogoPromptList(io.ComfyNode):
         if project["logo"] is not None:
             return io.NodeOutput(*[ExecutionBlocker(None)] * 3)
         prd = project_prd(project)
+        if prd.logo_reference:
+            return io.NodeOutput(*[ExecutionBlocker(None)] * 3)
         prompts = logo_prompts(prd.site_name, prd.logo_symbols, prd.theme.colors, prd.theme.fonts.heading, count)
         return io.NodeOutput(*map(list, zip(*prompts)))
 
@@ -72,9 +75,5 @@ class SiteForgeLogoCollector(io.ComfyNode):
         project = project[0]
         if project["logo"] is not None:
             return io.NodeOutput(project)
-        logos_dir = Path(project["run_dir"]) / "site" / "logos"
-        for old in logos_dir.glob("logo-*.png"):
-            old.unlink()
-        logos = [save_logo(cut_out(to_pil(image[0])), logos_dir.parent, f"logos/logo-{i + 1}.png", wordmark=True).model_dump()
-                 for i, image in enumerate(images)]
+        logos = save_logos([to_pil(image[0]) for image in images], Path(project["run_dir"]) / "site")
         return io.NodeOutput({**project, "logo": logos[0], "logos": logos})

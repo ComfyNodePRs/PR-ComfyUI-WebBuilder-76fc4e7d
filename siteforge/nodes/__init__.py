@@ -15,6 +15,8 @@ SITEFORGE_LLM is an LLMConfig.
 SITEFORGE_REFERENCES is a list of the user's pictures and videos, in grid order:
     {tag (@image1, @video1 ...), kind (image | video), path (in ComfyUI's input folder), width, height, description,
      poster (a video's middle frame as a PIL image)}
+
+SITEFORGE_REFERENCE is the picture one generated image is based on, as a [1, H, W, 3] IMAGE tensor, or None.
 """
 from pathlib import Path
 
@@ -25,6 +27,7 @@ from comfy_api.latest import io
 Project = io.Custom("SITEFORGE_PROJECT")
 LLM = io.Custom("SITEFORGE_LLM")
 References = io.Custom("SITEFORGE_REFERENCES")
+Reference = io.Custom("SITEFORGE_REFERENCE")
 
 
 def out_root() -> Path:

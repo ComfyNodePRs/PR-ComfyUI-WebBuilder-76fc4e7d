@@ -147,6 +147,22 @@ def test_user_videos_get_a_gallery_and_one_can_play_in_the_hero(monkeypatch, dra
     assert "video_gallery" not in [s.type for s in result.sections] and result.video.reference == ""
 
 
+def test_a_logo_prototype_becomes_the_logo_and_never_a_picture(monkeypatch, draft_data, prd):
+    refs = [{"tag": "@image1", "kind": "image", "file": "references/image1.png", "width": 800, "height": 600, "description": "A pencil logo sketch"},
+            {"tag": "@image2", "kind": "image", "file": "references/image2.jpg", "width": 600, "height": 900, "description": "A ranger"}]
+    brief = {"prompt": "moon parks, @image1 is my logo sketch", "site_type": "auto", "style": "auto", "language": "en", "image_count": 10,
+             "company_name": "", "colors": "", "logo_colors": [], "effects": AUTO, "references": refs}
+    fake_server(monkeypatch, [json.dumps(json.loads(prd_reply(prd)) | {"logo_reference": "Image1"})])
+    result = write_prd(CFG, brief)
+    assert result.logo_reference == "@image1" and "- **Logo prototype:** @image1" in result.markdown()
+    fake_server(monkeypatch, [json.dumps(draft_data)])
+    sources = {i.source for i in plan_layout(CFG, brief, result).images}
+    assert "references/image2.jpg" in sources and "references/image1.png" not in sources
+    for wrong in ("@image9", "@video1", ""):
+        fake_server(monkeypatch, [json.dumps(json.loads(prd_reply(prd)) | {"logo_reference": wrong})])
+        assert write_prd(CFG, brief).logo_reference == ""
+
+
 def test_planner_asks_for_translated_labels(monkeypatch, draft_data, prd):
     brief = {"prompt": "moon parks", "site_type": "auto", "style": "auto", "language": "de", "image_count": 16, "company_name": "", "colors": "", "logo_colors": [], "effects": AUTO, "references": []}
     translated = {**draft_data, "labels": Labels(skip="Zum Inhalt").model_dump()}
