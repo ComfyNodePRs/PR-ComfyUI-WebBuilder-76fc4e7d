@@ -1,18 +1,22 @@
 # SiteForge (ComfyUI-WebBuilder) by Geekatplay Studio - Vladimir Chopine, https://geekatplay.com
+import comfy.utils
 from comfy_api.latest import io
 
-from ..llm.ollama_client import LLMConfig, OllamaError, check, list_models
+from ..llm.ollama_client import LLMConfig, OllamaError, check, list_models, pull
 from . import LLM
 
 DEFAULT_URL = "http://127.0.0.1:11434"
 PREFERRED = ("qwen3-coder:30b", "qwen3:30b", "qwen3.8:27b", "qwen3.8:latest", "qwen2.5-coder:32b")
+# Abliterated (refusals removed) builds from the Ollama library, offered even when not installed: picking one downloads it.
+UNCENSORED = ("huihui_ai/qwen3-coder-abliterated:30b", "huihui_ai/qwen3-abliterated:30b", "huihui_ai/dolphin3-abliterated:8b")
 
 
 def model_options() -> list[str]:
     try:
-        return list_models(DEFAULT_URL, timeout=1) or list(PREFERRED)
+        installed = list_models(DEFAULT_URL, timeout=1) or list(PREFERRED)
     except OllamaError:
-        return list(PREFERRED)
+        installed = list(PREFERRED)
+    return installed + [m for m in UNCENSORED if m not in installed]
 
 
 class SiteForgeOllamaConfig(io.ComfyNode):
@@ -27,7 +31,9 @@ class SiteForgeOllamaConfig(io.ComfyNode):
             inputs=[
                 io.String.Input("url", default=DEFAULT_URL, tooltip="Ollama server address."),
                 io.Combo.Input("model", options=models, default=next((m for m in PREFERRED if m in models), models[0]),
-                               tooltip="Installed Ollama model; a 30B-class coder model gives the best plans."),
+                               tooltip="Installed Ollama model; a 30B-class coder model gives the best plans. The huihui_ai "
+                                       "...-abliterated models at the end are uncensored builds: one that is not installed "
+                                       "yet is downloaded by Ollama on the first run (5-19 GB)."),
                 io.Float.Input("temperature", default=0.7, min=0.0, max=2.0, step=0.05,
                                tooltip="Higher writes livelier copy, lower follows the structure more strictly."),
                 io.Int.Input("num_ctx", default=32768, min=4096, max=131072, step=1024,
@@ -47,5 +53,8 @@ class SiteForgeOllamaConfig(io.ComfyNode):
     @classmethod
     def execute(cls, url, model, temperature, num_ctx, seed, think) -> io.NodeOutput:
         cfg = LLMConfig(url=url, model=model, temperature=temperature, num_ctx=num_ctx, seed=seed, think=think)
+        if model in UNCENSORED and model not in list_models(url, timeout=5):
+            bar = comfy.utils.ProgressBar(1)
+            pull(url, model, lambda done, total: bar.update_absolute(done, total))
         check(cfg)
         return io.NodeOutput(cfg)

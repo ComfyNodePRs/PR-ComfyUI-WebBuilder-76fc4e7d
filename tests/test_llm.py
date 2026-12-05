@@ -1,5 +1,8 @@
 # SiteForge (ComfyUI-WebBuilder) by Geekatplay Studio - Vladimir Chopine, https://geekatplay.com
 import json
+import threading
+from contextlib import nullcontext
+from http.server import BaseHTTPRequestHandler, HTTPServer
 
 import pytest
 
@@ -81,6 +84,35 @@ def test_returns_only_after_the_model_left_vram(monkeypatch, plan):
 def test_unreachable_server_has_a_clear_error():
     with pytest.raises(OllamaError, match="Ollama not reachable at http://127.0.0.1:9"):
         ollama_client.list_models("http://127.0.0.1:9", timeout=1)
+
+
+@pytest.mark.parametrize("last", [{"status": "success"}, {"error": "pull model manifest: file does not exist"}])
+def test_a_model_download_reports_progress_and_its_error(last):
+    lines = [{"status": "pulling manifest"}, {"status": "pulling 1a2b", "total": 100, "completed": 40},
+             {"status": "pulling 1a2b", "total": 100, "completed": 100}, last]
+    requests = []
+
+    class Ollama(BaseHTTPRequestHandler):
+        def do_POST(self):
+            requests.append((self.path, json.loads(self.rfile.read(int(self.headers["Content-Length"])))))
+            self.send_response(200)
+            self.end_headers()
+            self.wfile.write(b"".join(json.dumps(line).encode() + b"\n" for line in lines))
+
+        def log_message(self, *args):
+            pass
+
+    server = HTTPServer(("127.0.0.1", 0), Ollama)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    progress = []
+    fails = pytest.raises(OllamaError, match="could not download x/y:8b: pull model manifest") if "error" in last else nullcontext()
+    try:
+        with fails:
+            ollama_client.pull(f"http://127.0.0.1:{server.server_port}", "x/y:8b", lambda *p: progress.append(p))
+    finally:
+        server.shutdown()
+    assert requests == [("/api/pull", {"model": "x/y:8b"})]
+    assert progress == [(40, 100), (100, 100)]
 
 
 def test_planner_converts_the_draft_and_takes_the_site_from_the_prd(monkeypatch, draft_data, prd):

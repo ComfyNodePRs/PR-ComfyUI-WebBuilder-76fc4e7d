@@ -2,6 +2,11 @@
 
 ## 0.1.0 (unreleased)
 
+### Uncensored models
+- SiteForge Ollama Config's `model` list ends with three uncensored (abliterated) Ollama models:
+  `huihui_ai/qwen3-coder-abliterated:30b`, `huihui_ai/qwen3-abliterated:30b`, `huihui_ai/dolphin3-abliterated:8b`. One
+  that is not installed is downloaded by Ollama when the node runs, with progress on the node.
+
 ### Your own pictures and videos
 - New node SiteForge References: a grid of your pictures and videos (drop, browse, drag to reorder, remove), tagged
   `@image1` ... and `@video1` ... in grid order for the Brief's prompt. With an llm, a vision model (default

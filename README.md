@@ -63,7 +63,9 @@ builds, ComfyUI-Manager, every model file with its download link and folder, har
 1. **Start Ollama.** It runs in the background after installation; `ollama list` should show your model.
 2. **Open the workflow.** In ComfyUI, choose **Workflow > Browse Templates > ComfyUI-WebBuilder > SiteForge - one
    prompt to website**. If ComfyUI reports missing models, click **Download all** (see [INSTALL.md](INSTALL.md#4-download-the-image-models)).
-3. **Pick the LLM.** In **SiteForge Ollama Config**, choose your model in `model`.
+3. **Pick the LLM.** In **SiteForge Ollama Config**, choose your model in `model`. The last entries,
+   `huihui_ai/qwen3-coder-abliterated:30b`, `huihui_ai/qwen3-abliterated:30b` and `huihui_ai/dolphin3-abliterated:8b`,
+   are uncensored (abliterated) builds; one that is not installed yet is downloaded by Ollama on the first run.
 4. **Describe the site** in **SiteForge Brief**:
    - `prompt`: what the site is about, for example *A small-batch coffee roastery in Portland with a cafe, roasting
      classes and beans shipped nationwide*. Add *with a video of the roasting in the about section* if you want a video.
@@ -101,7 +103,7 @@ collector nodes take the images back.
 
 | Node | Does |
 |---|---|
-| SiteForge Ollama Config | Server url, model (installed models in a list), temperature, context size, seed, think. Checks the server and model when it runs. |
+| SiteForge Ollama Config | Server url, model (installed models in a list, then three uncensored ones that download when picked), temperature, context size, seed, think. Checks the server and model when it runs. |
 | SiteForge References | A grid of your pictures and videos: drop or browse to add, drag to reorder, x to remove. Tags them @image1 ... and @video1 ... in grid order; with an llm, a vision model describes each. |
 | SiteForge Brief | Prompt, site type, style, language, image count, company name, colour wishes, effects, your own logo and references (optional). Creates the run folder. |
 | SiteForge PRD Writer | LLM call 1: brand, audience, tone, template, four palettes, effects, fonts, image style, logo symbol ideas, site map and the video decision. Saves `prd.json` and `prd.md`. |

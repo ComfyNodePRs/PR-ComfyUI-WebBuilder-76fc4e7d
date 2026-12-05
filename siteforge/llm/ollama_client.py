@@ -32,12 +32,16 @@ class LLMConfig:
     think: bool = False
 
 
-def _request(url: str, path: str, body: dict | None = None, timeout: float = 900) -> dict:
+def _request(url: str, path: str, body: dict | None = None, timeout: float = 900, on_line: Callable[[dict], None] | None = None) -> dict | None:
+    """One JSON reply, or with `on_line` a streamed reply handed over line by line."""
     data = json.dumps(body).encode() if body is not None else None
     req = urllib.request.Request(url.rstrip("/") + path, data, {"Content-Type": "application/json"})
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:
-            return json.loads(r.read())
+            if on_line is None:
+                return json.loads(r.read())
+            for line in r:
+                on_line(json.loads(line))
     except urllib.error.HTTPError as e:
         detail = e.read().decode(errors="replace")
         try:
@@ -51,6 +55,16 @@ def _request(url: str, path: str, body: dict | None = None, timeout: float = 900
 
 def list_models(url: str, timeout: float = 2) -> list[str]:
     return sorted(m["name"] for m in _request(url, "/api/tags", timeout=timeout)["models"])
+
+
+def pull(url: str, model: str, progress: Callable[[int, int], None]):
+    """Have the Ollama server download `model` from the Ollama library; progress(completed, total) per file."""
+    def on_line(status):
+        if "error" in status:
+            raise OllamaError(f"Ollama could not download {model}: {status['error']}")
+        if status.get("total"):
+            progress(status.get("completed", 0), status["total"])
+    _request(url, "/api/pull", {"model": model}, timeout=120, on_line=on_line)
 
 
 def check(cfg: LLMConfig):
